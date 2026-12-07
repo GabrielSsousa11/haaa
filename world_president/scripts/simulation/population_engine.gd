@@ -16,9 +16,11 @@ static func step_month(c: CountryState) -> void:
 	# Institutional efficiency relative to the start (corruption, state capacity).
 	var eff := (0.6 + 0.4 * clampf(c.stability, 0.0, 1.0)) / (0.6 + 0.4 * c.base_stability)
 	# Each stock converges to a target set by sustained spending (diminishing returns).
-	var hc_target := pow(_ratio(c, "education") * eff, 0.3) + _program_boost(c, "education")
+	var edu_q := float(c.sectors.get("education", {}).get("quality", 1.0))
+	var health_q := float(c.sectors.get("health", {}).get("quality", 1.0))
+	var hc_target := pow(_ratio(c, "education") * eff, 0.3) * pow(edu_q, 0.5) + _program_boost(c, "education")
 	c.human_capital += (hc_target - c.human_capital) * 0.004
-	var health_target := pow(_ratio(c, "health"), 0.3) + _program_boost(c, "health")
+	var health_target := pow(_ratio(c, "health"), 0.2) * pow(health_q, 0.6) + _program_boost(c, "health")
 	c.health_index += (health_target - c.health_index) * 0.01
 	var infra_target := pow(_ratio(c, "infrastructure") * (c.investment_rate / maxf(c.base_investment_rate, 1e-6)), 0.35) \
 		+ _program_boost(c, "infrastructure")
@@ -71,5 +73,6 @@ static func step_year(c: CountryState) -> void:
 
 	# Emissions: activity, technology trend and environmental policy.
 	var env := _ratio(c, "environment") - 1.0 + _program_boost(c, "environmental")
-	c.co2_per_capita = maxf(0.05, c.co2_per_capita * (1.0 + 0.5 * pc_growth - 0.015 - 0.05 * env))
+	if c.sectors.is_empty():  # with sectors, EnvironmentEngine computes emissions bottom-up
+		c.co2_per_capita = maxf(0.05, c.co2_per_capita * (1.0 + 0.5 * pc_growth - 0.015 - 0.05 * env))
 	c.electricity_access = clampf(c.electricity_access + 0.01 * (c.infrastructure - 0.9), 0.0, 1.0)

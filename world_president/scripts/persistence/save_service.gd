@@ -151,6 +151,10 @@ static func migrate(data: Dictionary) -> Dictionary:
 				# v0 (pre-release) saves had no relation table.
 				if not data.has("relation_deltas"):
 					data["relation_deltas"] = {}
+			1:
+				# v1 saves predate the sector systems: they are rebuilt from the
+				# country database on load (GameManager.ensure_sectors), flagged here.
+				data["globals"] = {"needs_sector_init": true}
 		v += 1
 		data["schema_version"] = v
 	return {"ok": true, "data": data}

@@ -23,7 +23,8 @@ from pathlib import Path
 
 from reference_data import (BICAMERAL, DEFAULT_TERM, GOV_SYSTEM, PLAYABLE, TERM_OVERRIDES,
                             cb_independence, currency_for, organizations_for)
-from fetch_sources import IMF_INDICATORS, WB_INDICATORS
+from fetch_sources import IMF_INDICATORS, WB_INDICATORS, WGI_INDICATORS
+from resource_reference import (OWID_ELECTRICITY, OWID_PRODUCTION, RESERVES, SHARES, TWH_PER_UNIT, WORLD)
 
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / "cache"
@@ -39,6 +40,12 @@ SOURCES = {
     "NE": {"name": "Natural Earth admin-0 1:50m", "url": "https://www.naturalearthdata.com", "license": "Public domain"},
     "PEER": {"name": "Median of comparable countries (region + income group)", "url": "", "license": "derived"},
     "WP": {"name": "World President project curation / simulation rule", "url": "docs/DATA.md", "license": "project"},
+    "WP-APPROX": {"name": "Approximate producer shares rounded from public USGS/FAO summaries (to be verified)",
+                  "url": "tools/data_import/resource_reference.py", "license": "project"},
+    "OWID": {"name": "Our World in Data - Energy dataset (Energy Institute, Ember, EIA)",
+             "url": "https://github.com/owid/energy-data", "license": "CC BY 4.0"},
+    "WGI": {"name": "World Bank - Worldwide Governance Indicators", "url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+            "license": "CC BY 4.0"},
 }
 
 # Unit of each exported indicator.
@@ -57,6 +64,19 @@ UNITS = {
     "hdi": "index 0-1", "mean_schooling_years": "years",
     "policy_rate_pct": "%", "inflation_target_pct": "%", "potential_growth_pct": "%",
     "interest_pct_revenue": "% central gov. revenue", "central_revenue_pct_gdp": "% GDP",
+    "birth_rate": "per 1000 people", "death_rate": "per 1000 people", "net_migration": "persons",
+    "physicians_per_1000": "per 1000 people", "hospital_beds_per_1000": "per 1000 people",
+    "health_exp_pct_gdp": "% GDP", "education_exp_pct_gdp": "% GDP", "literacy_pct": "% population",
+    "tertiary_enrollment_pct": "% gross", "primary_completion_pct": "% gross",
+    "measles_immunization_pct": "% children", "undernourishment_pct": "% population",
+    "basic_sanitation_pct": "% population", "internet_users_pct": "% population",
+    "homicides_per_100k": "per 100000 people", "armed_forces_personnel": "persons", "rnd_pct_gdp": "% GDP",
+    "oil_rents_pct_gdp": "% GDP", "gas_rents_pct_gdp": "% GDP", "coal_rents_pct_gdp": "% GDP",
+    "mineral_rents_pct_gdp": "% GDP", "forest_rents_pct_gdp": "% GDP", "manufacturing_pct_gdp": "% GDP",
+    "forest_area_pct": "% land", "arable_land_pct": "% land", "water_withdrawal_pct": "% resources",
+    "pm25": "ug/m3", "renewable_energy_pct": "% final energy", "lcu_per_usd": "LCU per USD",
+    "control_of_corruption": "index -2.5..2.5", "rule_of_law": "index -2.5..2.5",
+    "political_stability": "index -2.5..2.5", "government_effectiveness": "index -2.5..2.5",
 }
 
 # Indicators that must exist for every country (filled by peers when missing).
@@ -68,7 +88,16 @@ REQUIRED = [
     "pop_growth_pct", "pop_0_14_pct", "pop_65_up_pct", "gdp_ppp_usd", "mean_schooling_years",
     "electricity_access_pct", "natural_resource_rents_pct_gdp", "industry_pct_gdp",
     "agriculture_pct_gdp", "poverty_pct", "interest_pct_revenue",
+    "birth_rate", "death_rate", "physicians_per_1000", "hospital_beds_per_1000", "health_exp_pct_gdp",
+    "education_exp_pct_gdp", "literacy_pct", "tertiary_enrollment_pct", "primary_completion_pct",
+    "measles_immunization_pct", "undernourishment_pct", "basic_sanitation_pct", "internet_users_pct",
+    "homicides_per_100k", "rnd_pct_gdp", "oil_rents_pct_gdp", "gas_rents_pct_gdp", "coal_rents_pct_gdp",
+    "mineral_rents_pct_gdp", "forest_rents_pct_gdp", "manufacturing_pct_gdp", "forest_area_pct",
+    "arable_land_pct", "pm25", "renewable_energy_pct", "control_of_corruption", "rule_of_law",
+    "political_stability", "government_effectiveness",
 ]
+# Absolute counts filled from peers relative to population.
+PER_CAPITA_FILL = {"armed_forces_personnel", "net_migration"}
 # Indicators stored as ratios of GDP: peers are matched on the ratio itself.
 # Absolute USD indicators missing for a country are filled from peer ratios to GDP.
 USD_FROM_RATIO = {"reserves_usd", "exports_usd", "imports_usd", "gdp_ppp_usd"}
@@ -93,7 +122,39 @@ def load_wb() -> tuple[dict, dict]:
             code = row.get("countryiso3code")
             if code and row.get("value") is not None:
                 data.setdefault(code, {})[key] = (float(row["value"]), int(row["date"]))
+    for key in WGI_INDICATORS:
+        path = CACHE / f"wgi_{key}.json"
+        if not path.exists():
+            continue
+        payload = json.loads(path.read_text())
+        for row in (payload[1] if len(payload) > 1 and payload[1] else []):
+            code = row.get("countryiso3code")
+            if code and row.get("value") is not None:
+                data.setdefault(code, {})[key] = (float(row["value"]), int(row["date"]))
     return meta, data
+
+
+def load_owid() -> dict:
+    """Latest non-empty value per country for the energy columns we use."""
+    path = CACHE / "owid_energy.csv"
+    cols = list(OWID_PRODUCTION.values()) + list(OWID_ELECTRICITY.values()) + ["electricity_demand", "net_elec_imports"]
+    out: dict[str, dict] = {}
+    with path.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            code = row.get("iso_code") or ""
+            if len(code) != 3 or not row.get("year"):
+                continue
+            year = int(row["year"])
+            if year < 2015:
+                continue
+            for col in cols:
+                v = row.get(col) or ""
+                if v == "":
+                    continue
+                prev = out.setdefault(code, {}).get(col)
+                if prev is None or year > prev[1]:
+                    out[code][col] = (float(v), year)
+    return out
 
 
 def load_imf() -> dict:
@@ -212,6 +273,9 @@ def main() -> None:
 
     fill_gaps(countries)
     derive_parameters(countries)
+    build_resources(countries, load_owid())
+    fill_exchange_rates(countries)
+    copy_flags(countries)
 
     doc = {
         "schema_version": 1,
@@ -250,7 +314,8 @@ def _peer_value(countries, code, key, as_ratio: bool):
 
 def fill_gaps(countries) -> None:
     # Absolute anchors first (GDP and population), then everything else.
-    order = ["population", "gdp_nominal_usd"] + [k for k in REQUIRED if k not in ("population", "gdp_nominal_usd")]
+    order = ["population", "gdp_nominal_usd"] + [k for k in REQUIRED if k not in ("population", "gdp_nominal_usd")] \
+        + sorted(PER_CAPITA_FILL)
     for key in order:
         for code, c in countries.items():
             if key in c["indicators"]:
@@ -258,6 +323,9 @@ def fill_gaps(countries) -> None:
             if key == "gdp_nominal_usd":
                 pc, match = _peer_value(countries, code, "gdp_per_capita_usd", False)
                 value = pc * c["indicators"]["population"]["v"]
+            elif key in PER_CAPITA_FILL:
+                value = 0.0
+                match = ("not reported",)
             elif key in USD_FROM_RATIO:
                 ratio, match = _peer_value(countries, code, key, True)
                 value = ratio * c["indicators"]["gdp_nominal_usd"]["v"]
@@ -293,6 +361,110 @@ def derive_parameters(countries) -> None:
             r = rec(float(value), key, "WP", 2026, "simulated", 0.5)
             r["note"] = "simulation parameter, see docs/ECONOMIC_MODEL.md"
             ind[key] = r
+
+
+def _alloc(countries, shares: dict, proxy, total: float) -> dict:
+    """Listed shares plus the remainder spread over the others by a proxy."""
+    out = {code: total * sh for code, sh in shares.items() if code in countries}
+    rest = max(0.0, 1.0 - sum(shares.values()))
+    weights = {code: max(0.0, proxy(c)) for code, c in countries.items() if code not in shares}
+    wsum = sum(weights.values())
+    if wsum > 0:
+        for code, w in weights.items():
+            if w > 0:
+                out[code] = total * rest * w / wsum
+    return out
+
+
+def fill_exchange_rates(countries) -> None:
+    """Local currency per USD: same-currency partners first, otherwise 1 (flagged)."""
+    by_cur: dict[str, float] = {}
+    for c in countries.values():
+        r = c["indicators"].get("lcu_per_usd")
+        if r and r["ref"] >= 2022:
+            by_cur.setdefault(c["currency"], r["v"])
+    for c in countries.values():
+        r = c["indicators"].get("lcu_per_usd")
+        if r and r["ref"] >= 2022:
+            continue
+        if c["currency"] in by_cur:
+            c["indicators"]["lcu_per_usd"] = rec(by_cur[c["currency"]], "lcu_per_usd", "WB", 2024, "estimated", 0.8) | {"note": "same currency as other countries"}
+        elif r is None:
+            c["indicators"]["lcu_per_usd"] = rec(1.0, "lcu_per_usd", "WP", 2025, "estimated", 0.1) | {"note": "not reported: amounts shown in USD-equivalent units"}
+
+
+def copy_flags(countries) -> None:
+    """Flags from lipis/flag-icons (MIT) into assets/flags/<ISO3>.svg."""
+    import shutil
+    dest = ROOT / "assets" / "flags"
+    dest.mkdir(parents=True, exist_ok=True)
+    for code, c in countries.items():
+        iso2 = (c["iso2"] or "").lower()
+        src = CACHE / "flags" / f"{iso2}.svg"
+        if src.exists():
+            shutil.copyfile(src, dest / f"{code}.svg")
+
+
+def build_resources(countries, owid) -> None:
+    """Natural resources and electricity matrix per country (see resource_reference.py)."""
+    def ind(c, key):
+        r = c["indicators"].get(key)
+        return r["v"] if r else 0.0
+
+    def gdp(c):
+        return ind(c, "gdp_nominal_usd")
+
+    proxies = {
+        "mineral": lambda c: ind(c, "mineral_rents_pct_gdp") * gdp(c),
+        "agri": lambda c: ind(c, "agriculture_pct_gdp") * gdp(c),
+        "forest": lambda c: ind(c, "forest_area_pct") * ind(c, "area_km2"),
+        "fish": lambda c: ind(c, "agriculture_pct_gdp") * gdp(c),
+        "water": lambda c: ind(c, "population"),
+        "oil": lambda c: ind(c, "oil_rents_pct_gdp") * gdp(c),
+        "gas": lambda c: ind(c, "gas_rents_pct_gdp") * gdp(c),
+        "coal": lambda c: ind(c, "coal_rents_pct_gdp") * gdp(c),
+    }
+    for c in countries.values():
+        c["resources"] = {}
+    for rid, (unit, total, price, rp, proxy) in WORLD.items():
+        if rid in OWID_PRODUCTION:
+            col = OWID_PRODUCTION[rid]
+            prod = {code: owid[code][col][0] / TWH_PER_UNIT[rid] for code in countries
+                    if code in owid and col in owid[code] and owid[code][col][0] > 0}
+            src, cls, q, ref = "OWID", "observed", 0.9, max((owid[k][col][1] for k in prod), default=2024)
+            listed = sum(prod.values())
+            if listed < total * 0.98:  # small producers missing from OWID: spread the gap by rents
+                extra = _alloc({k: v for k, v in countries.items() if k not in prod}, {}, proxies[proxy], total - listed)
+                for code, v in extra.items():
+                    if v > 0:
+                        countries[code]["resources"][rid] = {"prod": v, "src": "WP-APPROX", "cls": "estimated", "q": 0.3, "ref": 2024}
+        else:
+            prod = _alloc(countries, SHARES.get(rid, {}), proxies[proxy], total)
+            src, cls, q, ref = "WP-APPROX", "estimated", 0.5, 2024
+        for code, v in prod.items():
+            if v <= 0:
+                continue
+            countries[code]["resources"][rid] = {"prod": v, "src": src, "cls": cls, "q": q, "ref": ref}
+        for code, c in countries.items():
+            r = c["resources"].get(rid)
+            if r is None:
+                continue
+            r["prod"] = round(r["prod"], 6)
+            if rp is not None:
+                curated = RESERVES.get(rid, {}).get(code)
+                r["reserves"] = round(curated if curated else r["prod"] * rp, 3)
+    for code, c in countries.items():
+        e = owid.get(code, {})
+        mix = {src: round(e[col][0], 4) for src, col in OWID_ELECTRICITY.items() if col in e and e[col][0] > 0}
+        demand = e.get("electricity_demand", (sum(mix.values()), 0))[0]
+        if not mix:
+            # No coverage (micro-states): small oil-fired system sized by population.
+            mix = {"oil": round(ind(c, "population") * 2.0e-6, 4)}
+            demand = mix["oil"]
+            c["electricity"] = {"mix_twh": mix, "demand_twh": demand, "src": "WP", "cls": "estimated", "ref": 2024}
+        else:
+            ref = max(e[col][1] for col in OWID_ELECTRICITY.values() if col in e)
+            c["electricity"] = {"mix_twh": mix, "demand_twh": round(demand, 4), "src": "OWID", "cls": "observed", "ref": ref}
 
 
 if __name__ == "__main__":

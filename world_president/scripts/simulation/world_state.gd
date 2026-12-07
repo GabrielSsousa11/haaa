@@ -2,7 +2,7 @@ class_name WorldState
 extends RefCounted
 ## Complete dynamic state of a match. Everything needed to save and resume.
 
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
 
 var day_index: int = 0
 var player_id: String = ""
@@ -26,8 +26,11 @@ var news: Array = []                    # newest last, bounded
 var next_bill_id: int = 1
 var game_over_reason: String = ""
 var stats: Dictionary = {}
+## World-level sector state (Marco 2): resource market, diplomacy, organizations,
+## conflicts, climate, game mode and challenge. Plain data, saved as is.
+var globals: Dictionary = {}
 
-const MAX_NEWS := 200
+const MAX_NEWS := 1000
 
 
 func _init(seed_v: int = 1) -> void:
@@ -73,7 +76,10 @@ func relation(a: String, b: String) -> float:
 	if ca.is_autocratic() != cb.is_autocratic():
 		base -= 10.0
 	var key := a + "|" + b if a < b else b + "|" + a
-	return clampf(base + float(relation_deltas.get(key, 0.0)), -100.0, 100.0)
+	var dyn := 0.0
+	if globals.has("diplomacy"):
+		dyn = float(globals["diplomacy"]["pair_mods"].get(key, 0.0))
+	return clampf(base + float(relation_deltas.get(key, 0.0)) + dyn, -100.0, 100.0)
 
 
 func change_relation(a: String, b: String, delta: float) -> void:
@@ -100,6 +106,7 @@ func to_dict() -> Dictionary:
 		"next_bill_id": next_bill_id,
 		"game_over_reason": game_over_reason,
 		"stats": stats.duplicate(true),
+		"globals": globals.duplicate(true),
 		"countries": cs,
 	}
 
@@ -118,6 +125,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.next_bill_id = int(d.get("next_bill_id", 1))
 	w.game_over_reason = str(d.get("game_over_reason", ""))
 	w.stats = d.get("stats", {}).duplicate(true)
+	w.globals = d.get("globals", {}).duplicate(true)
 	var cs: Dictionary = d.get("countries", {})
 	for id in cs:
 		var c := CountryState.new()

@@ -93,19 +93,19 @@ static func color(layer: String, c: CountryState, w: WorldState) -> Color:
 	return _lerp_scale(DIV if v["diverging"] else SEQ, t)
 
 
-## Legend entries: [{color, text_key or text}]
+## Legend entries: [{color, key or text}] — keys are translated by the UI.
 static func legend(layer: String) -> Array:
 	match layer:
 		"political":
-			return [{"text": Loc.t("legend.political")}]
+			return [{"key": "legend.political"}]
 		"alliances":
 			var out: Array = []
 			for org in ["NATO", "BRICS", "EU", "ASEAN", "GCC", "AU"]:
 				out.append({"color": ALLIANCE_COLORS[org], "text": org})
-			out.append({"color": ALLIANCE_COLORS["none"], "text": Loc.t("legend.none")})
+			out.append({"color": ALLIANCE_COLORS["none"], "key": "legend.none"})
 			return out
-	var lo := Loc.t("legend.%s.low" % layer)
-	var hi := Loc.t("legend.%s.high" % layer)
+	var lo := "legend.%s.low" % layer
+	var hi := "legend.%s.high" % layer
 	var div: bool = layer in ["growth", "inflation", "diplomacy"]
 	var stops: Array = DIV if div else SEQ
 	return [{"gradient": stops, "low": lo, "high": hi}]

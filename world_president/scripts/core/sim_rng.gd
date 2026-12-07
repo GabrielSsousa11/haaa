@@ -57,3 +57,15 @@ func pick_weighted(weights: Array) -> int:
 		if roll <= 0.0:
 			return i
 	return weights.size() - 1
+
+
+## Weighted choice among dictionary keys (keys sorted: deterministic order).
+func pick_key(weights: Dictionary) -> Variant:
+	var keys := weights.keys()
+	keys.sort()
+	var ws: Array = []
+	for k in keys:
+		var v: Variant = weights[k]
+		ws.append(float(v) if (v is float or v is int) else 1.0)
+	var i := pick_weighted(ws)
+	return keys[i] if i >= 0 else keys[0]

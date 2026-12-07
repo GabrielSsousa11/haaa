@@ -19,7 +19,7 @@ static func _run(w: WorldState, c: CountryState, months: int, rng: SimRng) -> Di
 	var world := w.world.duplicate(true)
 	var anchor := SimulationRunner.anchor_rate(w, c)
 	for m in months:
-		SimulationRunner.step_country_month(c, world, anchor, rng)
+		SimulationRunner.step_country_month(c, world, anchor, rng, w.globals, (m % 12) + 1)
 		PolicyService.step_programs(c)
 		for i in 4:
 			PoliticalEngine.step_week(c)

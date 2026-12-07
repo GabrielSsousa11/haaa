@@ -56,7 +56,9 @@ static func step_month(c: CountryState, world: Dictionary, rng: SimRng) -> Dicti
 	# --- Exports ----------------------------------------------------------------------
 	var rer_after := real_exchange_rate(c, world)
 	var rer_growth := rer_after / maxf(rer_before, 1e-9) - 1.0
-	var commodity := c.resource_rents_share * 2.0 * oil_change
+	# With the resource market active, commodity prices act through
+	# commodity_balance_adj (ResourceMarket) instead of this shortcut.
+	var commodity := 0.0 if c.sectors.has("resources") else c.resource_rents_share * 2.0 * oil_change
 	var volume_growth := ModelParams.get_p("export_world_elasticity") * w_growth / 12.0 \
 		+ ModelParams.get_p("export_price_elasticity") * rer_growth + commodity - 0.02 * tension / 12.0
 	volume_growth = clampf(volume_growth, -0.04, 0.04)
@@ -74,7 +76,7 @@ static func step_month(c: CountryState, world: Dictionary, rng: SimRng) -> Dicti
 
 	# --- Current account and reserves --------------------------------------------------
 	var foreign_interest := c.debt * c.debt_fx_share * c.avg_debt_rate / c.fx
-	c.current_account = c.exports - c.imports - foreign_interest
+	c.current_account = c.exports - c.imports + c.commodity_balance_adj - foreign_interest
 	# The structural current-account balance is financed by capital flows; only
 	# deviations from it move reserves.
 	var ca_gap := c.current_account - c.base_current_account_ratio * gdp_usd
@@ -86,6 +88,6 @@ static func step_month(c: CountryState, world: Dictionary, rng: SimRng) -> Dicti
 ## relative to GDP compared with the starting structure.
 static func net_export_gap(c: CountryState) -> float:
 	var gdp_usd := maxf(c.nominal_gdp() / c.fx, 1e-6)
-	var nx := (c.exports - c.imports) / gdp_usd
+	var nx := (c.exports - c.imports + c.commodity_balance_adj) / gdp_usd
 	var nx0 := c.base_export_share - c.base_import_share
 	return clampf(nx - nx0, -0.1, 0.1)

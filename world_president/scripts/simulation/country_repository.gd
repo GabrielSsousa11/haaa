@@ -93,6 +93,9 @@ func build_world(seed_value: int) -> WorldState:
 	var w := WorldState.new(seed_value)
 	for id in ids():
 		w.add_country(build_country(id, w.rng))
+	for id in w.country_order:
+		SectorSetup.init_country(w.country(id), record(id), w.rng)
+	SectorSetup.init_world(w)
 	return w
 
 
@@ -116,6 +119,9 @@ func build_country(id: String, rng: SimRng) -> CountryState:
 	c.income_group = group
 	c.region = str(r.get("region", ""))
 	c.organizations = r.get("organizations", []).duplicate()
+	var cap: Dictionary = r.get("capital", {})
+	c.lat = float(cap["lat"]) if cap.get("lat") != null else 0.0
+	c.lon = float(cap["lon"]) if cap.get("lon") != null else 0.0
 
 	# Population
 	c.population = _v(ind, "population", 1e6)

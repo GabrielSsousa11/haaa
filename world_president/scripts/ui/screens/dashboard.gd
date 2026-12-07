@@ -169,13 +169,13 @@ func _update_legend() -> void:
 	for e in MapLayers.legend(layer):
 		if e.has("gradient"):
 			var row := UiKit.hbox(4)
-			row.add_child(UiKit.label(e["low"], 13, UiKit.MUTED))
+			row.add_child(UiKit.label(Loc.t(e["low"]), 13, UiKit.MUTED))
 			for col in e["gradient"]:
 				var sw := ColorRect.new()
 				sw.color = col
 				sw.custom_minimum_size = Vector2(22, 12)
 				row.add_child(sw)
-			row.add_child(UiKit.label(e["high"], 13, UiKit.MUTED))
+			row.add_child(UiKit.label(Loc.t(e["high"]), 13, UiKit.MUTED))
 			_legend.add_child(row)
 		elif e.has("color"):
 			var row2 := UiKit.hbox(6)
@@ -183,10 +183,10 @@ func _update_legend() -> void:
 			sw2.color = e["color"]
 			sw2.custom_minimum_size = Vector2(14, 14)
 			row2.add_child(sw2)
-			row2.add_child(UiKit.label(e["text"], 13))
+			row2.add_child(UiKit.label(Loc.t(e["key"]) if e.has("key") else str(e["text"]), 13))
 			_legend.add_child(row2)
 		else:
-			_legend.add_child(UiKit.muted(e["text"], 13))
+			_legend.add_child(UiKit.muted(Loc.t(e["key"]) if e.has("key") else str(e["text"]), 13))
 
 
 func _on_search(text: String) -> void:

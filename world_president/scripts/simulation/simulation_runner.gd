@@ -66,11 +66,16 @@ static func anchor_rate(w: WorldState, c: CountryState) -> float:
 
 ## One month of economics for a single country. Pure with respect to the world:
 ## also used by ProjectionService on cloned states (rng = null removes noise).
-static func step_country_month(c: CountryState, world: Dictionary, anchor: float, rng: SimRng) -> Array:
+static func step_country_month(c: CountryState, world: Dictionary, anchor: float, rng: SimRng,
+		globals: Dictionary = {}, month_of_year: int = 1, run_sectors: bool = true) -> Array:
 	var out: Array = []
 	MonetaryEngine.step_rate(c, anchor)
 	MonetaryEngine.step_stance(c)
 	MonetaryEngine.step_credibility(c)
+	if run_sectors:
+		var sec := SectorRunner.step_country(c, globals, rng, month_of_year, globals.get("options", {}))
+		for ev in sec.get("events", []):
+			out.append("sector:" + str(ev))
 	EconomyEngine.step_confidence(c)
 	var tr := TradeEngine.step_month(c, world, rng)
 	EconomyEngine.step_investment(c)
@@ -98,11 +103,14 @@ func advance_day(w: WorldState) -> Array:
 	if p != null:
 		for id in events.step_country(w, p, 1.0 / 30.0):
 			out.append(note("event", id, p.id, "warn"))
+	out.append_array(_sector_batch(w))
 	if cycles["week"]:
 		for cid in w.country_order:
 			PoliticalEngine.step_week(w.country(cid))
 	if cycles["month"]:
+		var t0 := Time.get_ticks_usec()
 		out.append_array(_monthly(w))
+		SimDiagnostics.record("month", Time.get_ticks_usec() - t0, w.country_order.size())
 	if cycles["quarter"] and p != null:
 		out.append(note("report", "report.quarterly", p.id, "info", {
 			"growth": p.growth_yoy, "inflation": p.inflation, "unemployment": p.unemployment, "debt": p.debt_ratio()}))
@@ -113,12 +121,44 @@ func advance_day(w: WorldState) -> Array:
 	return out
 
 
+## Sector systems are distributed over the month (section 28): each day
+## processes 1/28 of the countries, so no frame computes all 195 at once.
+## Each country still gets exactly one sector step per month.
+const SECTOR_BATCHES := 28
+
+
+func _sector_batch(w: WorldState) -> Array:
+	var out: Array = []
+	if w.globals.is_empty() or not w.globals.has("market"):
+		return out
+	var date := SimCalendar.date_of(w.day_index)
+	var day := int(date["day"])
+	if day > SECTOR_BATCHES:
+		return out
+	var t0 := Time.get_ticks_usec()
+	var n := 0
+	for i in w.country_order.size():
+		if i % SECTOR_BATCHES != day - 1:
+			continue
+		var cid: String = w.country_order[i]
+		var c := w.country(cid)
+		var res := SectorRunner.step_country(c, w.globals, w.rng, int(date["month"]), w.globals.get("options", {}))
+		n += 1
+		for ev in res.get("events", []):
+			var note_d := sector_note(str(ev), cid, cid == w.player_id, c)
+			if not note_d.is_empty():
+				out.append(note_d)
+	SimDiagnostics.record("sector_batch", Time.get_ticks_usec() - t0, n)
+	return out
+
+
 func _monthly(w: WorldState) -> Array:
 	var out: Array = []
 	for id in events.step_world(w):
 		out.append(note("world_event", id, "", "warn"))
 	var oil_prev := float(w.world.get("oil_price_index", 1.0))
-	w.world["oil_price_index"] = maxf(0.3, 1.0 + EventManager.world_delta(w, "oil_price_index"))
+	var market_oil := float(w.world.get("market_oil_index", 1.0))
+	w.world["oil_price_index"] = maxf(0.3, market_oil * (1.0 + EventManager.world_delta(w, "oil_price_index")))
 	w.world["oil_change"] = (float(w.world["oil_price_index"]) - oil_prev) / maxf(oil_prev, 0.1)
 	w.world["risk_aversion"] = EventManager.world_delta(w, "risk_aversion")
 	w.world["trade_tension"] = EventManager.world_delta(w, "trade_tension")
@@ -131,6 +171,7 @@ func _monthly(w: WorldState) -> Array:
 			w.union_rates[u] = MonetaryEngine.union_rate(members, float(w.union_rates.get(u, 0.02)))
 
 	var player_id := w.player_id
+	var month_of_year := int(SimCalendar.date_of(w.day_index)["month"])
 	for cid in w.country_order:
 		var c := w.country(cid)
 		var is_player := cid == player_id
@@ -138,8 +179,9 @@ func _monthly(w: WorldState) -> Array:
 			for id in events.step_country(w, c, 1.0):
 				if c.gdp_usd_bn() > 800.0:
 					out.append(note("foreign_event", id, cid, "info"))
-		for ev in step_country_month(c, w.world, anchor_rate(w, c), w.rng):
-			out.append(note("crisis", "crisis." + str(ev), cid, "bad" if is_player else "info"))
+		for ev in step_country_month(c, w.world, anchor_rate(w, c), w.rng, w.globals, month_of_year, false):
+			var evs := str(ev)
+			out.append(note("crisis", "crisis." + evs, cid, "bad" if is_player else "info"))
 		for prog in PolicyService.step_programs(c):
 			if is_player:
 				out.append(note("program_end", "program.ended", cid, "info", {"name": prog.get("name", "")}))
@@ -157,19 +199,46 @@ func _monthly(w: WorldState) -> Array:
 			elif c.gdp_usd_bn() > 500.0:
 				out.append(note("foreign_politics", "politics.foreign_" + outcome, cid, "info"))
 		_record_history(c, is_player)
+		SimDiagnostics.check_country(c)
 
 	for bill in LegislativeEngine.run_session(w):
 		if str(bill["country"]) == player_id:
 			out.append(note("bill", "bill." + str(bill["status"]), player_id,
 				"good" if bill["status"] == "approved" else "bad", {"title": bill["title"]}))
+	for cf in SectorRunner.step_world(w):
+		out.append(note("conflict", "news.ceasefire", cf["a"], "info", {"other": cf["b"]}))
 	_update_world_aggregates(w, true)
 	return out
+
+
+## News items for sector events (player in detail, others only when relevant).
+static func sector_note(ev: String, cid: String, is_player: bool, c: CountryState) -> Dictionary:
+	var parts := ev.split(":")
+	var kind := parts[0]
+	var big := c.gdp_usd_bn() > 600.0
+	match kind:
+		"blackout":
+			if is_player or big:
+				return note("energy", "news.blackout", cid, "bad" if is_player else "info")
+		"discovery":
+			return note("resources", "news.discovery", cid, "good" if is_player else "info", {"resource": parts[1]})
+		"project_done":
+			if is_player:
+				return note("infra", "news.project_done", cid, "good", {"type": parts[1]})
+		"tech_done":
+			if is_player or big:
+				return note("tech", "news.tech_done", cid, "good" if is_player else "info", {"tech": parts[1]})
+		"minister_scandal", "minister_crisis":
+			if is_player:
+				return note("politics", "news." + kind, cid, "bad", {"area": parts[1]})
+	return {}
 
 
 func _yearly(w: WorldState) -> Array:
 	var out: Array = []
 	for cid in w.country_order:
 		PopulationEngine.step_year(w.country(cid))
+		SectorRunner.step_year(w.country(cid))
 	var p := w.player()
 	if p != null:
 		var ranked := w.country_order.duplicate()

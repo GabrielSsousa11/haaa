@@ -129,6 +129,20 @@ var reference_inflation: float = 0.03       # inflation people are used to (adap
 var reference_risk_premium: float = 0.02    # premium at the start of the match
 var approval_modifier: float = 0.0  # decaying effect of events
 
+# --- Sector systems (Marco 2) --------------------------------------------------------------
+# Plain dictionaries per module (society, health, education, resources, industry,
+# energy, infra, military, security, tech, environment, ministers, ai, campaign).
+var sectors: Dictionary = {}
+var lcu_per_usd: float = 1.0           # local currency per USD at the start (display / programs)
+var sector_spending_ratio: float = 0.0 # extra primary spending from sector actions (share of GDP)
+var sector_revenue_ratio: float = 0.0  # royalties, environmental taxes, SOE dividends (share of GDP)
+var sector_potential_adj: float = 0.0  # change of potential growth from sectors (annual)
+var energy_shortage: float = 0.0       # unmet electricity demand (share)
+var commodity_balance_adj: float = 0.0 # USD bn/yr: change of net resource trade value vs the start
+var lat: float = 0.0                   # capital (for distances in trade and diplomacy)
+var lon: float = 0.0
+var personality: String = "pragmatic"  # WORLD AI profile (also shown for the player's opposition)
+
 # --- History (monthly) ---------------------------------------------------------------------
 var hist_real_gdp: Array = []        # last 13 months, used for year-on-year growth
 var hist_fx: Array = []              # last 13 months of the exchange rate
@@ -137,6 +151,7 @@ var history: Dictionary = {}         # indicator -> Array of monthly values (bou
 const MAX_HISTORY := 240
 
 const SCALAR_FIELDS: Array[String] = [
+	"lcu_per_usd", "sector_spending_ratio", "sector_revenue_ratio", "sector_potential_adj", "energy_shortage", "personality", "commodity_balance_adj", "lat", "lon",
 	"id", "gov_system", "legislature", "term_years", "monetary_regime", "currency", "income_group",
 	"region", "cb_independence", "ai_controlled", "population", "pop_growth", "share_young",
 	"share_old", "urbanization", "real_gdp", "potential_gdp", "potential_growth",
@@ -161,7 +176,7 @@ const SCALAR_FIELDS: Array[String] = [
 ]
 const COLLECTION_FIELDS: Array[String] = [
 	"organizations", "tax_rates", "base_tax_rates", "tax_bases", "spending", "programs",
-	"hist_real_gdp", "hist_fx", "history", "base_spending",
+	"hist_real_gdp", "hist_fx", "history", "base_spending", "sectors",
 ]
 
 

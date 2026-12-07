@@ -65,6 +65,7 @@ static func step_potential(c: CountryState) -> void:
 	g += ModelParams.get_p("infrastructure_to_potential") * (c.infrastructure - 1.0)
 	g -= ModelParams.get_p("instability_drag") * maxf(0.0, c.base_stability - c.stability) * 5.0
 	g -= 0.3 * maxf(0.0, c.unemployment - c.natural_unemployment - 0.03)  # hysteresis / scarring
+	g += c.sector_potential_adj
 	c.potential_growth = clampf(g, -0.03, 0.08)
 	c.potential_gdp *= pow(1.0 + c.potential_growth, 1.0 / 12.0)
 

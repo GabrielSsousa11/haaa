@@ -43,7 +43,7 @@ static func tax_revenue_ratio(c: CountryState, key: String) -> float:
 
 
 static func revenue_ratio(c: CountryState) -> float:
-	var total := c.nontax_revenue_share * clampf(1.0 + 0.5 * (c.export_volume - 1.0), 0.5, 1.5)
+	var total := c.nontax_revenue_share * clampf(1.0 + 0.5 * (c.export_volume - 1.0), 0.5, 1.5) + c.sector_revenue_ratio
 	for key in c.tax_rates:
 		total += tax_revenue_ratio(c, key)
 	return total
@@ -59,7 +59,7 @@ static func program_cost_ratio(c: CountryState) -> float:
 ## Primary spending as a share of trend nominal GDP, after automatic stabilizers
 ## (unemployment benefits) and the spending cap, if any.
 static func primary_spending_ratio(c: CountryState) -> float:
-	var total := c.total_spending_share() + program_cost_ratio(c)
+	var total := c.total_spending_share() + program_cost_ratio(c) + c.sector_spending_ratio
 	total += 0.25 * maxf(0.0, c.unemployment - c.reference_unemployment)
 	if c.spending_cap_ratio > 0.0 and total > c.spending_cap_ratio:
 		total = c.spending_cap_ratio

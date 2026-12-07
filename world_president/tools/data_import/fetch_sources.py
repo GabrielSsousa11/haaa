@@ -50,6 +50,38 @@ WB_INDICATORS = {
     "co2_per_capita": "EN.GHG.CO2.PC.CE.AR5",
     "interest_pct_revenue": "GC.XPN.INTP.RV.ZS",
     "central_revenue_pct_gdp": "GC.REV.XGRT.GD.ZS",
+    # Society, health, education (Marco 2)
+    "birth_rate": "SP.DYN.CBRT.IN",
+    "death_rate": "SP.DYN.CDRT.IN",
+    "net_migration": "SM.POP.NETM",
+    "physicians_per_1000": "SH.MED.PHYS.ZS",
+    "hospital_beds_per_1000": "SH.MED.BEDS.ZS",
+    "health_exp_pct_gdp": "SH.XPD.CHEX.GD.ZS",
+    "education_exp_pct_gdp": "SE.XPD.TOTL.GD.ZS",
+    "literacy_pct": "SE.ADT.LITR.ZS",
+    "tertiary_enrollment_pct": "SE.TER.ENRR",
+    "primary_completion_pct": "SE.PRM.CMPT.ZS",
+    "measles_immunization_pct": "SH.IMM.MEAS",
+    "undernourishment_pct": "SN.ITK.DEFC.ZS",
+    "basic_sanitation_pct": "SH.STA.BASS.ZS",
+    "internet_users_pct": "IT.NET.USER.ZS",
+    # Security and institutions
+    "homicides_per_100k": "VC.IHR.PSRC.P5",
+    "armed_forces_personnel": "MS.MIL.TOTL.P1",
+    "rnd_pct_gdp": "GB.XPD.RSDV.GD.ZS",
+    # Resources, industry, environment
+    "oil_rents_pct_gdp": "NY.GDP.PETR.RT.ZS",
+    "gas_rents_pct_gdp": "NY.GDP.NGAS.RT.ZS",
+    "coal_rents_pct_gdp": "NY.GDP.COAL.RT.ZS",
+    "mineral_rents_pct_gdp": "NY.GDP.MINR.RT.ZS",
+    "forest_rents_pct_gdp": "NY.GDP.FRST.RT.ZS",
+    "manufacturing_pct_gdp": "NV.IND.MANF.ZS",
+    "forest_area_pct": "AG.LND.FRST.ZS",
+    "arable_land_pct": "AG.LND.ARBL.ZS",
+    "water_withdrawal_pct": "ER.H2O.FWST.ZS",
+    "pm25": "EN.ATM.PM25.MC.M3",
+    "renewable_energy_pct": "EG.FEC.RNEW.ZS",
+    "lcu_per_usd": "PA.NUS.FCRF",
 }
 
 IMF_INDICATORS = {
@@ -61,6 +93,14 @@ IMF_INDICATORS = {
     "imf_unemployment_pct": "LUR",
     "imf_gdp_usd_bn": "NGDPD",
 }
+
+WGI_INDICATORS = {"control_of_corruption": "GOV_WGI_CC.EST", "rule_of_law": "GOV_WGI_RL.EST", "political_stability": "GOV_WGI_PV.EST",
+                  "government_effectiveness": "GOV_WGI_GE.EST"}
+OWID_ENERGY_URL = "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv"
+
+# Flags: lipis/flag-icons (MIT licence).
+FLAG_URL = "https://raw.githubusercontent.com/lipis/flag-icons/main/flags/4x3/{}.svg"
+FLAG_CODES: list = []  # filled by build_countries via flag_codes()
 
 UNDP_URL = "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv"
 NE_URL = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/"
@@ -98,6 +138,23 @@ def main() -> None:
         print("World Bank country metadata")
         _save("wb_countries.json", _get("https://api.worldbank.org/v2/country?format=json&per_page=400"), force)
 
+    for key, code in WGI_INDICATORS.items():
+        name = f"wgi_{key}.json"
+        if need(name):
+            print(f"World Bank WGI {code}")
+            url = f"https://api.worldbank.org/v2/country/all/indicator/{code}?format=json&mrnev=1&per_page=20000"
+            _save(name, _get(url), force)
+    flags = CACHE / "flags"
+    flags.mkdir(exist_ok=True)
+    from reference_data import PLAYABLE
+    meta = {c["id"]: c["iso2Code"] for c in json.loads((CACHE / "wb_countries.json").read_text())[1]}
+    codes = sorted({(meta.get(code) or {"VAT": "VA", "PSE": "PS"}.get(code, "")).lower() for code in PLAYABLE} - {""})
+    for iso2 in codes:
+        if force or not (flags / f"{iso2}.svg").exists():
+            (flags / f"{iso2}.svg").write_bytes(_get(FLAG_URL.format(iso2)))
+    if need("owid_energy.csv"):
+        print("Our World in Data energy dataset")
+        _save("owid_energy.csv", _get(OWID_ENERGY_URL), force)
     for key, code in WB_INDICATORS.items():
         name = f"wb_{key}.json"
         if need(name):

@@ -25,6 +25,11 @@ func _init() -> void:
 			if not (file.begins_with("test_") and file.ends_with(".gd")):
 				continue
 			var script: GDScript = load(dir_path.path_join(file))
+			if script == null or not script.can_instantiate():
+				total += 1
+				failed += 1
+				print("  FAIL %s (script failed to load)" % file)
+				continue
 			for m in script.get_script_method_list():
 				var name: String = m["name"]
 				if not name.begins_with("test_"):
