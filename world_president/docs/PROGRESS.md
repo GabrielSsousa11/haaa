@@ -139,3 +139,38 @@ Changes (the simulation results did not change):
 - Each frame spends at most 8 ms on simulation. Only the pace changes: no day is skipped.
 - Pages are rebuilt only once the scrolling has stopped.
 - The scroll starts after 10 px of movement instead of 24.
+
+## Fix — touch scrolling blocked on many pages
+
+Reported: on many tabs the screen could not be scrolled and looked cut off, so data was out of reach.
+
+**Cause.** On a touch screen a page only scrolls if the finger's press reaches its ScrollContainer. In Godot these controls block the press by default:
+- cards (`PanelContainer`), progress bars, separators and colour blocks;
+- buttons and checkboxes created outside `UiKit`;
+- dropdowns, which also opened on press;
+- text fields and sliders.
+
+On desktop the mouse wheel worked, so the earlier tests didn't catch it.
+
+**Fix.**
+- `UiSettings._touch_scroll_friendly` is hooked on `SceneTree.node_added`. Every blocking control inside a scroll area switches to PASS: it still receives its taps, and the drag also reaches the page.
+- Dropdowns open on release.
+- `SliderTouchGuard`: a horizontal drag moves the slider and a vertical drag scrolls the page.
+- `FieldTouchGuard`: a drag on a text field scrolls the page, and a tap focuses the field and opens the keyboard. The field is only focusable after a real tap, because Godot would otherwise focus it as soon as a scroll started on it.
+- Safe area: the app runs in immersive full screen, so the shell and the main menu now keep clear of the notch, camera cut-out and gesture bar (`UiSettings.safe_insets`).
+- In the main menu, landscape is now detected from the 860 × 420 logical screen.
+
+**Regression test.** `tests/smoke/screenshot.gd` turns on touch emulation and drags a finger at 30%, 50% and 70% of every page.
+
+| Situation | Result |
+|---|---|
+| Before the fix | 11 of 42 pages failed |
+| After the fix, 412×915 | 42/42 |
+| After the fix, 360×780 | 43/43 |
+| After the fix, 915×412 | 52/52 |
+
+It also checks that:
+- a tap opens a dropdown;
+- a scroll never opens one;
+- a horizontal drag moves a slider;
+- a tap focuses a text field.

@@ -58,8 +58,8 @@ func setup(title_text: String, min_v: float, max_v: float, step_v: float, value:
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.custom_minimum_size = Vector2(120, UiTokens.MIN_TOUCH)
-	slider.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.add_child(slider)
+	SliderTouchGuard.attach(slider)
 	var plus := UiKit.icon_button("plus", Loc.t("common.increase"), func() -> void: slider.value += step_v)
 	row.add_child(plus)
 	slider.value_changed.connect(_on_value)
@@ -81,7 +81,7 @@ func _start_edit() -> void:
 	_edit.text = Loc.num(slider.value * (100.0 if _percent else 1.0), 2).replace(Loc.decimal_sep() + "00", "")
 	_value_btn.visible = false
 	_edit.visible = true
-	_edit.grab_focus()
+	FieldTouchGuard.focus(_edit)
 	_edit.select_all()
 
 

@@ -379,7 +379,7 @@ func _open_search() -> void:
 			list.add_child(UiKit.empty_state(Loc.t("shell.no_results")))
 	q.text_changed.connect(func(t: String) -> void: fill.call(t))
 	fill.call("")
-	q.call_deferred("grab_focus")
+	FieldTouchGuard.focus.call_deferred(q)
 
 
 ## Optional auto-pause while a government decision editor is open.
@@ -408,7 +408,7 @@ func _on_resized() -> void:
 		return
 	# An anchored control grows when a child is briefly wider while a page is
 	# being built, and never shrinks back: pin the root to the screen again.
-	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiSettings.pin_to_safe_area(_root)
 	call_deferred("_pin_root")
 	# Landscape / tablets: centre the content column instead of stretching it.
 	var wv := get_viewport_rect().size.x
@@ -420,7 +420,7 @@ func _on_resized() -> void:
 
 
 func _pin_root() -> void:
-	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiSettings.pin_to_safe_area(_root)
 
 
 # --- Simulation updates --------------------------------------------------------------------------------

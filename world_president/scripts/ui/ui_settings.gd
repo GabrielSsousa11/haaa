@@ -191,6 +191,68 @@ static func apply_window_scale(tree: SceneTree) -> void:
 	if not _orientation_hooked:
 		_orientation_hooked = true
 		root.size_changed.connect(func() -> void: _fit_orientation(root))
+		tree.node_added.connect(_touch_scroll_friendly)
+
+
+## Controls the finger can start a scroll drag on. In Godot a touch drag only
+## scrolls a ScrollContainer if the press reaches it; cards (PanelContainer),
+## progress bars, separators, colour blocks and buttons stop it by default,
+## so on phones pages full of cards could not be scrolled. Every such
+## control inside a scroll area is switched to PASS: it still gets its taps,
+## and the drag also reaches the scroll container. Text fields, sliders and
+## the map keep handling drags themselves.
+static func _touch_scroll_friendly(n: Node) -> void:
+	# Dropdowns open on press by default, so a scroll that starts on one
+	# opened the list instead: open on release, like every other button.
+	if n is OptionButton:
+		(n as OptionButton).action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+	var c := n as Control
+	if c == null or c.mouse_filter != Control.MOUSE_FILTER_STOP:
+		return
+	if c is ActionSheet or c is ScrollContainer or c is Slider or c is ScrollBar or c is SpinBox:
+		return
+	if c.get_script() != null and (c.get_script() as Script).get_global_name() == &"MapView":
+		return
+	var a := c.get_parent()
+	while a != null:
+		if a is ScrollContainer:
+			if c is LineEdit or c is TextEdit:
+				# Text fields take every press; a guard lets drags scroll.
+				FieldTouchGuard.attach(c)
+			else:
+				c.mouse_filter = Control.MOUSE_FILTER_PASS
+			return
+		if a is Window or a is ActionSheet:
+			return
+		a = a.get_parent()
+
+
+## Screen insets (notch, camera cut-out, gesture bar) in logical pixels.
+## The app runs full screen (immersive), so the UI must keep clear of them.
+static func safe_insets(root: Window) -> Dictionary:
+	var out := {"top": 0.0, "bottom": 0.0, "left": 0.0, "right": 0.0}
+	if root == null or not OS.has_feature("mobile"):
+		return out
+	var screen := Vector2(DisplayServer.screen_get_size())
+	var safe := DisplayServer.get_display_safe_area()
+	if screen.x <= 0.0 or safe.size.x <= 0 or root.size.x <= 0:
+		return out
+	var f := root.get_visible_rect().size.x / float(root.size.x)
+	out["top"] = maxf(float(safe.position.y), 0.0) * f
+	out["left"] = maxf(float(safe.position.x), 0.0) * f
+	out["bottom"] = maxf(screen.y - float(safe.end.y), 0.0) * f
+	out["right"] = maxf(screen.x - float(safe.end.x), 0.0) * f
+	return out
+
+
+## Pins a full-screen control to the screen minus the safe-area insets.
+static func pin_to_safe_area(c: Control) -> void:
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var i := safe_insets(c.get_tree().root if c.is_inside_tree() else null)
+	c.offset_top = i["top"]
+	c.offset_bottom = -i["bottom"]
+	c.offset_left = i["left"]
+	c.offset_right = -i["right"]
 
 
 static func _fit_orientation(root: Window) -> void:

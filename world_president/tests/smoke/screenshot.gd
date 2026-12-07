@@ -11,6 +11,191 @@ var out := "user://screens"
 var headless := false
 var only_check := false
 var overflows := 0
+var scroll_fails := 0
+var scroll_tested := 0
+
+
+## Simulates a finger dragging up at three heights of the page and checks the
+## page scrolls each time (touch scrolling only works when the press reaches
+## the ScrollContainer, which cards and bars can block).
+func _option_buttons(root: Node) -> Array:
+	var out: Array = []
+	var st: Array = [root]
+	while not st.is_empty():
+		var n: Node = st.pop_back()
+		if n is OptionButton and (n as Control).is_visible_in_tree():
+			out.append(n)
+		for ch in n.get_children():
+			st.append(ch)
+	return out
+
+
+## A horizontal drag on a slider must still move it.
+func _slide_test(page: Node) -> void:
+	var st: Array = [page]
+	var sl: HSlider = null
+	var vr := get_viewport().get_visible_rect().grow(-60)
+	while not st.is_empty() and sl == null:
+		var n: Node = st.pop_back()
+		if n is HSlider and (n as Control).is_visible_in_tree() and vr.encloses((n as Control).get_global_rect()):
+			sl = n
+		for ch in n.get_children():
+			st.append(ch)
+	if sl == null:
+		print("SLIDE_TEST no visible slider")
+		return
+	var before := sl.value
+	var r := sl.get_global_rect()
+	var at := Vector2(r.position.x + r.size.x * 0.3, r.get_center().y)
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = at
+	e.global_position = at
+	get_viewport().push_input(e, true)
+	for i in 6:
+		var mm := InputEventMouseMotion.new()
+		at += Vector2(20, 0)
+		mm.position = at
+		mm.global_position = at
+		mm.relative = Vector2(20, 0)
+		mm.button_mask = MOUSE_BUTTON_MASK_LEFT
+		get_viewport().push_input(mm, true)
+		await get_tree().process_frame
+	var up := e.duplicate() as InputEventMouseButton
+	up.pressed = false
+	up.position = at
+	up.global_position = at
+	get_viewport().push_input(up, true)
+	await get_tree().process_frame
+	print("SLIDE_MOVES " + ("yes" if sl.value != before else "NO"))
+	GameManager.hold_clock(false, 0)
+
+
+## A tap on a text field must still focus it (keyboard).
+func _field_tap_test(page: Node) -> void:
+	var st: Array = [page]
+	var f: LineEdit = null
+	var vr := get_viewport().get_visible_rect().grow(-60)
+	while not st.is_empty() and f == null:
+		var n: Node = st.pop_back()
+		if n is LineEdit and (n as Control).is_visible_in_tree() and (n as Control).get_global_rect().position.y > vr.position.y and (n as Control).get_global_rect().end.y < vr.end.y:
+			f = n
+		for ch in n.get_children():
+			st.append(ch)
+	if f == null:
+		print("FIELD_TAP no visible field")
+		return
+	var at := f.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressed
+		e.position = at
+		e.global_position = at
+		get_viewport().push_input(e, true)
+		await get_tree().process_frame
+	print("FIELD_TAP_FOCUSES " + ("yes" if f.has_focus() else "NO"))
+	f.release_focus()
+	GameManager.hold_clock(false, 0)
+
+
+## A plain tap on a dropdown must still open it.
+func _tap_test(page: Node) -> void:
+	var opts := _option_buttons(page)
+	if opts.is_empty():
+		return
+	var vr := get_viewport().get_visible_rect().grow(-60)
+	var o: OptionButton = null
+	for x in opts:
+		if vr.encloses((x as Control).get_global_rect()):
+			o = x
+	if o == null:
+		print("TAP_OPENS_DROPDOWN no visible dropdown")
+		return
+	var at := o.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressed
+		e.position = at
+		e.global_position = at
+		get_viewport().push_input(e, true)
+		await get_tree().process_frame
+	await get_tree().process_frame
+	print("TAP_OPENS_DROPDOWN " + ("yes" if o.get_popup().visible else "NO (hovered %s at %s)" % [get_viewport().gui_get_hovered_control(), at]))
+	o.get_popup().hide()
+	GameManager.hold_clock(false, 0)
+
+
+func _drag_test(name: String, page: Node) -> void:
+	var sc: ScrollContainer = null
+	var best := 0.0
+	var st: Array = [page]
+	while not st.is_empty():
+		var n: Node = st.pop_back()
+		if n is ScrollContainer and (n as Control).is_visible_in_tree() and (n as ScrollContainer).vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+			var s := n as ScrollContainer
+			var over := s.get_v_scroll_bar().max_value - s.size.y
+			if over > 120.0 and s.size.y > best:
+				best = s.size.y
+				sc = s
+		for ch in n.get_children():
+			st.append(ch)
+	if sc == null:
+		return
+	scroll_tested += 1
+	var r := sc.get_global_rect()
+	var failed: Array = []
+	for f in [0.3, 0.5, 0.7]:
+		sc.scroll_vertical = 0
+		await get_tree().process_frame
+		var at := Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * f)
+		var hit: Control = null
+		var down := InputEventMouseButton.new()
+		down.button_index = MOUSE_BUTTON_LEFT
+		down.pressed = true
+		down.position = at
+		down.global_position = at
+		get_viewport().push_input(down, true)
+		hit = get_viewport().gui_get_hovered_control()
+		for i in 8:
+			var mm := InputEventMouseMotion.new()
+			at += Vector2(0, -20)
+			mm.position = at
+			mm.global_position = at
+			mm.relative = Vector2(0, -20)
+			mm.button_mask = MOUSE_BUTTON_MASK_LEFT
+			get_viewport().push_input(mm, true)
+			await get_tree().process_frame
+		var up := InputEventMouseButton.new()
+		up.button_index = MOUSE_BUTTON_LEFT
+		up.pressed = false
+		up.position = at
+		up.global_position = at
+		get_viewport().push_input(up, true)
+		await get_tree().process_frame
+		for o in _option_buttons(page):
+			if (o as OptionButton).get_popup().visible:
+				print("POPUP_OPENED_BY_SCROLL %s" % name)
+				(o as OptionButton).get_popup().hide()
+		if sc.scroll_vertical < 40:
+			var p0 := Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * f)
+			var stk: Array = [page]
+			var who := ""
+			while not stk.is_empty():
+				var q: Node = stk.pop_back()
+				if q is Control and (q as Control).is_visible_in_tree() and (q as Control).mouse_filter != Control.MOUSE_FILTER_IGNORE and (q as Control).get_global_rect().has_point(p0):
+					who += " %s(%d)" % [q.get_class(), (q as Control).mouse_filter]
+				for ch in q.get_children():
+					stk.append(ch)
+			print("  under finger:", who.right(300))
+			failed.append("%.1f%s" % [f, "" if hit == null else " on " + str(hit.get_class())])
+	sc.scroll_vertical = 0
+	GameManager.hold_clock(false, 0)
+	if not failed.is_empty():
+		scroll_fails += 1
+		print("SCROLL_FAIL %s: %s" % [name, ", ".join(failed)])
 
 
 func _shot(name: String) -> void:
@@ -82,6 +267,9 @@ func _clipped(c: Control) -> bool:
 
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
+	# Make desktop behave like a phone: ScrollContainers only drag-scroll on
+	# touch screens.
+	Input.emulate_touch_from_mouse = true
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
@@ -118,12 +306,24 @@ func _ready() -> void:
 	for r in routes:
 		dash.open_screen(r)
 		await _shot("%02d_%s" % [n, str(r).replace(":", "_")])
+		if r != "map":
+			await _drag_test(str(r), dash.get("_current_page"))
 		n += 1
+	dash.open_screen("social_editor")
+	await get_tree().process_frame
+	await _field_tap_test(dash.get("_current_page"))
+	dash.open_screen("budget")
+	await get_tree().process_frame
+	await _slide_test(dash.get("_current_page"))
+	dash.open_screen("trade")
+	await get_tree().process_frame
+	await _tap_test(dash.get("_current_page"))
 	dash.open_screen("map")
 	var mp: MapPage = dash.get("_pages")["map"]
 	mp.map.set_layer("hdi")
 	mp.call("_on_country", "ARG")
 	await _shot("%02d_map_sheet" % n)
 	print("LAYOUT_OK" if overflows == 0 else "LAYOUT_OVERFLOWS %d" % overflows)
+	print("SCROLL_OK %d pages" % scroll_tested if scroll_fails == 0 else "SCROLL_FAILS %d of %d pages" % [scroll_fails, scroll_tested])
 	print("SCREENS_OK")
 	get_tree().quit()

@@ -46,6 +46,7 @@ func _ready() -> void:
 	_footer = UiKit.hbox(10)
 	v.add_child(_footer)
 	resized.connect(_layout)
+	get_viewport().size_changed.connect(_layout)
 	EventBus.language_changed.connect(func(_c: String) -> void: _show_menu())
 	_show_menu()
 	_layout()
@@ -54,26 +55,31 @@ func _ready() -> void:
 ## Places the map and the menu card for the current orientation.
 func _layout() -> void:
 	var s := size if size.x > 0 else UiKit.view_size()
-	var landscape := s.x >= 900.0 and s.x > s.y
+	var landscape := s.x >= 700.0 and s.x > s.y
+	var i := UiSettings.safe_insets(get_tree().root if is_inside_tree() else null)
+	var top: float = i["top"]
+	var bottom: float = i["bottom"]
+	var left: float = i["left"]
 	if landscape:
 		var w := minf(520.0, s.x * 0.45)
 		_side.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-		_side.offset_left = 16
-		_side.offset_top = 16
-		_side.offset_bottom = -16
-		_side.offset_right = 16 + w
+		_side.offset_left = 16 + left
+		_side.offset_top = 16 + top
+		_side.offset_bottom = -16 - bottom
+		_side.offset_right = 16 + left + w
 		_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_map.inset_left = w + 32.0
+		_map.inset_left = left + w + 32.0
 	else:
 		var map_h := clampf(s.y * 0.3, 160.0, 320.0)
 		_map.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-		_map.offset_bottom = map_h + 20.0
+		_map.offset_top = top
+		_map.offset_bottom = top + map_h + 20.0
 		_map.inset_left = 0.0
 		_side.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_side.offset_top = map_h
-		_side.offset_left = 8
-		_side.offset_right = -8
-		_side.offset_bottom = -8
+		_side.offset_top = top + map_h
+		_side.offset_left = 8 + left
+		_side.offset_right = -8 - float(i["right"])
+		_side.offset_bottom = -8 - bottom
 
 
 func _show_menu() -> void:
