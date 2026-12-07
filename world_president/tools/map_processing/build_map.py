@@ -63,6 +63,41 @@ def simplify(points: list, tol: float) -> list:
     return [p for p, k in zip(points, keep) if k]
 
 
+def _segments_cross(a, b, c, d) -> bool:
+    def orient(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    o1, o2, o3, o4 = orient(a, b, c), orient(a, b, d), orient(c, d, a), orient(c, d, b)
+    return (o1 > 0) != (o2 > 0) and (o3 > 0) != (o4 > 0) and o1 * o2 < 0 and o3 * o4 < 0
+
+
+def self_intersects(ring: list) -> bool:
+    """O(n^2) check with a bounding-box prefilter; rings are small after simplification."""
+    n = len(ring)
+    segs = [(ring[i], ring[(i + 1) % n]) for i in range(n)]
+    boxes = [(min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1])) for a, b in segs]
+    for i in range(n):
+        bi = boxes[i]
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue
+            bj = boxes[j]
+            if bi[1] < bj[0] or bj[1] < bi[0] or bi[3] < bj[2] or bj[3] < bi[2]:
+                continue
+            if _segments_cross(*segs[i], *segs[j]):
+                return True
+    return False
+
+
+def simplify_valid(points: list, tol: float) -> list:
+    """Simplify, then halve the tolerance until the ring does not self-intersect."""
+    while tol > 0.002:
+        r = simplify(points + [points[0]], tol)[:-1]
+        if len(r) >= 3 and not self_intersects(r):
+            return r
+        tol /= 2
+    return points
+
+
 def ring_area(points: list) -> float:
     return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1]))) / 2
 
@@ -97,13 +132,13 @@ def main() -> None:
         hi, lo = [], []
         for ring in outer_rings(f["geometry"]):
             pts = [(float(x), float(y)) for x, y in ring[:-1]]
-            h = simplify(pts + [pts[0]], TOL_HI)[:-1]
+            h = simplify_valid(pts, TOL_HI)
             if len(h) < 3:
                 h = pts  # micro-states: keep the original ring
             if len(h) >= 3:
                 hi.append(project(h))
             if ring_area(pts) >= MIN_AREA_LO:
-                l = simplify(pts + [pts[0]], TOL_LO)[:-1]
+                l = simplify_valid(pts, TOL_LO)
                 if len(l) >= 3:
                     lo.append(project(l))
         if not hi:
