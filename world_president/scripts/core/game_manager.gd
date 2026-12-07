@@ -7,6 +7,9 @@ extends Node
 const SPEEDS := [0, 1, 2, 5, 10, 20]     # simulated days per real second
 const MAX_DAYS_PER_FRAME := 6             # keeps frames smooth on slow phones
 const AUTOSAVE_EVERY_MONTHS := 3
+## Simulation time spent per frame before the rest waits for the next frame.
+## Only the pace changes: every day is still simulated, in the same order.
+const FRAME_BUDGET_MS := 8
 
 var repo: CountryRepository
 var runner: SimulationRunner
@@ -17,6 +20,16 @@ var selected_country: String = ""
 var autosave_enabled: bool = true
 var _accumulator: float = 0.0
 var _months_since_autosave: int = 0
+## While the player touches or scrolls the screen the clock waits, so heavy
+## days (month end) never land in the middle of a gesture. Time catches up
+## afterwards (within the accumulator cap).
+var _held := false
+var _hold_until_ms := 0
+## Background autosave: the state is copied on the main thread and written
+## to disk on a worker thread.
+var _save_task := -1
+var _save_task_slot := ""
+var _save_task_result: Error = OK
 
 
 func _ready() -> void:
@@ -67,16 +80,35 @@ func toggle_pause() -> void:
 	set_speed(1 if speed_index == 0 else 0)
 
 
+## The UI calls this on touch down (true) and touch up (false). After the
+## finger lifts the clock still waits `linger_ms` (scroll inertia).
+func hold_clock(held: bool, linger_ms: int = 450) -> void:
+	_held = held
+	if not held:
+		_hold_until_ms = Time.get_ticks_msec() + linger_ms
+
+
+func clock_held() -> bool:
+	return _held or Time.get_ticks_msec() < _hold_until_ms
+
+
 func _process(delta: float) -> void:
+	_poll_save_task()
 	if world == null or speed_index == 0 or world.game_over_reason != "":
 		return
 	_accumulator += delta * float(SPEEDS[speed_index])
+	if clock_held():
+		_accumulator = minf(_accumulator, 3.0)
+		return
 	var steps := 0
+	var start := Time.get_ticks_msec()
 	while _accumulator >= 1.0 and steps < MAX_DAYS_PER_FRAME:
 		_accumulator -= 1.0
 		steps += 1
 		_advance_one_day()
 		if world.game_over_reason != "":
+			break
+		if Time.get_ticks_msec() - start >= FRAME_BUDGET_MS:
 			break
 	if _accumulator > 3.0:
 		_accumulator = 3.0  # device too slow: slow down instead of spiralling
@@ -97,7 +129,7 @@ func _advance_one_day() -> void:
 		_months_since_autosave += 1
 		if autosave_enabled and _months_since_autosave >= AUTOSAVE_EVERY_MONTHS:
 			_months_since_autosave = 0
-			save_game(SaveService.AUTOSAVE_SLOT)
+			save_game_async(SaveService.AUTOSAVE_SLOT)
 	if cycles["year"]:
 		EventBus.year_passed.emit(SimCalendar.date_of(world.day_index).year)
 	if world.game_over_reason != "":
@@ -220,18 +252,56 @@ func select_country(id: String) -> void:
 func save_game(slot: String) -> bool:
 	if world == null:
 		return false
-	var meta := {
+	wait_for_save()
+	var ok := saves.save(slot, world.to_dict(), _save_meta()) == OK
+	EventBus.game_saved.emit(slot, ok)
+	return ok
+
+
+## Same as save_game, but the slow part (encoding, compression, writing and
+## verifying the file) runs on a worker thread so the game does not freeze.
+## to_dict() is a deep copy, so the simulation can keep running meanwhile.
+func save_game_async(slot: String) -> void:
+	if world == null:
+		return
+	wait_for_save()
+	var data := world.to_dict()
+	var meta := _save_meta()
+	_save_task_slot = slot
+	_save_task = WorkerThreadPool.add_task(func() -> void:
+		_save_task_result = saves.save(slot, data, meta))
+
+
+## Blocks until a background save has finished (before another save, a load
+## or leaving the game).
+func wait_for_save() -> void:
+	if _save_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_save_task)
+		_finish_save_task()
+
+
+func _poll_save_task() -> void:
+	if _save_task >= 0 and WorkerThreadPool.is_task_completed(_save_task):
+		WorkerThreadPool.wait_for_task_completion(_save_task)
+		_finish_save_task()
+
+
+func _finish_save_task() -> void:
+	_save_task = -1
+	EventBus.game_saved.emit(_save_task_slot, _save_task_result == OK)
+
+
+func _save_meta() -> Dictionary:
+	return {
 		"country": world.player_id,
 		"day_index": world.day_index,
 		"version": ProjectSettings.get_setting("application/config/version", "0"),
 		"saved_unix": int(Time.get_unix_time_from_system()),
 	}
-	var ok := saves.save(slot, world.to_dict(), meta) == OK
-	EventBus.game_saved.emit(slot, ok)
-	return ok
 
 
 func load_game(slot: String) -> Dictionary:
+	wait_for_save()
 	var r := saves.load_slot(slot)
 	if not r.get("ok", false):
 		return r
@@ -247,5 +317,15 @@ func load_game(slot: String) -> Dictionary:
 
 
 func quit_to_menu() -> void:
+	wait_for_save()
 	world = null
 	speed_index = 0
+
+
+func _notification(what: int) -> void:
+	# Never leave a background save half-done when the app closes or goes to
+	# the background (Android may kill it there).
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_PREDELETE:
+		if _save_task >= 0:
+			WorkerThreadPool.wait_for_task_completion(_save_task)
+			_save_task = -1

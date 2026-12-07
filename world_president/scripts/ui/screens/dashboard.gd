@@ -440,15 +440,32 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	_pointer_down = pressed
+	GameManager.hold_clock(pressed)
 	if not pressed and _refresh_pending:
-		call_deferred("_on_state")
+		_retry_refresh()
+
+
+var _retry_armed := false
+
+
+## Rebuilds wait until the scroll inertia has settled (one timer at a time).
+func _retry_refresh() -> void:
+	if _retry_armed or not is_inside_tree():
+		return
+	_retry_armed = true
+	get_tree().create_timer(0.5).timeout.connect(func() -> void:
+		_retry_armed = false
+		if _refresh_pending:
+			_on_state())
 
 
 func _on_state() -> void:
 	if GameManager.world == null:
 		return
-	if _pointer_down:
+	if _pointer_down or GameManager.clock_held():
 		_refresh_pending = true
+		if not _pointer_down:
+			_retry_refresh()
 		return
 	_refresh_pending = false
 	_refresh_top()

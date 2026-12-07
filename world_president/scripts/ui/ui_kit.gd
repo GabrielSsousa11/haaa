@@ -369,7 +369,7 @@ static func flow(sep: int = UiTokens.GAP) -> HFlowContainer:
 ## Finger movement (px) tolerated before a touch becomes a scroll. Without
 ## it, the tiny drift of a real tap starts a drag and the button press is
 ## cancelled, so buttons needed a second tap on phones.
-const SCROLL_DEADZONE := 24
+const SCROLL_DEADZONE := 10
 
 
 static func touch_friendly(s: ScrollContainer) -> void:

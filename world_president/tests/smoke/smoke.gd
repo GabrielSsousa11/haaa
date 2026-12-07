@@ -75,6 +75,24 @@ func _ready() -> void:
 	var day := GameManager.world.day_index
 	if not GameManager.load_game("slot3").get("ok", false) or GameManager.world.day_index != day:
 		_fail("load failed")
+	# Background autosave: the game keeps running while the file is written.
+	var saved_day := GameManager.world.day_index
+	GameManager.save_game_async("slot4")
+	GameManager._advance_one_day()
+	GameManager.wait_for_save()
+	if not GameManager.load_game("slot4").get("ok", false) or GameManager.world.day_index != saved_day:
+		_fail("background save did not keep the snapshot")
+	GameManager.saves.delete_slot("slot4")
+	# Touch holds the clock: no day passes while a finger is down.
+	GameManager.set_speed(5)
+	GameManager.hold_clock(true)
+	var held_day := GameManager.world.day_index
+	for i in 30:
+		await get_tree().process_frame
+	if GameManager.world.day_index != held_day:
+		_fail("clock advanced during a touch")
+	GameManager.hold_clock(false, 0)
+	GameManager.set_speed(0)
 	var bills := GameManager.world.bills.filter(func(b: Dictionary) -> bool: return b["country"] == "BRA")
 	if bills.size() < 2:
 		_fail("bills not registered")

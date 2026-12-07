@@ -119,3 +119,23 @@ Done:
 
 - Validated on desktop renderers at phone resolutions (xvfb). Real-device checks are still needed for safe areas (notches), the on-screen keyboard and the feel of haptics.
 - The 12-month outlook is the simulation's own central path without shocks. It is labelled as not being a forecast.
+
+## Fix — scroll stutter (after UX2)
+
+Reported: scrolling stuttered and froze on the phone.
+
+Measured on desktop (a phone is several times slower):
+
+| Step | Before | After |
+|---|---|---|
+| Autosave, every 3 months, main thread | ~800 ms | ~110 ms |
+| Month end | ~100 ms | ~100 ms |
+| Normal day | ~9 ms | ~9 ms |
+
+Changes (the simulation results did not change):
+
+- The autosave copies the state on the main thread and does the encoding, compression and writing on a worker thread. Loading, manual saving, going back to the menu and closing the app all wait for a save in progress to finish. The game saves through a temporary file that is renamed when complete, so no save is ever half-written.
+- The clock pauses while a finger is on the screen and for 450 ms after it lifts, so the scroll can keep gliding. The simulation then catches up, so no heavy day lands in the middle of a gesture.
+- Each frame spends at most 8 ms on simulation. Only the pace changes: no day is skipped.
+- Pages are rebuilt only once the scrolling has stopped.
+- The scroll starts after 10 px of movement instead of 24.
