@@ -14,7 +14,7 @@ func refresh() -> void:
 	section(Loc.t("sec.programs"))
 	for k in SecurityEngine.ACTIONS:
 		var spec: Dictionary = SecurityEngine.ACTIONS[k]
-		var row := UiKit.hbox(8)
+		var row := UiKit.flow(8)
 		body.add_child(row)
 		var running: bool = s["actions"].has(k)
 		var l := UiKit.label(Loc.t("sec.action." + k), 16, UiKit.ACCENT if running else UiKit.TEXT)

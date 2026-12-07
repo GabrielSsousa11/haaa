@@ -197,6 +197,16 @@ func _clamp_offset() -> void:
 	_offset.y = clampf(_offset.y, minf(miny, maxy), maxf(miny, maxy))
 
 
+## Zoom buttons of the fullscreen map (pinch and wheel still work).
+func zoom_by(factor: float) -> void:
+	_zoom_at(size * 0.5, factor)
+
+
+## Back to the whole world.
+func reset_view() -> void:
+	_fit_view()
+
+
 ## Centres the view on a country and zooms in.
 func focus(id: String) -> void:
 	for f in _features:

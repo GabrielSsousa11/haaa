@@ -7,17 +7,27 @@ extends ScrollContainer
 
 var body: VBoxContainer
 var _feedback: Label
+## The shell's PageHeader already shows the title (Presidential Experience 2.0).
+var show_title := true
 
 
 func _init() -> void:
-	# Wide tables scroll sideways instead of pushing the layout off-screen.
-	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	# Layouts wrap and reflow instead of scrolling sideways (no involuntary
+	# horizontal scroll on phones).
+	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	UiKit.touch_friendly(self)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body = UiKit.vbox(10)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, UiTokens.PAGE_MARGIN)
+	margin.add_theme_constant_override("margin_top", 4)
+	margin.add_theme_constant_override("margin_bottom", UiTokens.PAGE_MARGIN * 2)
+	add_child(margin)
+	body = UiKit.vbox(UiTokens.GAP + 2)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_child(body)
+	margin.add_child(body)
 
 
 func refresh() -> void:
@@ -27,12 +37,12 @@ func refresh() -> void:
 ## Rebuild after a simulation update without jumping back to the top.
 func refresh_in_place() -> void:
 	var v := scroll_vertical
-	var h := scroll_horizontal
 	refresh()
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame
 	if is_inside_tree():
 		scroll_vertical = v
-		scroll_horizontal = h
 
 
 ## Called by the dashboard when the panel becomes visible.
@@ -42,23 +52,25 @@ func open() -> void:
 
 func begin(title_key: String, intro_key: String = "") -> void:
 	UiKit.clear(body)
-	body.add_child(UiKit.title(Loc.t(title_key)))
+	if show_title:
+		body.add_child(UiKit.title(Loc.t(title_key)))
 	if intro_key != "" and UiSettings.tips:
-		body.add_child(UiKit.muted(Loc.t(intro_key), 15))
-	_feedback = UiKit.label("", 16, UiKit.INFO)
+		body.add_child(UiKit.muted(Loc.t(intro_key), UiTokens.SECONDARY))
+	_feedback = UiKit.label("", UiTokens.BODY, UiKit.INFO)
 	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_feedback)
 	_feedback.visible = false
 
 
 func section(text: String) -> void:
-	var l := UiKit.label(text, 20, UiKit.ACCENT)
-	body.add_child(l)
+	body.add_child(UiKit.section_header(text))
 
 
+## Grid of label/value pairs. On phones it never exceeds 2 columns (one
+## label/value pair per row when the caller asked for 2 pairs or more).
 func grid(columns: int = 2) -> GridContainer:
 	var g := GridContainer.new()
-	g.columns = columns
+	g.columns = mini(columns, 2) if UiKit.is_compact() else columns
 	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(g)
 	return g
@@ -192,7 +204,7 @@ func project_list(types: Array = []) -> void:
 		if not types.is_empty() and not str(pr["type"]) in types:
 			continue
 		shown += 1
-		var row := UiKit.hbox(8)
+		var row := UiKit.flow(8)
 		body.add_child(row)
 		var bar := ProgressBar.new()
 		bar.min_value = 0.0
@@ -213,21 +225,21 @@ func project_list(types: Array = []) -> void:
 		body.add_child(UiKit.empty_state(Loc.t("infra.no_projects")))
 
 
-## Country picker (sorted by translated name); keeps GameManager.selected_country.
-func target_picker(parent: Control = null) -> OptionButton:
+## Country picker: a large flag + name button that opens a searchable list
+## (CountrySelector); keeps GameManager.selected_country.
+func target_picker(parent: Control = null) -> CountrySelector:
 	var ids: Array = w().country_order.filter(func(x: String) -> bool: return x != w().player_id)
-	ids.sort_custom(func(a: String, b: String) -> bool: return Loc.country_name(a) < Loc.country_name(b))
 	var cur := GameManager.selected_country
 	if cur == "" or cur == w().player_id or not cur in ids:
 		var partners: Dictionary = w().globals["diplomacy"]["partners"].get(w().player_id, {})
 		cur = str(partners.keys()[0]) if not partners.is_empty() else str(ids[0])
 		GameManager.selected_country = cur
-	var opt := UiKit.option(ids.map(func(x: String) -> String: return Loc.country_name(x)), ids.find(cur))
-	opt.item_selected.connect(func(i: int) -> void:
-		GameManager.selected_country = str(ids[i])
+	var sel := CountrySelector.new().setup(ids, cur)
+	sel.country_chosen.connect(func(id: String) -> void:
+		GameManager.selected_country = id
 		refresh())
-	(parent if parent != null else body).add_child(opt)
-	return opt
+	(parent if parent != null else body).add_child(sel)
+	return sel
 
 
 func target() -> String:

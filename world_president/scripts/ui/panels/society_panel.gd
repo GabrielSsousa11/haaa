@@ -56,7 +56,7 @@ func _programs(c: CountryState, soc: Dictionary) -> void:
 			"ben": Loc.grouped(float(cost["beneficiaries"])), "value": Loc.grouped(float(prog["monthly_value"]) * float(prog["value_index"])),
 			"currency": c.currency, "cost": Loc.grouped(float(cost["total"]) / 1e9), "gdp": Loc.pct(SocietyEngine.cost_ratio(c, prog), 2),
 			"months": int(prog["months_active"])}), 15))
-		var row := UiKit.hbox(8)
+		var row := UiKit.flow(8)
 		v.add_child(row)
 		row.add_child(UiKit.button(Loc.t("society.cancel_program"), func() -> void:
 			GameManager.submit_package(Loc.t("society.cancel_title"), "", {"social_program_cancel": str(prog["id"])})

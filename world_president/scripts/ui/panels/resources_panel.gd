@@ -46,7 +46,7 @@ func refresh() -> void:
 	body.add_child(sel)
 	var days := UiKit.slider_row(body, Loc.t("resources.stock_target"), 0, 180, 5, float(res[_selected].get("strategic_days", 0.0)),
 		func(x: float) -> String: return Loc.t("resources.n_days", {"n": int(x)}))
-	var row := UiKit.hbox(8)
+	var row := UiKit.flow(8)
 	body.add_child(row)
 	row.add_child(UiKit.button(Loc.t("resources.set_stock"), func() -> void: act("resource.stock", {"resource": _selected, "days": days.value})))
 	row.add_child(UiKit.button(Loc.t("resources.emergency"), func() -> void: act("resource.emergency", {"resource": _selected})))

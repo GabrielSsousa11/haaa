@@ -40,7 +40,7 @@ func _build() -> void:
 	_desc.custom_minimum_size = Vector2(0, 110)
 	_desc.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	body.add_child(_desc)
-	var srow := UiKit.hbox()
+	var srow := UiKit.flow()
 	srow.add_child(UiKit.button(Loc.t("laws.suggest"), _on_suggest))
 	_hint = UiKit.muted("", 14)
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -79,7 +79,7 @@ func _build() -> void:
 	_goal.placeholder_text = Loc.t("laws.goal")
 	_goal.custom_minimum_size = Vector2(0, UiKit.TOUCH)
 	body.add_child(_goal)
-	var actions := UiKit.hbox()
+	var actions := UiKit.flow()
 	actions.add_child(UiKit.button(Loc.t("budget.project"), _on_project))
 	var submit := UiKit.primary_button(Loc.t("laws.propose"), _on_submit)
 	submit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -135,7 +135,7 @@ func _refresh_active() -> void:
 		_active.add_child(UiKit.muted(Loc.t("laws.none_active")))
 		return
 	for prog in c.programs:
-		var row := UiKit.hbox()
+		var row := UiKit.flow()
 		var l := UiKit.label("%s — %s, %s, %s" % [str(prog["name"]), Loc.t("cat." + str(prog["category"])),
 			Loc.pct(float(prog["cost_ratio"]), 2), Loc.t("pol.months", {"n": int(prog["months_left"])})], 16)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL

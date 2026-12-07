@@ -29,7 +29,7 @@ func refresh() -> void:
 	section(Loc.t("min.candidates", {"area": Loc.t("ministry." + _area)}))
 	body.add_child(UiKit.muted(Loc.t("min.fictional"), 14))
 	for cand in MinistryEngine.candidates(c, int(w().day_index / 30) * 31 + MinistryEngine.MINISTRIES.find(_area)):
-		var row := UiKit.hbox(8)
+		var row := UiKit.flow(8)
 		body.add_child(row)
 		var l := UiKit.label("%s — %s %s · %s %s · %s %s" % [cand["name"], Loc.t("min.competence"), Loc.pct(float(cand["competence"]), 0),
 			Loc.t("min.loyalty"), Loc.pct(float(cand["loyalty"]), 0), Loc.t("min.risk"), Loc.pct(float(cand["scandal_risk"]), 0)], 16)

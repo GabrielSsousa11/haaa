@@ -19,34 +19,51 @@ func _ready() -> void:
 	if dash == null:
 		_fail("dashboard did not load")
 		return
-	var tabs: TabContainer = dash.get("_tabs")
-	for i in tabs.get_tab_count():
-		tabs.current_tab = i
+	var routes: Array = ["home", "map", "news", "advisor", "more"]
+	for d in Routes.DEPT_ORDER:
+		routes.append("dept:" + d)
+	for m in Routes.METRICS:
+		routes.append("metric:" + m)
+	routes.append_array(Routes.PANELS)
+	for r in Routes.MORE:
+		if r != "main_menu":
+			routes.append(r)
+	for r in routes:
+		dash.open_screen(r)
 		await get_tree().process_frame
+	# Back stack: every back returns somewhere and finally to the cabinet.
+	for i in 80:
+		dash.back()
+	if dash.get("_current") != "home":
+		_fail("back did not return to the cabinet")
+	ActionSheet.close_top()
 	# Budget: raise education, project and submit.
-	var budget: BudgetPanel = dash.get("_panels")[2]
-	tabs.current_tab = 2
+	dash.open_screen("budget")
 	await get_tree().process_frame
+	var budget: BudgetPanel = dash.get("_pages")["budget"].panel
 	budget._draft_sp["education"] = float(GameManager.player().spending["education"]) + 0.005
 	budget._on_project()
 	budget._on_submit()
-	var laws: LawsPanel = dash.get("_panels")[5]
-	tabs.current_tab = 5
+	dash.open_screen("laws")
 	await get_tree().process_frame
+	var laws: LawsPanel = dash.get("_pages")["laws"].panel
 	laws._name.text = "Escolas em tempo integral"
 	laws._on_suggest()
 	laws._on_project()
 	laws._on_submit()
+	dash.open_screen("home")
 	var t0 := Time.get_ticks_msec()
 	for d in 430:
 		GameManager._advance_one_day()
 		if d % 30 == 0:
 			await get_tree().process_frame
 	var ms := Time.get_ticks_msec() - t0
-	for i in tabs.get_tab_count():
-		tabs.current_tab = i
+	for r in routes:
+		dash.open_screen(r)
 		await get_tree().process_frame
-	var map: MapView = dash.get("_map")
+	dash.open_screen("map")
+	await get_tree().process_frame
+	var map: MapView = dash.get("_pages")["map"].map
 	for l in MapLayers.LAYERS:
 		map.set_layer(l)
 	map.focus("JPN")

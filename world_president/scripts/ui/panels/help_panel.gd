@@ -32,7 +32,7 @@ var _tab := "tutorial"
 
 func refresh() -> void:
 	begin("nav.help", "help.intro")
-	var bar := UiKit.hbox(8)
+	var bar := UiKit.flow(8)
 	body.add_child(bar)
 	for t in ["tutorial", "glossary", "encyclopedia"]:
 		var b := UiKit.button(Loc.t("help." + t), func() -> void:
@@ -68,7 +68,7 @@ func _tutorial() -> void:
 		var ch: Dictionary = CHAPTERS[_chapter]
 		section(Loc.t("tut.chapter_n", {"n": _chapter + 1, "total": CHAPTERS.size()}) + " — " + Loc.t("tut." + str(ch["id"]) + ".title"))
 		body.add_child(_para(Loc.t("tut." + str(ch["id"]) + ".text")))
-		var row := UiKit.hbox(8)
+		var row := UiKit.flow(8)
 		body.add_child(row)
 		row.add_child(UiKit.primary_button(Loc.t("tut.open_screen"), func() -> void:
 			UiSettings.tutorial_mark(_chapter)
@@ -86,7 +86,7 @@ func _tutorial() -> void:
 			refresh()))
 		return
 	body.add_child(UiKit.muted(Loc.t("tut.progress", {"done": done.size(), "total": CHAPTERS.size()}), 15))
-	var row2 := UiKit.hbox(8)
+	var row2 := UiKit.flow(8)
 	body.add_child(row2)
 	row2.add_child(UiKit.primary_button(Loc.t("tut.resume"), func() -> void:
 		_chapter = _next_unfinished()

@@ -1,0 +1,128 @@
+class_name Routes
+extends RefCounted
+## Information architecture of Presidential Experience 2.0: the 8 departments,
+## which existing screens live in each one, the indicator detail pages and the
+## items of "Mais". Every route opens an existing feature: nothing was removed,
+## only reorganised. Route ids:
+##   home, map, news, advisor, more            bottom tabs
+##   dept:<id>                                 department page
+##   metric:<id>                               indicator detail page
+##   <panel id> (budget, laws, ...)            an existing GamePanel
+##   history, achievements, store, themes, save, search
+
+const TABS := ["home", "map", "news", "advisor", "more"]
+## Screen ids used by services that open a page of another name.
+const ALIASES := {"elections": "politics", "monetary": "central_bank", "events": "cabinet"}
+
+const DEPARTMENTS := {
+	"economy": {"icon": "economy", "items": ["economy", "budget", "central_bank", "metric:inflation", "metric:gdp", "metric:debt", "metric:balance", "reports"]},
+	"government": {"icon": "government", "items": ["cabinet", "politics", "ministries", "laws", "metric:approval"]},
+	"society": {"icon": "society", "items": ["society", "health", "education", "metric:unemployment"]},
+	"industry": {"icon": "industry", "items": ["industry", "trade", "resources"]},
+	"diplomacy": {"icon": "diplomacy", "items": ["diplomacy", "world", "rankings"]},
+	"defense": {"icon": "defense", "items": ["defense", "security", "intelligence"]},
+	"infra": {"icon": "infra", "items": ["infrastructure", "energy"]},
+	"tech": {"icon": "tech", "items": ["technology", "environment"]},
+}
+const DEPT_ORDER := ["economy", "government", "society", "industry", "diplomacy", "defense", "infra", "tech"]
+
+## Indicator pages: unit, whether up is good, history key, owning screen.
+const METRICS := {
+	"approval": {"unit": "pct", "good_up": true, "hist": "approval", "screen": "politics"},
+	"gdp": {"unit": "usd_bn", "good_up": true, "hist": "gdp_usd", "screen": "economy"},
+	"growth": {"unit": "pct", "good_up": true, "hist": "growth", "screen": "economy"},
+	"inflation": {"unit": "pct", "good_up": false, "hist": "inflation", "screen": "central_bank"},
+	"unemployment": {"unit": "pct", "good_up": false, "hist": "unemployment", "screen": "economy"},
+	"debt": {"unit": "pct", "good_up": false, "hist": "debt", "screen": "budget"},
+	"policy_rate": {"unit": "pct", "good_up": false, "hist": "policy_rate", "screen": "central_bank"},
+	"balance": {"unit": "pct", "good_up": true, "hist": "primary_balance", "screen": "budget"},
+}
+
+## "Mais" (more) menu, in order. Each opens a real page.
+const MORE := ["rankings", "reports", "history", "achievements", "help", "store", "themes", "settings", "save", "diagnostics", "main_menu"]
+const MORE_ICONS := {"rankings": "ranking", "reports": "chart", "history": "history", "achievements": "trophy", "help": "help",
+	"store": "store", "themes": "palette", "settings": "settings", "save": "save", "diagnostics": "info", "main_menu": "exit"}
+
+## Screens whose editors change government decisions (optional auto-pause).
+const EDITORS := ["budget", "laws", "society", "central_bank", "infrastructure", "energy", "ministries"]
+
+## Every panel id the old navigation offered (kept reachable).
+const PANELS := ["cabinet", "politics", "ministries", "laws", "economy", "budget", "central_bank", "trade", "industry",
+	"resources", "energy", "infrastructure", "society", "health", "education", "technology", "environment", "world",
+	"diplomacy", "defense", "security", "intelligence", "news", "rankings", "reports", "diagnostics", "settings", "help", "country"]
+
+
+static func department_of(route: String) -> String:
+	for d in DEPARTMENTS:
+		if route in DEPARTMENTS[d]["items"]:
+			return d
+	return ""
+
+
+## Bottom tab a route belongs to (for highlighting).
+static func tab_of(route: String) -> String:
+	if route in TABS:
+		return route
+	if route == "country":
+		return "map"
+	if route in MORE or route == "search":
+		return "more"
+	return "home"
+
+
+static func title(route: String) -> String:
+	if route.begins_with("dept:"):
+		return Loc.t("dept." + route.substr(5))
+	if route.begins_with("metric:"):
+		return Loc.t("metric." + route.substr(7))
+	match route:
+		"home":
+			return Loc.t("home.title")
+		"advisor":
+			return Loc.t("advisor.title")
+		"more":
+			return Loc.t("tab.more")
+		"country":
+			return Loc.t("map.country")
+	return Loc.t("nav." + route)
+
+
+static func icon(route: String) -> String:
+	if route.begins_with("dept:"):
+		return str(DEPARTMENTS.get(route.substr(5), {}).get("icon", "chevron"))
+	if route.begins_with("metric:"):
+		return "chart"
+	if MORE_ICONS.has(route):
+		return MORE_ICONS[route]
+	var d := department_of(route)
+	return str(DEPARTMENTS[d]["icon"]) if d != "" else ("news" if route == "news" else "chevron")
+
+
+static func description(route: String) -> String:
+	if route.begins_with("dept:"):
+		return Loc.t("deptdesc." + route.substr(5))
+	if route.begins_with("metric:"):
+		return Loc.t("metricdesc." + route.substr(7))
+	var k := "navdesc." + route
+	return Loc.t(k) if Loc.has_key(k) else ""
+
+
+## Global feature search over departments, screens, indicators and "Mais".
+static func search(query: String) -> Array:
+	var q := query.strip_edges().to_lower()
+	var all: Array = []
+	for d in DEPT_ORDER:
+		all.append("dept:" + d)
+		for it in DEPARTMENTS[d]["items"]:
+			if not it in all:
+				all.append(it)
+	for m in METRICS:
+		if not ("metric:" + m) in all:
+			all.append("metric:" + m)
+	for r in ["map", "news", "advisor"] + MORE:
+		if not r in all:
+			all.append(r)
+	if q == "":
+		return all
+	return all.filter(func(r: String) -> bool:
+		return title(r).to_lower().contains(q) or description(r).to_lower().contains(q))

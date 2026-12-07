@@ -24,6 +24,15 @@ func refresh() -> void:
 		b.toggle_mode = true
 		b.button_pressed = t == UiSettings.theme_id
 		flow.add_child(b)
+	section(Loc.t("settings.ui_size"))
+	var presets: Array = UiTokens.UI_SCALES.keys()
+	var po := UiKit.option(presets.map(func(k: String) -> String:
+		return Loc.t("uisize." + k) + " (" + str(roundi(float(UiTokens.UI_SCALES[k]) * 100.0)) + "%)"), presets.find(UiSettings.ui_scale))
+	po.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	po.item_selected.connect(func(i: int) -> void:
+		UiSettings.set_option("ui_scale", presets[i])
+		reload_requested.emit())
+	body.add_child(po)
 	section(Loc.t("settings.accessibility"))
 	var scales: Array = UiSettings.TEXT_SCALES
 	var idx := 1
@@ -35,16 +44,11 @@ func refresh() -> void:
 		UiSettings.set_option("text_scale", scales[i])
 		reload_requested.emit())
 	body.add_child(so)
-	for opt in ["high_contrast", "colorblind", "reduced_motion", "large_touch", "haptics", "tips"]:
-		var cb := CheckBox.new()
-		cb.text = Loc.t("settings." + opt)
-		cb.button_pressed = bool(UiSettings.get_option(opt))
-		cb.custom_minimum_size = Vector2(0, UiKit.TOUCH)
-		cb.toggled.connect(func(on: bool) -> void:
+	for opt in ["high_contrast", "colorblind", "reduced_motion", "large_touch", "haptics", "tips", "pause_on_editors"]:
+		body.add_child(UiKit.check(Loc.t("settings." + opt), bool(UiSettings.get_option(opt)), func(on: bool) -> void:
 			UiSettings.set_option(opt, on)
 			if opt in ["high_contrast", "colorblind", "large_touch"]:
-				reload_requested.emit())
-		body.add_child(cb)
+				reload_requested.emit()))
 	section(Loc.t("settings.language"))
 	var codes := Loc.LOCALES.keys()
 	var lo := UiKit.option(codes.map(func(c: String) -> String: return Loc.LOCALES[c]), codes.find(Loc.locale))
@@ -52,11 +56,7 @@ func refresh() -> void:
 		Loc.set_locale(codes[i])
 		reload_requested.emit())
 	body.add_child(lo)
-	var auto := CheckBox.new()
-	auto.text = Loc.t("settings.autosave")
-	auto.button_pressed = GameManager.autosave_enabled
-	auto.toggled.connect(func(on: bool) -> void: GameManager.autosave_enabled = on)
-	body.add_child(auto)
+	body.add_child(UiKit.check(Loc.t("settings.autosave"), GameManager.autosave_enabled, func(on: bool) -> void: GameManager.autosave_enabled = on))
 	section(Loc.t("settings.credits"))
 	var credits := ""
 	for k in GameManager.repo.sources():

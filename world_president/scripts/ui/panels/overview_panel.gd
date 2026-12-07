@@ -14,7 +14,19 @@ func refresh() -> void:
 	if c == null:
 		return
 	var is_player := id == w.player_id
-	body.add_child(UiKit.label(Loc.country_name(id), 28, UiKit.ACCENT))
+	var head := UiKit.hbox(10)
+	body.add_child(head)
+	var flag := TextureRect.new()
+	flag.texture = CountrySelector.flag_texture(id)
+	flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flag.custom_minimum_size = Vector2(48, 32)
+	head.add_child(flag)
+	var nm := UiKit.label(Loc.country_name(id), UiTokens.PAGE_TITLE, UiKit.ACCENT, "bold")
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.custom_minimum_size.x = 120
+	head.add_child(nm)
 	if not is_player:
 		body.add_child(UiKit.muted(Loc.t("overview.relation", {"value": Loc.num(w.relation(w.player_id, id), 0)}), 16))
 	var g := grid()
@@ -34,16 +46,21 @@ func refresh() -> void:
 	UiKit.stat(g, Loc.t("ind.organizations"), ", ".join(c.organizations) if not c.organizations.is_empty() else "—")
 	section(Loc.t("overview.provenance"))
 	body.add_child(UiKit.muted(Loc.t("overview.provenance_note"), 15))
-	var pg := GridContainer.new()
-	pg.columns = 3
-	body.add_child(pg)
 	var repo := GameManager.repo
 	for key in PROVENANCE_KEYS:
 		var r := repo.indicator(id, key)
 		if r.is_empty():
 			continue
-		pg.add_child(UiKit.label(Loc.t("data." + key), 15, UiKit.MUTED))
-		pg.add_child(UiKit.label(Loc.indicator_value(float(r["v"]), str(r.get("u", ""))), 15))
+		var card := UiKit.card()
+		var v := UiKit.vbox(2)
+		card.add_child(v)
+		body.add_child(card)
+		var top := UiKit.flow(8)
+		v.add_child(top)
+		var kl := UiKit.label(Loc.t("data." + key), UiTokens.SECONDARY, UiKit.MUTED)
+		kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(kl)
+		top.add_child(UiKit.label(Loc.indicator_value(float(r["v"]), str(r.get("u", ""))), UiTokens.BODY, UiKit.TEXT, "semibold"))
 		var cls := str(r["cls"])
-		var col := UiKit.GOOD if cls == "observed" else (UiKit.WARN if cls == "estimated" else UiKit.INFO)
-		pg.add_child(UiKit.label("%s · %s %s" % [Loc.t("cls." + cls), str(r["src"]), str(r["ref"])], 14, col))
+		var sev := "good" if cls == "observed" else ("warn" if cls == "estimated" else "info")
+		v.add_child(StatusBadge.new().setup("%s · %s %s" % [Loc.t("cls." + cls), str(r["src"]), str(r["ref"])], sev))

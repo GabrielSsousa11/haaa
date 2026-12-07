@@ -50,7 +50,7 @@ func refresh() -> void:
 	var sel := UiKit.option(cats.map(func(x: String) -> String: return Loc.t("mil.eq." + x)))
 	body.add_child(sel)
 	var units := UiKit.slider_row(body, Loc.t("mil.units"), 1, 200, 1, 10, func(x: float) -> String: return str(int(x)))
-	var row := UiKit.hbox(8)
+	var row := UiKit.flow(8)
 	body.add_child(row)
 	row.add_child(UiKit.button(Loc.t("mil.buy_national"), func() -> void: act("mil.acquire", {"category": cats[sel.selected], "units": units.value})))
 	target_picker(row)

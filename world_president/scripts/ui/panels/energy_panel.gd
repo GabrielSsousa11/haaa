@@ -33,7 +33,7 @@ func refresh() -> void:
 	section(Loc.t("energy.policy"))
 	var tariff := UiKit.slider_row(body, Loc.t("energy.tariff"), 0.3, 3.0, 0.05, float(e.get("tariff_index", 1.0)), func(x: float) -> String: return Loc.num(x, 2) + "×")
 	var ration := UiKit.slider_row(body, Loc.t("energy.rationing"), 0.0, 0.3, 0.01, float(e.get("rationing", 0.0)), func(x: float) -> String: return Loc.pct(x, 0))
-	var row := UiKit.hbox(8)
+	var row := UiKit.flow(8)
 	body.add_child(row)
 	row.add_child(UiKit.button(Loc.t("energy.apply_tariff"), func() -> void: act("energy.tariff", {"index": tariff.value})))
 	row.add_child(UiKit.button(Loc.t("energy.apply_rationing"), func() -> void: act("energy.rationing", {"share": ration.value})))

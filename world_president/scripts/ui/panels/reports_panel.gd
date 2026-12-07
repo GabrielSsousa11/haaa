@@ -10,7 +10,7 @@ var _range := "1y"
 func refresh() -> void:
 	begin("nav.reports", "report.intro")
 	var ids: Array = ReportService.REPORTS
-	var bar := UiKit.hbox(8)
+	var bar := UiKit.flow(8)
 	body.add_child(bar)
 	var opt := UiKit.option(ids.map(func(x: String) -> String: return Loc.t("report." + x)), ids.find(_report))
 	opt.item_selected.connect(func(i: int) -> void:

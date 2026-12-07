@@ -7,7 +7,7 @@ const PATH := "user://settings.cfg"
 const THEMES := {
 	"presidential_dark": {"bg": Color("080F1C"), "surface": Color("101B2D"), "card": Color("16243A"), "border": Color("243450"),
 		"primary": Color("D4AF37"), "secondary": Color("4F8CFF"), "positive": Color("22C55E"), "negative": Color("EF4444"),
-		"warn": Color("F59E0B"), "text": Color("F1F5F9"), "muted": Color("94A3B8"), "ocean": Color("0A1426")},
+		"warn": Color("EAB308"), "text": Color("F1F5F9"), "muted": Color("94A3B8"), "ocean": Color("0A1426")},
 	"executive_blue": {"bg": Color("0B1630"), "surface": Color("12224A"), "card": Color("1A2E5E"), "border": Color("2A4580"),
 		"primary": Color("8AB4FF"), "secondary": Color("4F8CFF"), "positive": Color("34D399"), "negative": Color("F87171"),
 		"warn": Color("FBBF24"), "text": Color("EEF3FF"), "muted": Color("9FB0D0"), "ocean": Color("0A1838")},
@@ -38,6 +38,12 @@ static var reduced_motion := false
 static var haptics := false
 static var large_touch := false
 static var tips := true
+## Presidential Experience 2.0: interface size preset (UiTokens.UI_SCALES),
+## auto-pause in decision editors, favourite departments and recent pages.
+static var ui_scale := "default"
+static var pause_on_editors := true
+static var favorites: Array = []
+static var recent: Array = []
 static var tutorial: Dictionary = {"done": [], "last": 0, "skipped": false}
 static var _loaded := false
 
@@ -53,6 +59,12 @@ static func load_settings() -> void:
 		haptics = bool(cfg.get_value("ui", "haptics", false))
 		large_touch = bool(cfg.get_value("ui", "large_touch", false))
 		tips = bool(cfg.get_value("ui", "tips", true))
+		ui_scale = str(cfg.get_value("ui", "ui_scale", "default"))
+		pause_on_editors = bool(cfg.get_value("ui", "pause_on_editors", true))
+		var fav: Variant = cfg.get_value("ui", "favorites", [])
+		favorites = fav if fav is Array else []
+		var rec: Variant = cfg.get_value("ui", "recent", [])
+		recent = rec if rec is Array else []
 		var tut: Variant = cfg.get_value("ui", "tutorial", tutorial)
 		if tut is Dictionary:
 			tutorial = tut
@@ -79,6 +91,10 @@ static func save_settings() -> void:
 	cfg.set_value("ui", "large_touch", large_touch)
 	cfg.set_value("ui", "tips", tips)
 	cfg.set_value("ui", "tutorial", tutorial)
+	cfg.set_value("ui", "ui_scale", ui_scale)
+	cfg.set_value("ui", "pause_on_editors", pause_on_editors)
+	cfg.set_value("ui", "favorites", favorites)
+	cfg.set_value("ui", "recent", recent)
 	cfg.save(PATH)
 
 
@@ -120,6 +136,11 @@ static func set_option(key: String, value: Variant) -> void:
 			large_touch = bool(value)
 		"tips":
 			tips = bool(value)
+		"ui_scale":
+			if UiTokens.UI_SCALES.has(str(value)):
+				ui_scale = str(value)
+		"pause_on_editors":
+			pause_on_editors = bool(value)
 	apply()
 	save_settings()
 
@@ -144,7 +165,37 @@ static func get_option(key: String) -> Variant:
 		"haptics": return haptics
 		"large_touch": return large_touch
 		"tips": return tips
+		"ui_scale": return ui_scale
+		"pause_on_editors": return pause_on_editors
 	return null
+
+
+## Interface size preset applied to the whole window (no text is cut: layouts
+## are containers, the logical screen just gets smaller or larger).
+static func scale_factor() -> float:
+	return float(UiTokens.UI_SCALES.get(ui_scale, 1.0))
+
+
+static func apply_window_scale(tree: SceneTree) -> void:
+	if tree != null and tree.root != null:
+		tree.root.content_scale_factor = scale_factor()
+
+
+static func toggle_favorite(id: String) -> void:
+	if id in favorites:
+		favorites.erase(id)
+	else:
+		favorites.append(id)
+	save_settings()
+
+
+## Most recent first, at most 6 entries.
+static func push_recent(id: String) -> void:
+	recent.erase(id)
+	recent.push_front(id)
+	if recent.size() > 6:
+		recent.resize(6)
+	save_settings()
 
 
 ## Tutorial progress: mark a chapter done, skip, or restart.

@@ -33,7 +33,7 @@ func refresh() -> void:
 	target_picker()
 	var cur := float(d["tariffs"].get(c.id + ">" + target(), 0.0))
 	var rate := UiKit.slider_row(body, Loc.t("trade.tariff_rate"), 0.0, 1.0, 0.01, cur, func(x: float) -> String: return Loc.pct(x, 0))
-	var row := UiKit.hbox(8)
+	var row := UiKit.flow(8)
 	body.add_child(row)
 	row.add_child(UiKit.button(Loc.t("trade.apply_tariff"), func() -> void: act("dip.tariff", {"target": target(), "rate": rate.value})))
 	row.add_child(UiKit.button(Loc.t("dip.action.negotiate_trade"), func() -> void: act("dip.act", {"action": "negotiate_trade", "target": target()})))

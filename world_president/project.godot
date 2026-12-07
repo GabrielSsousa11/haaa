@@ -9,6 +9,7 @@ config/version="0.1.0"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/icon="res://icon.svg"
 config/features=PackedStringArray("4.3", "Mobile")
+config/quit_on_go_back=false
 boot_splash/bg_color=Color(0.039, 0.063, 0.11, 1)
 
 [autoload]
@@ -19,11 +20,13 @@ GameManager="*res://scripts/core/game_manager.gd"
 
 [display]
 
-window/size/viewport_width=1600
-window/size/viewport_height=900
+window/size/viewport_width=420
+window/size/viewport_height=860
+window/size/window_width_override=450
+window/size/window_height_override=920
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=4
+window/handheld/orientation=6
 
 [input_devices]
 

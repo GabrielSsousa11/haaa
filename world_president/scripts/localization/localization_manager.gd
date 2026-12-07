@@ -110,6 +110,36 @@ func usd_bn(v: float) -> String:
 	return "US$ " + num(v * 1000.0, 0) + " " + t("unit.million")
 
 
+const CURRENCY_SYMBOLS := {"BRL": "R$", "USD": "US$", "EUR": "€", "GBP": "£", "JPY": "¥", "CNY": "¥", "INR": "₹",
+	"MXN": "MX$", "ARS": "AR$", "CLP": "CLP$", "COP": "COL$", "CAD": "C$", "AUD": "A$", "KRW": "₩", "RUB": "₽",
+	"TRY": "₺", "CHF": "CHF", "ZAR": "R", "NGN": "₦", "PHP": "₱", "ILS": "₪", "UAH": "₴", "VND": "₫", "THB": "฿"}
+
+
+func currency_symbol(code: String) -> String:
+	return str(CURRENCY_SYMBOLS.get(code, code))
+
+
+## Compact money for display only (e.g. "R$ 1,25 tri", "R$ 850 bi", "R$ 42,5 mi").
+## `bn` is an amount in billions of the currency `code`. Use money_full() for the
+## exact value (shown when the player taps a value).
+func money(bn: float, code: String = "USD") -> String:
+	var sym := currency_symbol(code)
+	var a := absf(bn)
+	if a >= 1000.0:
+		return "%s %s %s" % [sym, num(bn / 1000.0, 2), t("unit.tri_short")]
+	if a >= 100.0:
+		return "%s %s %s" % [sym, num(bn, 0), t("unit.bi_short")]
+	if a >= 1.0:
+		return "%s %s %s" % [sym, num(bn, 1), t("unit.bi_short")]
+	if a >= 0.001:
+		return "%s %s %s" % [sym, num(bn * 1000.0, 1), t("unit.mi_short")]
+	return "%s %s" % [sym, grouped(bn * 1e9)]
+
+
+func money_full(bn: float, code: String = "USD") -> String:
+	return "%s %s" % [currency_symbol(code), grouped(bn * 1e9)]
+
+
 ## Formats a raw dataset value with a localised unit (units as stored in countries.json).
 func indicator_value(v: float, unit: String) -> String:
 	match unit:

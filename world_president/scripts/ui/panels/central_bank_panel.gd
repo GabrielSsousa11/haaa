@@ -27,7 +27,7 @@ func refresh() -> void:
 	body.add_child(UiKit.muted(Loc.t("cb.rule_note"), 15))
 	if MonetaryEngine.player_controls_rate(c):
 		section(Loc.t("cb.set_rate"))
-		var row := UiKit.hbox()
+		var row := UiKit.flow()
 		_rate_slider = HSlider.new()
 		_rate_slider.min_value = 0.0
 		_rate_slider.max_value = maxf(0.5, c.policy_rate * 2.0)
@@ -46,7 +46,7 @@ func refresh() -> void:
 		body.add_child(UiKit.label(Loc.t("cb.autonomous"), 17, UiKit.INFO))
 	section(Loc.t("cb.reform"))
 	body.add_child(UiKit.muted(Loc.t("cb.reform_note"), 14))
-	var r := UiKit.hbox()
+	var r := UiKit.flow()
 	r.add_child(UiKit.button(Loc.t("cb.more_autonomy"), _propose.bind(minf(1.0, c.cb_independence + 0.3))))
 	r.add_child(UiKit.button(Loc.t("cb.less_autonomy"), _propose.bind(maxf(0.0, c.cb_independence - 0.3))))
 	body.add_child(r)

@@ -1,10 +1,13 @@
 extends Control
-## Main game screen (section 34, landscape). Top bar with the flag, date and
-## the key indicators with trends, alerts, a news ticker and speed; a left
-## navigation with the 25 government areas grouped into categories, plus a
-## global search over features and countries; the content area shows the map
-## and/or the selected panel. Panels are created on first use.
+## Presidential Experience 2.0 shell (portrait-first, works in landscape).
+## Top bar: flag, country, date, pause/continue, speed, settings. Under it the
+## page header (back, title, favourite, search), the current page and the
+## persistent bottom navigation (Início, Mapa, Notícias, Assessor, Mais).
+## Pages are created on first use and cached, so scroll positions and filters
+## are kept; a back stack makes "back" (button, Android back, Esc) consistent.
+## Simulation updates only refresh the visible page, in place when possible.
 
+## Kept for tools/tests: every existing screen, grouped as before.
 const NAV := [
 	{"cat": "government", "items": ["home", "cabinet", "politics", "ministries", "laws"]},
 	{"cat": "economy", "items": ["economy", "budget", "central_bank", "trade", "industry", "resources", "energy", "infrastructure"]},
@@ -13,38 +16,35 @@ const NAV := [
 	{"cat": "analysis", "items": ["rankings", "reports", "diagnostics"]},
 	{"cat": "system", "items": ["settings", "help"]},
 ]
-## Screens that show the world map beside the panel.
-const MAP_SCREENS := ["home", "map"]
+const MAX_CACHED := 14
 
-var _map: MapView
-var _map_area: Control
-var _content: HSplitContainer
-var _panel_host: Control
+## Navigation survives a scene reload (theme, language or size change), so the
+## player returns to the same page without restarting the match.
+static var saved_stack: Array = []
+
+var _top_flag: TextureRect
+var _top_name: Label
 var _date: Label
-var _kpis: HBoxContainer
-var _alerts: Button
-var _ticker: Label
-var _speed_buttons: Array[Button] = []
-var _panels: Dictionary = {}
-var _current := ""
-var _current_panel: GamePanel
-var _nav_box: VBoxContainer
-var _nav_buttons: Dictionary = {}
-var _feature_search: LineEdit
+var _pause_btn: Button
+var _speed_btn: Button
+var _header: PageHeader
+var _fav_btn: Button
+var _host: MarginContainer
+var _nav: BottomNavigation
 var _toasts: VBoxContainer
-var _legend: VBoxContainer
-var _layer_opt: OptionButton
-var _search: LineEdit
-var _search_list: ItemList
-var _search_ids: Array[String] = []
-var _name_label: Label
-var _collapsed: Dictionary = {}
-var _ticker_items: Array = []
-var _ticker_i := 0
+var _pages := {}
+var _lru: Array = []
+var _stack: Array = []
+var _current := ""
+var _current_page: ShellPage
+var _auto_paused_speed := -1
+var _root: VBoxContainer
+var _last_speed := 1
 
 
 func _ready() -> void:
 	UiSettings.ensure_loaded()
+	UiSettings.apply_window_scale(get_tree())
 	theme = UiKit.theme()
 	if not GameManager.has_game():
 		get_tree().change_scene_to_file("res://scenes/menu/main_menu.tscn")
@@ -53,257 +53,253 @@ func _ready() -> void:
 	bg.color = UiKit.BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	var root := UiKit.vbox(0)
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var root := VBoxContainer.new()
+	_root = root
+	root.add_theme_constant_override("separation", 0)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
 	root.add_child(_build_top_bar())
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 0)
-	root.add_child(body)
-	body.add_child(_build_nav())
-	_content = HSplitContainer.new()
-	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(_content)
-	_map_area = _build_map_area()
-	_content.add_child(_map_area)
-	_panel_host = MarginContainer.new()
-	_panel_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side in ["left", "right", "top", "bottom"]:
-		_panel_host.add_theme_constant_override("margin_" + side, 12)
-	_content.add_child(_panel_host)
+	var hm := MarginContainer.new()
+	hm.add_theme_constant_override("margin_left", 8)
+	hm.add_theme_constant_override("margin_right", 8)
+	hm.add_theme_constant_override("margin_top", 6)
+	root.add_child(hm)
+	_header = PageHeader.new().setup("", "", true)
+	_header.back_pressed.connect(back)
+	hm.add_child(_header)
+	_fav_btn = UiKit.icon_button("star", Loc.t("shell.favorite"), _toggle_favorite)
+	_header.actions.add_child(_fav_btn)
+	_header.actions.add_child(UiKit.icon_button("search", Loc.t("shell.search"), _open_search))
+	_host = MarginContainer.new()
+	_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(_host)
+	_nav = BottomNavigation.new()
+	_nav.tab_selected.connect(_on_tab)
+	root.add_child(_nav)
+	_toasts = UiKit.vbox(6)
+	_toasts.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_toasts.offset_top = UiTokens.HEADER_H + 64
+	_toasts.offset_left = 12
+	_toasts.offset_right = -12
+	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toasts.z_index = 20
+	add_child(_toasts)
+	resized.connect(_on_resized)
 
 	EventBus.day_passed.connect(_on_day)
 	EventBus.state_changed.connect(_on_state)
 	EventBus.notification_posted.connect(_on_notification)
 	EventBus.speed_changed.connect(_on_speed)
 	EventBus.game_over.connect(_on_game_over)
-	EventBus.language_changed.connect(func(_c: String) -> void: get_tree().reload_current_scene())
+	EventBus.language_changed.connect(func(_c: String) -> void: reload_keep_navigation())
 	EventBus.game_loaded.connect(func(_s: String) -> void: _on_state())
-	_map.highlight_player = GameManager.world.player_id
-	_map.selected = GameManager.world.player_id
-	var first := "home" if bool(UiSettings.tutorial.get("skipped", false)) or not UiSettings.tutorial.get("done", []).is_empty() \
-		or GameManager.world.day_index > 0 else "help"
-	open_screen(first)
-	_on_state()
+	_refresh_top()
 	_on_speed(GameManager.speed_index)
-	call_deferred("_focus_player")
-	var t := Timer.new()
-	t.wait_time = 6.0
-	t.autostart = true
-	t.timeout.connect(_rotate_ticker)
-	add_child(t)
+	if not saved_stack.is_empty():
+		var st := saved_stack.duplicate()
+		saved_stack.clear()
+		_stack = st.slice(0, st.size() - 1)
+		open_screen(str(st[-1]))
+	else:
+		open_screen("home")
+		var tut_new: bool = not bool(UiSettings.tutorial.get("skipped", false)) and UiSettings.tutorial.get("done", []).is_empty() \
+			and GameManager.world.day_index == 0
+		if tut_new:
+			open_screen("help")
+	_on_resized()
 
 
-func _focus_player() -> void:
-	_map.focus(GameManager.world.player_id)
-
-
-# --- Top bar --------------------------------------------------------------------------------------
+# --- Top bar -----------------------------------------------------------------------------------------
 func _build_top_bar() -> Control:
 	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", UiKit._box(UiKit.PANEL, UiKit.BORDER, 0, 8))
-	var v := UiKit.vbox(4)
-	bar.add_child(v)
-	var h := UiKit.hbox(10)
-	v.add_child(h)
+	var sb := UiKit._box(UiKit.PANEL, UiKit.BORDER, 0, 10)
+	sb.border_width_top = 0
+	sb.border_width_left = 0
+	sb.border_width_right = 0
+	bar.add_theme_stylebox_override("panel", sb)
+	bar.custom_minimum_size.y = UiTokens.HEADER_H
+	var h := UiKit.hbox(8)
+	bar.add_child(h)
 	var pid := GameManager.world.player_id
-	var flag_path := "res://assets/flags/%s.svg" % pid
-	if ResourceLoader.exists(flag_path):
-		var flag := TextureRect.new()
-		flag.texture = load(flag_path)
-		flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		flag.custom_minimum_size = Vector2(48, 32)
-		h.add_child(flag)
-	_name_label = UiKit.label(Loc.country_name(pid), 20, UiKit.ACCENT)
-	h.add_child(_name_label)
-	_date = UiKit.label("", 18)
-	_date.custom_minimum_size = Vector2(170, 0)
-	h.add_child(_date)
-	var news_btn := UiKit.button(Loc.t("nav.news"), func() -> void: open_screen("news"))
-	h.add_child(news_btn)
-	_ticker = UiKit.label("", 15, UiKit.MUTED)
-	_ticker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_ticker.custom_minimum_size = Vector2(120, 0)
-	_ticker.clip_text = true
-	_ticker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	h.add_child(_ticker)
-	var menu := MenuButton.new()
-	menu.text = "☰"
-	menu.custom_minimum_size = Vector2(UiKit.TOUCH, UiKit.TOUCH)
-	var pm := menu.get_popup()
-	pm.add_item(Loc.t("menu.save"), 0)
-	pm.add_item(Loc.t("menu.load"), 1)
-	pm.add_item(Loc.t("menu.main_menu"), 3)
-	pm.id_pressed.connect(_on_menu)
-	h.add_child(menu)
-	var row2 := UiKit.hbox(8)
-	v.add_child(row2)
-	# Indicators scroll sideways on narrow screens instead of overflowing.
-	var kpi_scroll := ScrollContainer.new()
-	UiKit.touch_friendly(kpi_scroll)
-	kpi_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	kpi_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	kpi_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row2.add_child(kpi_scroll)
-	_kpis = UiKit.hbox(6)
-	kpi_scroll.add_child(_kpis)
-	_alerts = UiKit.button("⚠ 0", func() -> void: open_screen("cabinet"))
-	_alerts.tooltip_text = Loc.t("dash.alerts")
-	row2.add_child(_alerts)
-	var speeds := ["⏸", "1x", "2x", "5x", "10x", "20x"]
-	for i in speeds.size():
-		var b := UiKit.button(speeds[i], GameManager.set_speed.bind(i))
-		b.custom_minimum_size = Vector2(UiKit.TOUCH, UiKit.TOUCH)
-		b.toggle_mode = true
-		b.tooltip_text = Loc.t("dash.speed")
-		_speed_buttons.append(b)
-		row2.add_child(b)
+	_top_flag = TextureRect.new()
+	_top_flag.texture = CountrySelector.flag_texture(pid)
+	_top_flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_top_flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_top_flag.custom_minimum_size = Vector2(40, 28)
+	_top_flag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(_top_flag)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(v)
+	_top_name = UiKit.label(Loc.country_name(pid), UiTokens.BODY, UiKit.ACCENT, "semibold")
+	_top_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_top_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_top_name.custom_minimum_size.x = 60
+	v.add_child(_top_name)
+	_date = UiKit.label("", UiTokens.MIN_TEXT, UiKit.MUTED)
+	_date.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_date.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_date.custom_minimum_size.x = 60
+	v.add_child(_date)
+	_pause_btn = UiKit.icon_button("pause", Loc.t("shell.pause"), GameManager.toggle_pause, 52)
+	h.add_child(_pause_btn)
+	_speed_btn = UiKit.button("1×", _next_speed)
+	_speed_btn.custom_minimum_size = Vector2(60, 52)
+	_speed_btn.tooltip_text = Loc.t("dash.speed")
+	h.add_child(_speed_btn)
+	h.add_child(UiKit.icon_button("settings", Loc.t("nav.settings"), open_screen.bind("settings"), 52))
 	return bar
 
 
-func _kpi(title_key: String, value: String, delta: float, good_up: bool, screen: String) -> void:
-	var b := Button.new()
-	b.flat = true
-	b.custom_minimum_size = Vector2(0, UiKit.TOUCH)
-	var arrow := "▲" if delta > 1e-6 else ("▼" if delta < -1e-6 else "•")
-	b.text = "%s %s %s" % [Loc.t(title_key), value, arrow]
-	var good := (delta > 0) == good_up
-	b.add_theme_color_override("font_color", UiKit.TEXT if absf(delta) < 1e-6 else (UiKit.GOOD if good else UiKit.BAD))
-	b.add_theme_font_size_override("font_size", UiKit.fs(14))
-	b.tooltip_text = Loc.t("dash.kpi_tip")
-	b.pressed.connect(func() -> void: open_screen(screen))
-	_kpis.add_child(b)
+func _next_speed() -> void:
+	var i := maxi(GameManager.speed_index, _last_speed) if GameManager.speed_index == 0 else GameManager.speed_index
+	GameManager.set_speed(1 if i >= GameManager.SPEEDS.size() - 1 else i + 1)
 
 
-func _delta(c: CountryState, key: String, current: float) -> float:
-	var h: Array = c.history.get(key, [])
-	if h.size() < 2:
-		return 0.0
-	return current - float(h[h.size() - 2])
+func _on_speed(i: int) -> void:
+	var paused := i == 0
+	UiKit.set_button_icon(_pause_btn, "play" if paused else "pause", UiKit.ACCENT if paused else UiKit.TEXT)
+	_pause_btn.tooltip_text = Loc.t("shell.play" if paused else "shell.pause")
+	if not paused:
+		_last_speed = i
+	# Shows the speed that runs when the game continues; muted while paused.
+	_speed_btn.text = "%d×" % int(GameManager.SPEEDS[maxi(_last_speed, 1)])
+	_speed_btn.add_theme_color_override("font_color", UiKit.MUTED if paused else UiKit.TEXT)
 
 
 func _refresh_top() -> void:
-	var w := GameManager.world
-	var c := w.player()
-	_date.text = Loc.date_text(w.day_index)
-	UiKit.clear(_kpis)
-	_kpi("ind.approval_short", Loc.pct(c.approval, 0), _delta(c, "approval", c.approval), true, "politics")
-	var bal := ReportService.available_balance(c)
-	_kpi("dash.balance", Loc.usd_bn(bal), bal, true, "budget")
-	_kpi("dash.gdp", Loc.usd_bn(c.gdp_usd_bn()), _delta(c, "gdp_usd", c.gdp_usd_bn()), true, "economy")
-	_kpi("ind.inflation_short", Loc.pct(c.inflation), _delta(c, "inflation", c.inflation), false, "central_bank")
-	_kpi("dash.rate", Loc.pct(c.policy_rate), _delta(c, "policy_rate", c.policy_rate), false, "central_bank")
-	_kpi("ind.unemployment_short", Loc.pct(c.unemployment), _delta(c, "unemployment", c.unemployment), false, "economy")
-	_kpi("ind.debt_short", Loc.pct(c.debt_ratio(), 0), _delta(c, "debt", c.debt_ratio()), false, "budget")
-	_kpi("ind.growth_short", Loc.signed_pct(c.growth_yoy), _delta(c, "growth", c.growth_yoy), true, "economy")
-	var n_alerts := GameManager.pending_events().size()
-	for ins in GameManager.advisor():
-		if str(ins.get("severity", "")) in ["critical", "warning"]:
-			n_alerts += 1
-	_alerts.text = "⚠ %d" % n_alerts
-	_alerts.add_theme_color_override("font_color", UiKit.BAD if n_alerts > 0 else UiKit.MUTED)
-	_ticker_items.clear()
-	for i in range(w.news.size() - 1, -1, -1):
-		var n: Dictionary = w.news[i]
-		_ticker_items.append(NewsPanel.text_for(n))
-		if _ticker_items.size() >= 8:
-			break
-	if _ticker.text == "" and not _ticker_items.is_empty():
-		_rotate_ticker()
+	_date.text = Loc.date_text(GameManager.world.day_index)
+	_nav.set_badge("advisor", AdvisorPresenter.alert_count())
 
 
-func _rotate_ticker() -> void:
-	if _ticker_items.is_empty():
-		_ticker.text = Loc.t("news.empty")
+func _on_day(day: int) -> void:
+	_date.text = Loc.date_text(day)
+
+
+# --- Navigation ------------------------------------------------------------------------------------
+func _on_tab(id: String) -> void:
+	if id == Routes.tab_of(_current) and id == _current and _current_page != null:
+		_current_page.scroll.scroll_vertical = 0
 		return
-	_ticker_i = (_ticker_i + 1) % _ticker_items.size()
-	_ticker.text = "• " + str(_ticker_items[_ticker_i])
+	_stack.clear()
+	open_screen(id)
 
 
-# --- Navigation -----------------------------------------------------------------------------------
-func _build_nav() -> Control:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiKit._box(UiKit.PANEL, UiKit.BORDER, 0, 6))
-	panel.custom_minimum_size = Vector2(230, 0)
-	var v := UiKit.vbox(4)
-	panel.add_child(v)
-	_feature_search = LineEdit.new()
-	_feature_search.placeholder_text = Loc.t("dash.search_features")
-	_feature_search.custom_minimum_size = Vector2(0, UiKit.TOUCH)
-	_feature_search.clear_button_enabled = true
-	_feature_search.text_changed.connect(func(_t: String) -> void: _fill_nav())
-	_feature_search.text_submitted.connect(func(_t: String) -> void:
-		var hits := search_features(_feature_search.text)
-		if not hits.is_empty():
-			open_screen(str(hits[0])))
-	v.add_child(_feature_search)
-	_nav_box = UiKit.vbox(2)
-	_nav_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sc := UiKit.scroll(_nav_box)
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(sc)
-	_fill_nav()
-	return panel
+## Opens a route (also accepts every id of the old navigation).
+func open_screen(id: String) -> void:
+	id = str(Routes.ALIASES.get(id, id))
+	if id == "main_menu":
+		_confirm_main_menu()
+		return
+	if id == _current and _current_page != null:
+		_current_page.show_page()
+		return
+	if id in Routes.TABS and id != "home" and not _stack.is_empty() and Routes.tab_of(_current) != id:
+		_stack.clear()
+	if id == "home":
+		_stack.clear()
+	if _current != "":
+		_stack.append(_current)
+	_show(id)
 
 
-## Feature ids whose name or description matches the query (global search).
-static func search_features(query: String) -> Array:
-	var q := query.strip_edges().to_lower()
-	var out: Array = []
-	for group in NAV:
-		for id in group["items"]:
-			if q == "" or Loc.t("nav." + id).to_lower().contains(q) or Loc.t("navdesc." + id).to_lower().contains(q) \
-					or Loc.t("navcat." + str(group["cat"])).to_lower().contains(q):
-				out.append(id)
-	return out
+func back() -> void:
+	if ActionSheet.close_top():
+		return
+	while not _stack.is_empty():
+		var prev := str(_stack.pop_back())
+		if prev != _current:
+			_show(prev)
+			return
+	if _current != "home":
+		_show("home")
+		return
+	_confirm_main_menu()
 
 
-func _fill_nav() -> void:
-	UiKit.clear(_nav_box)
-	_nav_buttons.clear()
-	var query := _feature_search.text
-	var hits := search_features(query)
-	for group in NAV:
-		var items: Array = (group["items"] as Array).filter(func(x: String) -> bool: return x in hits)
-		if items.is_empty():
+func _show(id: String) -> void:
+	var page := _page(id)
+	if _current_page != null and _current_page.get_parent() == _host:
+		_host.remove_child(_current_page)
+	_current = id
+	_current_page = page
+	_host.add_child(page)
+	page.show_page()
+	UiKit.animate_in(page)
+	var is_map := id == "map"
+	_header.get_parent().visible = not is_map
+	_header.set_title(Routes.title(id), "")
+	_header.set_back_visible(id != "home")
+	_fav_btn.visible = not id in Routes.TABS
+	_update_fav()
+	_nav.set_selected(Routes.tab_of(id))
+	if id != "home":
+		UiSettings.push_recent(id)
+	_auto_pause(id)
+	_on_resized()
+
+
+func _page(id: String) -> ShellPage:
+	_lru.erase(id)
+	_lru.append(id)
+	if not _pages.has(id):
+		var pg := _make_page(id)
+		pg.route = id
+		pg.navigate.connect(open_screen)
+		_pages[id] = pg
+	while _lru.size() > MAX_CACHED:
+		var old := str(_lru.pop_front())
+		if old in ["home", "map"] or old == id:
 			continue
-		var cat := str(group["cat"])
-		var head := Button.new()
-		head.flat = true
-		head.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var open: bool = query != "" or not _collapsed.get(cat, false)
-		head.text = ("▾ " if open else "▸ ") + Loc.t("navcat." + cat).to_upper()
-		head.add_theme_color_override("font_color", UiKit.MUTED)
-		head.add_theme_font_size_override("font_size", UiKit.fs(13))
-		head.pressed.connect(func() -> void:
-			_collapsed[cat] = not _collapsed.get(cat, false)
-			_fill_nav())
-		_nav_box.add_child(head)
-		if not open:
-			continue
-		for id in items:
-			var b := Button.new()
-			b.text = "  " + Loc.t("nav." + id)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.toggle_mode = true
-			b.button_pressed = id == _current
-			b.custom_minimum_size = Vector2(0, UiKit.TOUCH - 6)
-			b.tooltip_text = Loc.t("navdesc." + id)
-			b.add_theme_font_size_override("font_size", UiKit.fs(15))
-			b.pressed.connect(open_screen.bind(id))
-			_nav_box.add_child(b)
-			_nav_buttons[id] = b
+		var op: ShellPage = _pages.get(old)
+		_pages.erase(old)
+		if op != null and op != _current_page:
+			op.queue_free()
+	return _pages[id]
+
+
+func _make_page(id: String) -> ShellPage:
+	if id.begins_with("dept:"):
+		return DepartmentPage.new().setup(id.substr(5))
+	if id.begins_with("metric:"):
+		return MetricPage.new().setup(id.substr(7))
+	match id:
+		"home":
+			return HomePage.new()
+		"map":
+			return MapPage.new()
+		"advisor":
+			return AdvisorPage.new()
+		"more":
+			return MorePage.new()
+		"history":
+			return HistoryPage.new()
+		"achievements":
+			return AchievementsPage.new()
+		"store":
+			return StorePage.new()
+		"themes":
+			var tp := ThemesPage.new()
+			tp.reload_requested.connect(reload_keep_navigation)
+			return tp
+		"save":
+			var sp := SavePage.new()
+			sp.loaded.connect(func() -> void:
+				saved_stack = ["home"]
+				get_tree().reload_current_scene())
+			return sp
+	return PanelPage.new().setup(id, _make_panel(id))
 
 
 func _make_panel(id: String) -> GamePanel:
 	match id:
-		"home", "cabinet":
+		"cabinet":
 			var cab := CabinetPanel.new()
 			cab.open_screen.connect(open_screen)
 			return cab
-		"map": return OverviewPanel.new()
+		"country": return OverviewPanel.new()
 		"economy": return EconomyPanel.new()
 		"budget": return BudgetPanel.new()
 		"central_bank": return CentralBankPanel.new()
@@ -331,7 +327,7 @@ func _make_panel(id: String) -> GamePanel:
 		"diagnostics": return DiagnosticsPanel.new()
 		"settings":
 			var s := SettingsPanel.new()
-			s.reload_requested.connect(func() -> void: get_tree().reload_current_scene())
+			s.reload_requested.connect(reload_keep_navigation)
 			return s
 		"help":
 			var hp := HelpPanel.new()
@@ -340,139 +336,95 @@ func _make_panel(id: String) -> GamePanel:
 	return CabinetPanel.new()
 
 
-func open_screen(id: String) -> void:
-	var key := "cabinet" if id == "home" else id
-	if _current_panel != null and _current_panel.get_parent() == _panel_host:
-		_panel_host.remove_child(_current_panel)
-	if not _panels.has(key):
-		_panels[key] = _make_panel(id)
-	_current = id
-	_current_panel = _panels[key]
-	_panel_host.add_child(_current_panel)
-	_map_area.visible = id in MAP_SCREENS
-	if id == "map":
-		_map_area.size_flags_stretch_ratio = 1.6
-	else:
-		_map_area.size_flags_stretch_ratio = 1.0
-	for k in _nav_buttons:
-		(_nav_buttons[k] as Button).button_pressed = k == id
-	_current_panel.open()
+## Reloads the interface (theme, language, size) keeping the match and the page.
+func reload_keep_navigation() -> void:
+	saved_stack = _stack.duplicate()
+	saved_stack.append(_current)
+	get_tree().reload_current_scene()
 
 
-# --- Map ------------------------------------------------------------------------------------------
-func _build_map_area() -> Control:
-	var area := Control.new()
-	area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	area.custom_minimum_size = Vector2(380, 300)
-	area.clip_contents = true
-	_map = MapView.new()
-	_map.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_map.country_clicked.connect(_on_country_clicked)
-	area.add_child(_map)
-	var top := UiKit.hbox(8)
-	top.position = Vector2(12, 12)
-	area.add_child(top)
-	_layer_opt = UiKit.option(MapLayers.LAYERS.map(func(l: String) -> String: return Loc.t("layer." + l)))
-	_layer_opt.item_selected.connect(func(i: int) -> void:
-		_map.set_layer(MapLayers.LAYERS[i])
-		_update_legend())
-	top.add_child(_layer_opt)
-	var search_box := UiKit.vbox(2)
-	top.add_child(search_box)
-	_search = LineEdit.new()
-	_search.placeholder_text = Loc.t("select.search")
-	_search.custom_minimum_size = Vector2(220, UiKit.TOUCH)
-	_search.text_changed.connect(_on_search)
-	search_box.add_child(_search)
-	_search_list = ItemList.new()
-	_search_list.custom_minimum_size = Vector2(220, 0)
-	_search_list.auto_height = true
-	_search_list.visible = false
-	_search_list.item_selected.connect(func(i: int) -> void:
-		_on_country_clicked(_search_ids[i])
-		_map.focus(_search_ids[i])
-		_search.text = ""
-		_search_list.visible = false)
-	search_box.add_child(_search_list)
-	var legend_panel := UiKit.card()
-	legend_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	legend_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	legend_panel.offset_left = 12
-	legend_panel.offset_bottom = -12
-	area.add_child(legend_panel)
-	_legend = UiKit.vbox(4)
-	_legend.custom_minimum_size = Vector2(210, 0)
-	legend_panel.add_child(_legend)
-	_toasts = UiKit.vbox(6)
-	_toasts.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_toasts.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_toasts.offset_right = -12
-	_toasts.offset_top = 12
-	_toasts.custom_minimum_size = Vector2(320, 0)
-	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	area.add_child(_toasts)
-	_update_legend()
-	return area
+func _toggle_favorite() -> void:
+	UiSettings.toggle_favorite(_current)
+	_update_fav()
+	_toast(Loc.t("shell.fav_added" if _current in UiSettings.favorites else "shell.fav_removed"), "info")
 
 
-func _update_legend() -> void:
-	UiKit.clear(_legend)
-	var layer: String = MapLayers.LAYERS[_layer_opt.selected]
-	_legend.add_child(UiKit.label(Loc.t("layer." + layer), 15, UiKit.ACCENT))
-	for e in MapLayers.legend(layer):
-		if e.has("gradient"):
-			var row := UiKit.hbox(4)
-			row.add_child(UiKit.label(Loc.t(e["low"]), 13, UiKit.MUTED))
-			for col in e["gradient"]:
-				var sw := ColorRect.new()
-				sw.color = col
-				sw.custom_minimum_size = Vector2(20, 12)
-				row.add_child(sw)
-			row.add_child(UiKit.label(Loc.t(e["high"]), 13, UiKit.MUTED))
-			_legend.add_child(row)
-		elif e.has("color"):
-			var row2 := UiKit.hbox(6)
-			var sw2 := ColorRect.new()
-			sw2.color = e["color"]
-			sw2.custom_minimum_size = Vector2(14, 14)
-			row2.add_child(sw2)
-			row2.add_child(UiKit.label(Loc.t(e["key"]) if e.has("key") else str(e["text"]), 13))
-			_legend.add_child(row2)
-		else:
-			_legend.add_child(UiKit.muted(Loc.t(e["key"]) if e.has("key") else str(e["text"]), 13))
+func _update_fav() -> void:
+	var on := _current in UiSettings.favorites
+	UiKit.set_button_icon(_fav_btn, "star", UiKit.ACCENT if on else UiKit.MUTED)
+	_fav_btn.tooltip_text = Loc.t("shell.unfavorite" if on else "shell.favorite")
 
 
-func _on_search(text: String) -> void:
-	_search_list.clear()
-	_search_ids.clear()
-	if text.length() < 2:
-		_search_list.visible = false
+## Global search over departments, screens and indicators.
+func _open_search() -> void:
+	var sheet := ActionSheet.open_on(self, Loc.t("shell.search"))
+	var q := LineEdit.new()
+	q.placeholder_text = Loc.t("dash.search_features")
+	q.custom_minimum_size.y = UiTokens.BUTTON_H
+	q.clear_button_enabled = true
+	sheet.content.add_child(q)
+	var list := UiKit.vbox(6)
+	sheet.content.add_child(list)
+	var fill := func(text: String) -> void:
+		UiKit.clear(list)
+		var hits := Routes.search(text)
+		for r in hits.slice(0, 25):
+			sheet.add_action(Routes.icon(r), Routes.title(r), func() -> void: open_screen(r), Routes.description(r))
+			var last := sheet.content.get_child(sheet.content.get_child_count() - 1)
+			sheet.content.remove_child(last)
+			list.add_child(last)
+		if hits.is_empty():
+			list.add_child(UiKit.empty_state(Loc.t("shell.no_results")))
+	q.text_changed.connect(func(t: String) -> void: fill.call(t))
+	fill.call("")
+	q.call_deferred("grab_focus")
+
+
+## Optional auto-pause while a government decision editor is open.
+func _auto_pause(id: String) -> void:
+	if id in Routes.EDITORS and UiSettings.pause_on_editors:
+		if GameManager.speed_index != 0:
+			_auto_paused_speed = GameManager.speed_index
+			GameManager.set_speed(0)
+			_toast(Loc.t("shell.auto_paused"), "info")
+	elif _auto_paused_speed > 0:
+		if GameManager.speed_index == 0:
+			GameManager.set_speed(_auto_paused_speed)
+		_auto_paused_speed = -1
+
+
+func _confirm_main_menu() -> void:
+	ConfirmSheet.ask(self, Loc.t("menu.main_menu"), Loc.t("shell.leave_text"), Loc.t("shell.leave"), func() -> void:
+		GameManager.set_speed(0)
+		saved_stack.clear()
+		GameManager.quit_to_menu()
+		get_tree().change_scene_to_file("res://scenes/menu/main_menu.tscn"))
+
+
+func _on_resized() -> void:
+	if _host == null:
 		return
-	for id in GameManager.world.country_order:
-		var name := Loc.country_name(id)
-		if name.to_lower().contains(text.to_lower()):
-			_search_list.add_item(name)
-			_search_ids.append(id)
-			if _search_ids.size() >= 8:
-				break
-	_search_list.visible = not _search_ids.is_empty()
+	# An anchored control grows when a child is briefly wider while a page is
+	# being built, and never shrinks back: pin the root to the screen again.
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	call_deferred("_pin_root")
+	# Landscape / tablets: centre the content column instead of stretching it.
+	var wv := size.x
+	var side := 0.0
+	if _current != "map" and wv > UiTokens.CONTENT_MAX_W + 40.0:
+		side = (wv - UiTokens.CONTENT_MAX_W) * 0.5
+	_host.add_theme_constant_override("margin_left", int(side))
+	_host.add_theme_constant_override("margin_right", int(side))
 
 
-func _on_country_clicked(id: String) -> void:
-	GameManager.select_country(id)
-	_map.selected = id
-	_map.queue_redraw()
-	open_screen("map")
+func _pin_root() -> void:
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-# --- Events ---------------------------------------------------------------------------------------
-func _on_day(day: int) -> void:
-	_date.text = Loc.date_text(day)
-
-
-## True while a finger or mouse button is down. Screens are not rebuilt
-## during a tap: rebuilding would free the button between press and release
-## and the tap would be lost (the "tap twice" problem at higher speeds).
+# --- Simulation updates --------------------------------------------------------------------------------
+## True while a finger or mouse button is down. Pages are not rebuilt during a
+## tap: rebuilding would free the button between press and release and the
+## tap would be lost (the "tap twice" problem at higher speeds).
 var _pointer_down := false
 var _refresh_pending := false
 
@@ -487,7 +439,6 @@ func _input(event: InputEvent) -> void:
 		return
 	_pointer_down = pressed
 	if not pressed and _refresh_pending:
-		# Let the release reach the button first, then rebuild.
 		call_deferred("_on_state")
 
 
@@ -499,78 +450,54 @@ func _on_state() -> void:
 		return
 	_refresh_pending = false
 	_refresh_top()
-	if _map_area.visible:
-		_map.recolor()
-	if _current_panel != null:
-		_current_panel.refresh_in_place()
-
-
-func _on_speed(i: int) -> void:
-	for k in _speed_buttons.size():
-		_speed_buttons[k].button_pressed = k == i
+	if _current_page != null and _current_page.is_inside_tree():
+		_current_page.update()
 
 
 func _on_notification(n: Dictionary) -> void:
 	var c := str(n.get("country", ""))
-	var player_related := c == GameManager.world.player_id or str(n.get("type")) == "world_event"
-	if not player_related or not _map_area.visible:
+	if c != GameManager.world.player_id and str(n.get("type")) != "world_event":
 		return
-	var card := UiKit.card()
-	var l := UiKit.label(NewsPanel.text_for(n), 14, UiKit.severity_color(str(n.get("severity", "info"))))
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(300, 0)
-	card.add_child(l)
+	_toast(NewsPanel.text_for(n), str(n.get("severity", "info")))
+
+
+func _toast(text: String, sev: String) -> void:
+	var card := AlertCard.new().setup(sev if sev in ["good", "bad", "warn", "info"] else "info", text)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toasts.add_child(card)
-	while _toasts.get_child_count() > 4:
+	UiKit.animate_in(card, 0.0)
+	while _toasts.get_child_count() > 2:
 		var old := _toasts.get_child(0)
 		_toasts.remove_child(old)
 		old.queue_free()
-	get_tree().create_timer(7.0).timeout.connect(func() -> void:
-		if is_instance_valid(card):
-			card.queue_free())
-
-
-func _on_menu(id: int) -> void:
-	match id:
-		0:
-			_popup(SaveDialog.new("save"))
-		1:
-			var d := SaveDialog.new("load")
-			d.loaded.connect(func() -> void: get_tree().reload_current_scene())
-			_popup(d)
-		3:
-			GameManager.set_speed(0)
-			GameManager.quit_to_menu()
-			get_tree().change_scene_to_file("res://scenes/menu/main_menu.tscn")
-
-
-func _popup(d: AcceptDialog) -> void:
-	GameManager.set_speed(0)
-	add_child(d)
-	d.popup_centered()
-	d.confirmed.connect(d.queue_free)
-	d.canceled.connect(d.queue_free)
+	get_tree().create_timer(4.5).timeout.connect(card.queue_free)
 
 
 func _on_game_over(reason: String) -> void:
-	var d := AcceptDialog.new()
-	d.title = Loc.t("gameover.title")
-	d.dialog_text = Loc.t("gameover." + reason) + "\n\n" + Loc.t("gameover.summary", {
+	GameManager.set_speed(0)
+	var s := ActionSheet.open_on(self, Loc.t("gameover.title"))
+	s.content.add_child(UiKit.paragraph(Loc.t("gameover." + reason) + "\n\n" + Loc.t("gameover.summary", {
 		"date": Loc.date_text(GameManager.world.day_index),
 		"hdi": Loc.num(GameManager.player().hdi, 3),
-		"gdp": Loc.usd_bn(GameManager.player().gdp_usd_bn())})
-	d.ok_button_text = Loc.t("menu.main_menu")
-	d.confirmed.connect(func() -> void:
+		"gdp": Loc.usd_bn(GameManager.player().gdp_usd_bn())})))
+	var b := UiKit.primary_button(Loc.t("menu.main_menu"), func() -> void:
+		saved_stack.clear()
 		GameManager.quit_to_menu()
 		get_tree().change_scene_to_file("res://scenes/menu/main_menu.tscn"))
-	add_child(d)
-	d.popup_centered(Vector2i(640, 320))
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.content.add_child(b)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		back()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match (event as InputEventKey).keycode:
+			KEY_ESCAPE, KEY_BACKSPACE:
+				back()
 			KEY_SPACE:
 				GameManager.toggle_pause()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:

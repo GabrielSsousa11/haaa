@@ -68,3 +68,19 @@ static func project(w: WorldState, country_id: String, changes: Dictionary, mont
 		"probability": LegislativeEngine.approval_probability(src, changes),
 		"decree": LegislativeEngine.uses_decree(src),
 	}
+
+
+## Baseline outlook used by the indicator detail pages: the player's country
+## run forward with no new measures (deterministic central path). Read-only:
+## works on a clone and changes nothing in the match.
+static func baseline(w: WorldState, country_id: String, months: int = 12) -> Dictionary:
+	var src := w.country(country_id)
+	if src == null:
+		return {}
+	var c := src.clone()
+	var out := _run(w, c, months, null)
+	out["policy_rate"] = c.policy_rate
+	out["growth"] = c.growth_yoy
+	out["gdp_usd"] = c.gdp_usd_bn()
+	out["months"] = months
+	return out

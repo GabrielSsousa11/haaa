@@ -45,7 +45,7 @@ func _build() -> void:
 	for k in CountryRepository.SPENDING_KEYS:
 		_slider_row("sp", k, Loc.t("sp." + k), 0.0, maxf(0.25, float(p().spending.get(k, 0.0)) * 2.0), 0.001)
 	section(Loc.t("budget.rule"))
-	var rule := UiKit.hbox()
+	var rule := UiKit.flow()
 	_cap_check = CheckBox.new()
 	_cap_check.text = Loc.t("budget.cap")
 	_cap_check.button_pressed = p().spending_cap_ratio > 0.0
@@ -58,52 +58,47 @@ func _build() -> void:
 	_cap_spin.value = (p().spending_cap_ratio if p().spending_cap_ratio > 0.0 else p().total_spending_share()) * 100.0
 	rule.add_child(_cap_spin)
 	body.add_child(rule)
-	var actions := UiKit.hbox()
+	var actions := UiKit.flow()
 	actions.add_child(UiKit.button(Loc.t("budget.reset"), _on_reset))
 	actions.add_child(UiKit.button(Loc.t("budget.project"), _on_project))
-	var submit := UiKit.primary_button(Loc.t("budget.decree") if LegislativeEngine.uses_decree(p()) else Loc.t("budget.submit"), _on_submit)
-	submit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	actions.add_child(submit)
 	body.add_child(actions)
+	var submit_text := Loc.t("budget.decree") if LegislativeEngine.uses_decree(p()) else Loc.t("budget.submit")
+	var submit := UiKit.primary_button(submit_text, func() -> void:
+		if _changes().is_empty():
+			_on_submit()
+			return
+		ConfirmSheet.ask(get_tree().current_scene, submit_text, Loc.t("editor.confirm_text"), submit_text, _on_submit))
+	submit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(submit)
 	_projection = UiKit.vbox(6)
 	body.add_child(_projection)
 
 
 func _slider_row(kind: String, key: String, text: String, lo: float, hi: float, step: float) -> void:
-	var row := UiKit.hbox(10)
-	var name_l := UiKit.label(text, 17)
-	name_l.custom_minimum_size = Vector2(190, 0)
-	row.add_child(name_l)
-	var s := HSlider.new()
-	s.min_value = lo
-	s.max_value = hi
-	s.step = step
-	s.custom_minimum_size = Vector2(160, UiKit.TOUCH)
-	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.value = float((_draft_tax if kind == "tax" else _draft_sp)[key])
-	row.add_child(s)
-	var v := UiKit.label("", 16)
-	v.custom_minimum_size = Vector2(150, 0)
-	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(v)
-	_value_labels[kind + ":" + key] = v
-	s.value_changed.connect(func(val: float) -> void:
+	var draft := _draft_tax if kind == "tax" else _draft_sp
+	var card := UiKit.card()
+	body.add_child(card)
+	var st := PolicyStepper.new().setup(text, lo, hi, step, float(draft[key]), func(_v: float) -> String: return _row_text(kind, key))
+	card.add_child(st)
+	_value_labels[kind + ":" + key] = st
+	st.value_changed.connect(func(val: float) -> void:
 		(_draft_tax if kind == "tax" else _draft_sp)[key] = val
 		_update_row(kind, key))
-	body.add_child(row)
 	_update_row(kind, key)
 
 
-func _update_row(kind: String, key: String) -> void:
+## "current" or "current → draft" (display only).
+func _row_text(kind: String, key: String) -> String:
 	var cur := float((p().tax_rates if kind == "tax" else p().spending).get(key, 0.0))
-	var new_v := float((_draft_tax if kind == "tax" else _draft_sp)[key])
-	var l: Label = _value_labels[kind + ":" + key]
+	var new_v := float((_draft_tax if kind == "tax" else _draft_sp).get(key, cur))
 	if absf(new_v - cur) < 1e-6:
-		l.text = Loc.pct(cur, 1)
-		l.add_theme_color_override("font_color", UiKit.TEXT)
-	else:
-		l.text = "%s → %s" % [Loc.pct(cur, 1), Loc.pct(new_v, 1)]
-		l.add_theme_color_override("font_color", UiKit.ACCENT)
+		return Loc.pct(cur, 1)
+	return "%s → %s" % [Loc.pct(cur, 1), Loc.pct(new_v, 1)]
+
+
+func _update_row(kind: String, key: String) -> void:
+	var st: PolicyStepper = _value_labels[kind + ":" + key]
+	st.refresh_display()
 
 
 func _update_summary() -> void:
@@ -119,7 +114,11 @@ func _update_summary() -> void:
 	UiKit.stat(_summary, Loc.t("ind.risk_premium"), Loc.pct(c.risk_premium, 2), UiKit.BAD if c.risk_premium > 0.06 else UiKit.TEXT)
 	UiKit.clear(_default_box)
 	if c.in_default or c.risk_premium > 0.15:
-		_default_box.add_child(UiKit.label(Loc.t("budget.default_warning"), 17, UiKit.BAD))
+		var dw := UiKit.label(Loc.t("budget.default_warning"), 17, UiKit.BAD)
+		dw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dw.custom_minimum_size.x = 120
+		_default_box.add_child(dw)
 		_default_box.add_child(UiKit.button(Loc.t("budget.restructure"), func() -> void: GameManager.restructure_debt()))
 	for k in _value_labels:
 		var parts: PackedStringArray = k.split(":")

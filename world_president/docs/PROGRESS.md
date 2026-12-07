@@ -1,0 +1,107 @@
+# PROGRESS — Presidential Experience 2.0 (UI/UX overhaul)
+
+This file tracks the interface overhaul. It only changes the presentation layer.
+The simulation engines, WORLD AI, data, save format, formulas and the free,
+no-ads model stay unchanged.
+
+Git checkpoint before the overhaul: tag `checkpoint-pre-ux2` (commit 095001c).
+
+## F1 — Audit (done)
+
+What the interface looked like before the overhaul:
+
+| Area | Problem found |
+|---|---|
+| Reference resolution | Designed for 1600×900 landscape. On a phone, text and buttons became about 40% of their intended size. |
+| Navigation | A permanent side bar with 30 items in 6 groups took about 230 px of width. There was no back stack and no Android back handling. |
+| Top bar | 8 indicators in one row, which scrolled sideways on phones. The speed buttons were 6 small toggles. |
+| Panels | Fixed-width rows overflowed at 420 px wide: the budget had 190+160+150 px rows; the overview and projection views had 3-column grids; the mandate table had 4 columns. As a workaround, horizontal scrolling was turned on. |
+| Dialogs | Save and settings dialogs had a 620–640 px minimum width. The main menu had a 520 px side panel. |
+| Updates | Every simulated month rebuilt the whole visible panel. |
+| Country choice | Long drop-down lists of 194 countries. |
+| Colour | Some states used colour only, for example the green/red value text. |
+
+## F2 — Design system (done)
+
+- `scripts/ui/ui_tokens.gd` holds the tokens:
+  - Text sizes: display 30, page 24, card 19, body 17, secondary 15, minimum 14.
+  - Metrics: main 32, secondary 23.
+  - Touch: 48 minimum, 56 buttons, 64 primary.
+  - Spacing: gaps 10, padding 16, radius 14.
+  - Motion: 120–250 ms.
+  - UI size presets.
+- Font: Inter (SIL OFL), stored in `assets/fonts`.
+- The palette is the one from the brief. It is applied to the six existing themes, which are all free.
+- `UiKit` is the central theme resource and helpers. Its old API is kept.
+- Components live in `scripts/ui/components`:
+  - Cards and navigation: TapCard, MetricCard, DepartmentCard, NavigationCard, AlertCard.
+  - Status and headers: StatusBadge, SectionHeader, PageHeader, ProgressMeter.
+  - Data and editing: ResponsiveTable (cards on phones), PolicyStepper (slider with −/+ and typed entry), EconomicChart (legend, periods, touch tooltip).
+  - Overlays and selection: ActionSheet, ConfirmSheet (holds the clock while open), BottomNavigation, CountrySelector (searchable, with flags).
+  - Icons: UiIcon, vector icons drawn in code with no image files.
+- Money is formatted with `Loc.money()`, for example "US$ 2,32 tri", "R$ 850 bi" or "42,5 mi". The exact value is shown on tap. Rounding is for display only.
+
+## F3/F4 — Shell, cabinet and departments (done)
+
+- `scenes/dashboard` is now the shell (`dashboard.gd`):
+  - Top bar: flag, country, date, big pause/continue and speed buttons, settings.
+  - Page header: back, title, favourite, global search.
+  - Bottom navigation: Início, Mapa, Notícias, Assessor (with alert badge), Mais.
+- Pages are cached (LRU, 14 pages), so scroll positions and filters survive navigation.
+- Back works the same everywhere: header button, Android back and Esc. From the cabinet it asks before leaving to the menu.
+- Theme, language and size changes reload only the interface, keeping the match and the current page.
+- Simulation updates refresh only the visible page. The cabinet changes values in place.
+- Cabinet (`HomePage`):
+  - Approval card with popularity bar, trend and up to 3 alerts.
+  - 7 indicator cards: GDP, growth, inflation, unemployment, debt, policy rate, primary balance. Each opens its detail page.
+  - 8 department cards with alert badges.
+  - Favourites and recent pages.
+- Departments (`Routes.DEPARTMENTS`) are Economia, Governo, Sociedade, Indústria e Comércio, Diplomacia, Defesa e Segurança, Infraestrutura, and Tecnologia e Desenvolvimento.
+  - Each page shows indicators with world rank, the advisor's alerts for that department, and large cards to every existing screen.
+  - All 28 former screens stay reachable.
+- Indicator pages (`MetricPage`) show:
+  - Current value (tap for the exact value) and target or expectations.
+  - History chart with 1y / 3y / all.
+  - A 12-month outlook without new measures (`ProjectionService.baseline`, read-only and run on a clone).
+  - Causes measured by the advisor, typical effects, the suggested action, and a button to the right screen.
+- Existing panels run inside the shell through `PanelPage`, an adapter that does not change their logic.
+- `GamePanel` changes:
+  - Page margins added and horizontal scroll turned off.
+  - Grids are limited to 2 columns on phones.
+  - No duplicate title.
+- Rows that used to overflow now wrap. The budget uses PolicyStepper cards. Country pickers use CountrySelector.
+- Important decisions ask for confirmation (budget, saves, leaving the match), and time is held while the question is open.
+- The optional auto-pause when opening decision editors is on by default and can be turned off in Settings.
+
+## F5/F6 — Editors, map, news, advisor, more (in progress)
+
+Done:
+
+- Fullscreen map:
+  - Controls: search, layers sheet (all layers), zoom ± and centre, legend toggle, back to cabinet.
+  - Country bottom sheet: flag, population, GDP, relation, government, stability, details, diplomacy.
+- WORLD ADVISOR page:
+  - Groups: Críticas / Importantes / Oportunidades / Informativas, with filter chips.
+  - Each item shows causes, related indicators, consequence, suggested action, and buttons to the screen and department.
+  - `AdvisorPresenter` is an adapter: the advisor rules are unchanged. Opportunities and informational items are plain facts read from the state.
+- Mais: Rankings, Relatórios, Histórico (mandate comparison and decision log), Conquistas (new read-only `AchievementService`, stored in `globals`), Tutorial, Loja (states that everything is free), Temas, Configurações, Salvamento, Diagnóstico and Menu principal.
+- Save slots are cards (`SaveList`), with confirmation before overwriting, loading over a match, or deleting.
+
+To do: laws and social-programme editors as dedicated editor pages; news filters as chips.
+
+## F7/F8 — Accessibility, main menu, tests (in progress)
+
+Done:
+
+- UI size presets: Compacto 90%, Padrão 100%, Confortável 115%, Grande 130%, Extra grande 150%.
+- The existing options remain: high contrast, colour-blind palette, reduced motion, larger touch targets and haptics.
+- Trend states use an arrow icon as well as colour.
+- Automated layout check (`tests/smoke/screenshot.gd`): every page is opened at 412×915, and any visible control past the screen edge is reported. All game pages pass.
+- Smoke test updated for the shell: visits every route, follows the back stack home, then budget and law submission, 430 days, save/load.
+
+To do: responsive main menu, landscape screenshots, final APK.
+
+## Known limitations
+
+- Validated on desktop renderers at phone resolutions (xvfb). Real-device checks are still needed for safe areas (notches), the on-screen keyboard and the feel of haptics.
+- The 12-month outlook is the simulation's own central path without shocks. It is labelled as not being a forecast.

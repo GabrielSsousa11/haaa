@@ -48,12 +48,12 @@ static func text_for(n: Dictionary) -> String:
 
 func refresh() -> void:
 	begin("nav.news", "news.disclaimer")
-	var bar := UiKit.hbox(8)
+	var bar := UiKit.flow(8)
 	body.add_child(bar)
 	var search := LineEdit.new()
 	search.placeholder_text = Loc.t("news.search")
 	search.text = _query
-	search.custom_minimum_size = Vector2(240, UiKit.TOUCH)
+	search.custom_minimum_size = Vector2(200, UiKit.TOUCH)
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.text_submitted.connect(func(t: String) -> void:
 		_query = t

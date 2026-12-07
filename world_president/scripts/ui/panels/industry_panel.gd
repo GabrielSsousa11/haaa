@@ -60,12 +60,12 @@ func _actions(c: CountryState) -> void:
 		inputs.append(Loc.t(("resource." if SectorCatalog.RESOURCES.has(k) else "industry.") + str(k)))
 	body.add_child(UiKit.muted(Loc.t("industry.chain", {"inputs": ", ".join(inputs) if not inputs.is_empty() else "—",
 		"incentive": Loc.pct(float(s["incentive"]), 1)}), 15))
-	var row := UiKit.hbox(8)
+	var row := UiKit.flow(8)
 	body.add_child(row)
 	row.add_child(UiKit.button(Loc.t("industry.modernize"), func() -> void: act("industry.modernize", {"industry": _selected, "level": 0.05})))
 	row.add_child(UiKit.button(Loc.t("industry.incentive_on"), func() -> void: act("industry.incentive", {"industry": _selected, "rate": 0.03})))
 	row.add_child(UiKit.button(Loc.t("industry.incentive_off"), func() -> void: act("industry.incentive", {"industry": _selected, "rate": 0.0})))
-	var row2 := UiKit.hbox(8)
+	var row2 := UiKit.flow(8)
 	body.add_child(row2)
 	row2.add_child(UiKit.button(Loc.t("industry.privatize"), func() -> void:
 		act("industry.state_share", {"industry": _selected, "share": maxf(0.0, float(s.get("state_share", 0.0)) - 0.25)})))

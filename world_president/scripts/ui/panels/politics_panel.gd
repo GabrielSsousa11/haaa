@@ -91,7 +91,7 @@ func _coalition(k: Dictionary) -> void:
 		if str(party["name"]) == "gov":
 			body.add_child(UiKit.label(Loc.t("pol.gov_party", {"seats": Loc.pct(float(party["seats"]), 0)}), 16, UiKit.ACCENT))
 			continue
-		var row := UiKit.hbox(8)
+		var row := UiKit.flow(8)
 		body.add_child(row)
 		var l := UiKit.label("%s — %s" % [party["name"], Loc.pct(float(party["seats"]), 0)], 16, UiKit.GOOD if party["in_coalition"] else UiKit.TEXT)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL

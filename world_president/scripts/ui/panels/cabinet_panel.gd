@@ -89,15 +89,9 @@ func _mandate() -> void:
 	if rows.is_empty():
 		return
 	section(Loc.t("cabinet.mandate"))
-	var g := GridContainer.new()
-	g.columns = 4
-	body.add_child(g)
-	for h in ["report.indicator", "cabinet.start", "cabinet.now", "cabinet.change"]:
-		g.add_child(UiKit.label(Loc.t(h), 15, UiKit.ACCENT))
+	var g := cards()
 	for r in rows:
 		var key := str(r["key"]).replace("report.row.", "")
 		var unit := "pct" if key in ["growth", "inflation", "unemployment", "debt", "approval", "poverty"] else ("usd_bn" if key in ["gdp", "reserves"] else "index")
-		g.add_child(UiKit.label(Loc.t(str(r["key"])), 15))
-		g.add_child(UiKit.label(fmt(float(r["start"]), unit), 15, UiKit.MUTED))
-		g.add_child(UiKit.label(fmt(float(r["now"]), unit), 15))
-		g.add_child(UiKit.trend(fmt(float(r["delta"]), unit), float(r["delta"]), bool(r["good_when_up"]), 15))
+		g.add_child(MetricCard.new().setup(Loc.t(str(r["key"])), fmt(float(r["now"]), unit), float(r["delta"]), bool(r["good_when_up"]), true,
+			Loc.t("history.at_start", {"value": fmt(float(r["start"]), unit)})))
