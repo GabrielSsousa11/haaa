@@ -91,3 +91,21 @@ política). `tests/smoke/smoke.tscn` roda o jogo completo com autoloads;
   funções. Cada área é um `GamePanel` criado sob demanda. Temas e acessibilidade ficam em
   `UiSettings` (salvos em `user://settings.cfg`).
 - **Diagnóstico**: `SimDiagnostics` mede tempo por fase; o painel Diagnóstico mostra o gargalo.
+
+## Presidential Experience 2.0 (interface)
+
+The overhaul only changed `scripts/ui/`. The simulation, the WORLD AI, the data and the saves are unchanged.
+
+- **Shell**: `screens/dashboard.gd` holds the header (flag, name, date, speed, pause), the page area and `BottomNavigation` (Início, Mapa, Notícias, Assessor, Mais).
+  - It keeps a back stack, with Android back and Esc.
+  - Pages are kept in an LRU cache of 14, so scroll position and filters survive navigation.
+  - `open_screen(id)` accepts the old IDs.
+- **Routes** (`shell/routes.gd`): the single table of routes, departments (8), indicators, Mais items, editors and global search.
+- **Pages** (`pages/*`): extend `ShellPage`, which builds once and then refreshes in place.
+  - `PanelPage` wraps the existing `GamePanel`s, so no functionality was lost.
+- **Presenters**: `Indicators` and `AdvisorPresenter` format and group data that already exists. They contain no economic formulas.
+  - `AdvisorPresenter` only reads the advisor's output.
+- **Components** (`components/*`): MetricCard, DepartmentCard, NavigationCard, SectionHeader, StatusBadge, ProgressMeter, AlertCard, EconomicChart, ResponsiveTable, PolicyStepper, ActionSheet, ConfirmSheet, PageHeader, CountrySelector and BottomNavigation.
+- **Tokens and accessibility**: `UiSettings` holds the size scale (90–150% via `content_scale_factor`), the logical screen per orientation, contrast, colour-blind mode, reduced motion, haptics, favourites and recents.
+  - `UiKit` applies them through the theme with the Inter font.
+- **Tests**: `tests/smoke/screenshot.gd` opens every route and reports overflowing controls. `tests/smoke/smoke.gd` navigates the whole shell.

@@ -73,7 +73,7 @@ What the interface looked like before the overhaul:
 - Important decisions ask for confirmation (budget, saves, leaving the match), and time is held while the question is open.
 - The optional auto-pause when opening decision editors is on by default and can be turned off in Settings.
 
-## F5/F6 — Editors, map, news, advisor, more (in progress)
+## F5/F6 — Editors, map, news, advisor, more (done)
 
 Done:
 
@@ -87,9 +87,17 @@ Done:
 - Mais: Rankings, Relatórios, Histórico (mandate comparison and decision log), Conquistas (new read-only `AchievementService`, stored in `globals`), Tutorial, Loja (states that everything is free), Temas, Configurações, Salvamento, Diagnóstico and Menu principal.
 - Save slots are cards (`SaveList`), with confirmation before overwriting, loading over a match, or deleting.
 
-To do: laws and social-programme editors as dedicated editor pages; news filters as chips.
+- Dedicated editors:
+  - **Social programme** (`SocialEditorPanel`, route `social_editor`). Its sections are programme, beneficiaries and rules, monthly value, and cost. The cost section shows monthly, annual, administration and % of GDP. It also covers funding and projected impacts (24-month `GameManager.project`). It ends with confirm and discard.
+  - **Laws**: classification, cost and duration with large steppers, funding source, impact preview, then confirm before proposing.
+  - **Central bank**: the rate stepper shows "current → new" and asks for confirmation. Autonomy proposals are confirmed too.
+  - Cancelling a social programme or a law now asks for confirmation.
+- Editors pause time while open if "Pausar ao editar" is on. Confirmations always pause and restore the previous speed.
+- Tables turn into cards when the columns don't fit, and cells wrap.
 
-## F7/F8 — Accessibility, main menu, tests (in progress)
+Still optional: news filters as chips (today a filter option).
+
+## F7/F8 — Accessibility, main menu, tests (done)
 
 Done:
 
@@ -99,7 +107,13 @@ Done:
 - Automated layout check (`tests/smoke/screenshot.gd`): every page is opened at 412×915, and any visible control past the screen edge is reported. All game pages pass.
 - Smoke test updated for the shell: visits every route, follows the back stack home, then budget and law submission, 430 days, save/load.
 
-To do: responsive main menu, landscape screenshots, final APK.
+- Responsive main menu:
+  - Portrait: map on top, menu card below it.
+  - Landscape: side panel.
+- Orientation handling: the logical screen is 420×860 in portrait and 860×420 in landscape, so text keeps its size when the phone is rotated. Content is centred at 760 px max.
+- Layout check passes (`LAYOUT_OK`) at 412×915, 360×780, 915×412 and 1280×800.
+- 56 unit/integration tests pass, smoke passes.
+- Old saves load: they get migration plus achievements in `globals`.
 
 ## Known limitations
 

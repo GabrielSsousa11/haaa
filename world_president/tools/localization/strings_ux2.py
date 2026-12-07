@@ -260,3 +260,23 @@ editor.confirm_text | A proposta será enviada com os valores escolhidos. O temp
 S.update(parse(r"""
 metric.stable | Estável vs. mês anterior | Stable vs. last month | Estable vs. mes anterior
 """))
+
+S.update(parse(r"""
+nav.social_editor | Novo programa social | New social programme | Nuevo programa social
+navdesc.social_editor | Beneficiários, valor, custo, financiamento e impactos | Beneficiaries, value, cost, funding and impacts | Beneficiarios, valor, costo, financiamiento e impactos
+society.editor_intro | Defina quem recebe, quanto recebe e como será pago. O custo é recalculado a cada ajuste. | Define who receives, how much and how it is paid for. The cost is recalculated with every change. | Defina quién recibe, cuánto y cómo se paga. El costo se recalcula con cada ajuste.
+society.section_program | Programa | Programme | Programa
+society.section_beneficiaries | Beneficiários e regras | Beneficiaries and rules | Beneficiarios y reglas
+society.section_value | Valor do benefício | Benefit value | Valor del beneficio
+society.section_cost | Custo | Cost | Costo
+society.section_funding | Financiamento | Funding | Financiamiento
+society.section_impact | Impactos projetados | Projected impacts | Impactos proyectados
+society.eligible_now | Pessoas elegíveis com as regras atuais: {n} | People eligible under the current rules: {n} | Personas elegibles con las reglas actuales: {n}
+society.cost_monthly | Custo mensal | Monthly cost | Costo mensual
+society.cost_annual | Custo anual | Annual cost | Costo anual
+society.cost_admin | Custo administrativo (anual) | Administrative cost (annual) | Costo administrativo (anual)
+society.cost_gdp | Custo anual / PIB | Annual cost / GDP | Costo anual / PIB
+editor.preview_impact | Ver impacto projetado | Preview projected impact | Ver impacto proyectado
+editor.discard | Descartar alterações | Discard changes | Descartar cambios
+cb.confirm_rate | Pedir ao Banco Central juros de {value}. O efeito sobre a inflação leva meses. | Ask the central bank for a {value} rate. The effect on inflation takes months. | Pedir al banco central una tasa de {value}. El efecto sobre la inflación tarda meses.
+"""))

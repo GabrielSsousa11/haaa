@@ -17,7 +17,7 @@ const ALIASES := {"elections": "politics", "monetary": "central_bank", "events":
 const DEPARTMENTS := {
 	"economy": {"icon": "economy", "items": ["economy", "budget", "central_bank", "metric:inflation", "metric:gdp", "metric:debt", "metric:balance", "reports"]},
 	"government": {"icon": "government", "items": ["cabinet", "politics", "ministries", "laws", "metric:approval"]},
-	"society": {"icon": "society", "items": ["society", "health", "education", "metric:unemployment"]},
+	"society": {"icon": "society", "items": ["society", "social_editor", "health", "education", "metric:unemployment"]},
 	"industry": {"icon": "industry", "items": ["industry", "trade", "resources"]},
 	"diplomacy": {"icon": "diplomacy", "items": ["diplomacy", "world", "rankings"]},
 	"defense": {"icon": "defense", "items": ["defense", "security", "intelligence"]},
@@ -44,12 +44,13 @@ const MORE_ICONS := {"rankings": "ranking", "reports": "chart", "history": "hist
 	"store": "store", "themes": "palette", "settings": "settings", "save": "save", "diagnostics": "info", "main_menu": "exit"}
 
 ## Screens whose editors change government decisions (optional auto-pause).
-const EDITORS := ["budget", "laws", "society", "central_bank", "infrastructure", "energy", "ministries"]
+const EDITORS := ["budget", "laws", "social_editor", "central_bank", "infrastructure", "energy", "ministries"]
 
 ## Every panel id the old navigation offered (kept reachable).
 const PANELS := ["cabinet", "politics", "ministries", "laws", "economy", "budget", "central_bank", "trade", "industry",
 	"resources", "energy", "infrastructure", "society", "health", "education", "technology", "environment", "world",
-	"diplomacy", "defense", "security", "intelligence", "news", "rankings", "reports", "diagnostics", "settings", "help", "country"]
+	"diplomacy", "defense", "security", "intelligence", "news", "rankings", "reports", "diagnostics", "settings", "help", "country",
+	"social_editor"]
 
 
 static func department_of(route: String) -> String:

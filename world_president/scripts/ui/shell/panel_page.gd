@@ -13,6 +13,7 @@ func setup(r: String, p_panel: GamePanel) -> PanelPage:
 	remove_child(scroll)
 	scroll.queue_free()
 	panel.show_title = false
+	panel.navigate_to.connect(func(r2: String) -> void: navigate.emit(r2))
 	add_child(panel)
 	return self
 

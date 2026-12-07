@@ -176,9 +176,29 @@ static func scale_factor() -> float:
 	return float(UiTokens.UI_SCALES.get(ui_scale, 1.0))
 
 
+static var _orientation_hooked := false
+
+
+## Applies the size preset and keeps the logical screen right for the
+## orientation: 420x860 reference in portrait, 860x420 in landscape, so a
+## phone turned sideways keeps readable text instead of shrinking to fit.
 static func apply_window_scale(tree: SceneTree) -> void:
-	if tree != null and tree.root != null:
-		tree.root.content_scale_factor = scale_factor()
+	if tree == null or tree.root == null:
+		return
+	var root := tree.root
+	root.content_scale_factor = scale_factor()
+	_fit_orientation(root)
+	if not _orientation_hooked:
+		_orientation_hooked = true
+		root.size_changed.connect(func() -> void: _fit_orientation(root))
+
+
+static func _fit_orientation(root: Window) -> void:
+	var s := root.size
+	var landscape := s.x > s.y
+	var want := Vector2i(860, 420) if landscape else Vector2i(420, 860)
+	if root.content_scale_size != want:
+		root.content_scale_size = want
 
 
 static func toggle_favorite(id: String) -> void:

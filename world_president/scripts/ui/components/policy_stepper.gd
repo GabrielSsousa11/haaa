@@ -28,7 +28,11 @@ func setup(title_text: String, min_v: float, max_v: float, step_v: float, value:
 	_value_btn = Button.new()
 	_value_btn.flat = true
 	_value_btn.mouse_filter = Control.MOUSE_FILTER_PASS
-	_value_btn.custom_minimum_size = Vector2(UiTokens.MIN_TOUCH, UiTokens.MIN_TOUCH)
+	_value_btn.custom_minimum_size = Vector2(UiTokens.MIN_TOUCH * 2, UiTokens.MIN_TOUCH)
+	_value_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_value_btn.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_value_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_value_btn.size_flags_stretch_ratio = 1.2
 	_value_btn.add_theme_font_override("font", UiKit.font("semibold"))
 	_value_btn.add_theme_font_size_override("font_size", UiKit.fs(UiTokens.CARD_TITLE))
 	_value_btn.add_theme_color_override("font_color", UiKit.ACCENT)

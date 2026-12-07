@@ -11,8 +11,8 @@ var _cat: OptionButton
 var _target: OptionButton
 var _funding: OptionButton
 var _scope: OptionButton
-var _cost: SpinBox
-var _months: SpinBox
+var _cost: HSlider
+var _months: HSlider
 var _hint: Label
 var _out: VBoxContainer
 var _active: VBoxContainer
@@ -46,45 +46,56 @@ func _build() -> void:
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	srow.add_child(_hint)
 	body.add_child(srow)
-	var g := grid()
-	g.add_child(UiKit.label(Loc.t("laws.category"), 16, UiKit.MUTED))
+	# Classification: one full-width field per row (readable on phones).
+	var cls := UiKit.card()
+	body.add_child(cls)
+	var cv := UiKit.vbox(6)
+	cls.add_child(cv)
+	cv.add_child(UiKit.label(Loc.t("laws.category"), UiTokens.SECONDARY, UiKit.MUTED))
 	_cat = UiKit.option(PolicyService.CATEGORIES.map(func(k: String) -> String: return Loc.t("cat." + k)))
-	g.add_child(_cat)
-	g.add_child(UiKit.label(Loc.t("laws.target"), 16, UiKit.MUTED))
+	_cat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cv.add_child(_cat)
+	cv.add_child(UiKit.label(Loc.t("laws.target"), UiTokens.SECONDARY, UiKit.MUTED))
 	_target = UiKit.option(PolicyService.TARGET_GROUPS.map(func(k: String) -> String: return Loc.t("group." + k)))
-	g.add_child(_target)
-	g.add_child(UiKit.label(Loc.t("laws.cost"), 16, UiKit.MUTED))
-	_cost = SpinBox.new()
-	_cost.min_value = 0.05
-	_cost.max_value = 5.0
-	_cost.step = 0.05
-	_cost.value = 0.5
-	_cost.suffix = "% PIB" if Loc.locale != "en" else "% GDP"
-	g.add_child(_cost)
-	g.add_child(UiKit.label(Loc.t("laws.duration"), 16, UiKit.MUTED))
-	_months = SpinBox.new()
-	_months.min_value = 3
-	_months.max_value = 240
-	_months.step = 3
-	_months.value = 48
-	_months.suffix = Loc.t("laws.months_suffix")
-	g.add_child(_months)
-	g.add_child(UiKit.label(Loc.t("laws.funding"), 16, UiKit.MUTED))
-	_funding = UiKit.option(PolicyService.FUNDING.map(func(k: String) -> String: return Loc.t("funding." + k)))
-	g.add_child(_funding)
-	g.add_child(UiKit.label(Loc.t("laws.scope"), 16, UiKit.MUTED))
+	_target.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cv.add_child(_target)
+	cv.add_child(UiKit.label(Loc.t("laws.scope"), UiTokens.SECONDARY, UiKit.MUTED))
 	_scope = UiKit.option([Loc.t("scope.national"), Loc.t("scope.regional")])
-	g.add_child(_scope)
+	_scope.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cv.add_child(_scope)
+	# Money and time: big steppers (slider, -/+, tap to type).
+	var money := UiKit.card()
+	body.add_child(money)
+	var mv := UiKit.vbox(10)
+	money.add_child(mv)
+	var cost_st := PolicyStepper.new().setup(Loc.t("laws.cost"), 0.05, 5.0, 0.05, 0.5,
+		func(v: float) -> String: return Loc.num(v, 2) + "% " + Loc.t("unit.of_gdp") + " · " + Loc.money(v / 100.0 * p().gdp_usd_bn(), "USD"))
+	mv.add_child(cost_st)
+	_cost = cost_st.slider
+	var months_st := PolicyStepper.new().setup(Loc.t("laws.duration"), 3, 240, 3, 48,
+		func(v: float) -> String: return Loc.t("society.n_months", {"n": int(v)}))
+	mv.add_child(months_st)
+	_months = months_st.slider
+	mv.add_child(UiKit.label(Loc.t("laws.funding"), UiTokens.SECONDARY, UiKit.MUTED))
+	_funding = UiKit.option(PolicyService.FUNDING.map(func(k: String) -> String: return Loc.t("funding." + k)))
+	_funding.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mv.add_child(_funding)
 	_goal = LineEdit.new()
 	_goal.placeholder_text = Loc.t("laws.goal")
 	_goal.custom_minimum_size = Vector2(0, UiKit.TOUCH)
 	body.add_child(_goal)
-	var actions := UiKit.flow()
-	actions.add_child(UiKit.button(Loc.t("budget.project"), _on_project))
-	var submit := UiKit.primary_button(Loc.t("laws.propose"), _on_submit)
+	var proj := UiKit.button(Loc.t("editor.preview_impact"), _on_project)
+	proj.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(proj)
+	var submit := UiKit.primary_button(Loc.t("laws.propose"), func() -> void:
+		confirm(Loc.t("laws.propose"), Loc.t("editor.confirm_text"), Loc.t("laws.propose"), _on_submit))
 	submit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	actions.add_child(submit)
-	body.add_child(actions)
+	body.add_child(submit)
+	var cancel := UiKit.ghost_button(Loc.t("editor.discard"), func() -> void:
+		_built = false
+		refresh())
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(cancel)
 	_out = UiKit.vbox(6)
 	body.add_child(_out)
 	section(Loc.t("laws.active"))
@@ -142,5 +153,6 @@ func _refresh_active() -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(l)
 		row.add_child(UiKit.button(Loc.t("laws.cancel"), func() -> void:
-			GameManager.submit_package(Loc.t("laws.cancel_title", {"name": prog["name"]}), "", {"program_cancel": prog["id"]})))
+			confirm(Loc.t("laws.cancel"), Loc.t("laws.cancel_title", {"name": prog["name"]}), Loc.t("laws.cancel"), func() -> void:
+				GameManager.submit_package(Loc.t("laws.cancel_title", {"name": prog["name"]}), "", {"program_cancel": prog["id"]}))))
 		_active.add_child(row)

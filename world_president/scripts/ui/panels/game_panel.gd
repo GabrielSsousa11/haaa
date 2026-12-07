@@ -5,6 +5,9 @@ extends ScrollContainer
 ## Helpers keep every screen consistent: sections, stat cards, tables,
 ## formatted values and actions with visible feedback.
 
+## Asks the shell to open another page (route id), e.g. a dedicated editor.
+signal navigate_to(route: String)
+
 var body: VBoxContainer
 var _feedback: Label
 ## The shell's PageHeader already shows the title (Presidential Experience 2.0).
@@ -115,6 +118,19 @@ static func fmt(v: float, unit: String) -> String:
 		"gw":
 			return Loc.num(v, 1) + " GW"
 	return Loc.num(v, 2)
+
+
+## Large card that opens another page of the shell.
+func nav_card(icon_name: String, route: String, title_text: String, desc: String = "") -> NavigationCard:
+	var n := NavigationCard.new().setup(icon_name, title_text, desc)
+	n.pressed.connect(func() -> void: navigate_to.emit(route))
+	body.add_child(n)
+	return n
+
+
+## Asks before running cb (important decisions); time is held meanwhile.
+func confirm(title_text: String, text: String, ok_text: String, cb: Callable) -> void:
+	ConfirmSheet.ask(get_tree().current_scene, title_text, text, ok_text, cb)
 
 
 ## Performs a sector action and shows the outcome.

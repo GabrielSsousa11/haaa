@@ -85,6 +85,7 @@ func _ready() -> void:
 	_toasts.z_index = 20
 	add_child(_toasts)
 	resized.connect(_on_resized)
+	get_viewport().size_changed.connect(_on_resized)
 
 	EventBus.day_passed.connect(_on_day)
 	EventBus.state_changed.connect(_on_state)
@@ -307,6 +308,7 @@ func _make_panel(id: String) -> GamePanel:
 		"ministries": return MinistriesPanel.new()
 		"laws": return LawsPanel.new()
 		"society": return SocietyPanel.new()
+		"social_editor": return SocialEditorPanel.new()
 		"health": return HealthPanel.new()
 		"education": return EducationPanel.new()
 		"industry": return IndustryPanel.new()
@@ -409,7 +411,7 @@ func _on_resized() -> void:
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	call_deferred("_pin_root")
 	# Landscape / tablets: centre the content column instead of stretching it.
-	var wv := size.x
+	var wv := get_viewport_rect().size.x
 	var side := 0.0
 	if _current != "map" and wv > UiTokens.CONTENT_MAX_W + 40.0:
 		side = (wv - UiTokens.CONTENT_MAX_W) * 0.5

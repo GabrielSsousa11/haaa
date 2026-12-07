@@ -25,17 +25,18 @@ func setup(cols: Array, data: Array, row_cb: Callable = Callable(), key: String 
 	desc = descending
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 6)
-	_compact = UiKit.is_compact() and columns.size() > 2
+	_compact = _needs_cards()
 	_build()
-	resized.connect(_on_resized)
 	return self
 
 
-func _on_resized() -> void:
-	var c := size.x < 520.0 and columns.size() > 2
-	if c != _compact:
-		_compact = c
-		call_deferred("_build")
+## Cards when the columns would not fit the content width comfortably
+## (phones, and wide tables on any screen). Never scrolls sideways.
+func _needs_cards() -> bool:
+	if columns.size() <= 2:
+		return false
+	var avail := minf(UiKit.view_size().x, UiTokens.CONTENT_MAX_W) - UiTokens.PAGE_MARGIN * 2.0
+	return avail < float(columns.size()) * 130.0
 
 
 func _sorted() -> Array:
@@ -98,6 +99,8 @@ func _build_grid(data: Array) -> void:
 		if str(col["key"]) == sort_key:
 			mark = " ▼" if desc else " ▲"
 		hb.text = str(col["title"]) + mark
+		hb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hb.custom_minimum_size.x = 60
 		hb.custom_minimum_size.y = UiTokens.MIN_TOUCH
 		hb.add_theme_font_size_override("font_size", UiKit.fs(UiTokens.SECONDARY))
 		hb.add_theme_color_override("font_color", UiKit.ACCENT)
@@ -114,6 +117,8 @@ func _build_grid(data: Array) -> void:
 				b.flat = true
 				b.mouse_filter = Control.MOUSE_FILTER_PASS
 				b.text = txt
+				b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				b.custom_minimum_size.x = 80
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				b.custom_minimum_size.y = UiTokens.MIN_TOUCH
 				b.add_theme_color_override("font_color", row.get("_color", UiKit.INFO))
@@ -121,8 +126,8 @@ func _build_grid(data: Array) -> void:
 				cell = b
 			else:
 				var l := UiKit.label(txt, UiTokens.BODY, row.get("_color", UiKit.TEXT) if col == columns[0] else UiKit.TEXT)
-				l.autowrap_mode = TextServer.AUTOWRAP_OFF
-				l.custom_minimum_size = Vector2(0, UiTokens.MIN_TOUCH * 0.8)
+				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				l.custom_minimum_size = Vector2(60, UiTokens.MIN_TOUCH * 0.8)
 				l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 				l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if col.get("right", false) else HORIZONTAL_ALIGNMENT_LEFT
 				cell = l
