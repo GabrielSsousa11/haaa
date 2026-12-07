@@ -14,10 +14,15 @@ const UNIONS := ["EUR", "XOF", "XAF", "XCD"]
 const ANCHORS := {"USD": "USA", "AUD": "AUS", "CHF": "CHE", "ILS": "ISR"}
 
 var events := EventManager.new()
+var events_v2 := ProceduralEvents.new()
 
 
 func _init() -> void:
 	events.load_data()
+	# Events v2 supersede the legacy lists (same ids, richer definitions).
+	if events_v2.load_data():
+		events.world_defs = []
+		events.country_defs = []
 
 
 static func note(type: String, key: String, country: String, severity: String = "info", args: Dictionary = {}) -> Dictionary:
@@ -117,7 +122,9 @@ func advance_day(w: WorldState) -> Array:
 	if cycles["year"]:
 		out.append_array(_yearly(w))
 	for n in out:
-		w.add_news(n.duplicate(true))
+		var item := NewsService.enrich(w, n.duplicate(true), events_v2.by_id)
+		n["category"] = item["category"]
+		w.add_news(item)
 	return out
 
 
@@ -161,6 +168,13 @@ func _monthly(w: WorldState) -> Array:
 	var out: Array = []
 	for id in events.step_world(w):
 		out.append(note("world_event", id, "", "warn"))
+	if w.globals.has("market"):
+		var t_ev := Time.get_ticks_usec()
+		out.append_array(events_v2.step(w))
+		SimDiagnostics.record("events", Time.get_ticks_usec() - t_ev, w.country_order.size())
+		var bulletin := NewsService.market_bulletin(w)
+		if not bulletin.is_empty():
+			out.append(bulletin)
 	var oil_prev := float(w.world.get("oil_price_index", 1.0))
 	var market_oil := float(w.world.get("market_oil_index", 1.0))
 	w.world["oil_price_index"] = maxf(0.3, market_oil * (1.0 + EventManager.world_delta(w, "oil_price_index")))

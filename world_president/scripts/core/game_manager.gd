@@ -154,6 +154,31 @@ func act(action: String, params: Dictionary) -> Dictionary:
 	return r
 
 
+## WORLD ADVISOR insights for the player's country (section 29).
+func advisor() -> Array:
+	return AdvisorService.analyse(world, world.player_id) if world != null else []
+
+
+## WORLD NEWS search (section 31).
+func search_news(category: String = "", country: String = "", from_day: int = -1, matcher: Callable = Callable()) -> Array:
+	return NewsService.search(world, category, country, from_day, matcher) if world != null else []
+
+
+## Events waiting for the player's decision (section 30).
+func pending_events() -> Array:
+	return ProceduralEvents.pending_for(world, world.player_id) if world != null else []
+
+
+func respond_event(uid: int, response_id: String) -> Dictionary:
+	for a in ProceduralEvents.pending_for(world, world.player_id):
+		if int(a["uid"]) == uid:
+			var d: Dictionary = runner.events_v2.by_id.get(str(a["id"]), {})
+			var r := ProceduralEvents.respond(world, a, d, response_id)
+			EventBus.state_changed.emit()
+			return r
+	return {"ok": false, "error": "event.err_missing"}
+
+
 ## Social program request (section 15): validated preview, then sent to the
 ## legislature (or decreed) as part of a package.
 func preview_social_program(params: Dictionary) -> Dictionary:

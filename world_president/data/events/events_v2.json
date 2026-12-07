@@ -1,0 +1,1396 @@
+{
+ "schema_version": 2,
+ "notes": "Procedural events (section 30). p = monthly base probability, multiplied by p_scale terms (1 + k*(value-ref), clamped 0..5). cond min/max use paths: c.<field>, <sector>.<key>[.<key>], climate.<key>, ai.threat. Effects: 'once' at start and 'monthly' while active are scaled by intensity and by (1 - mitigation of the chosen response); 'aftermath' when the event ends. Only whitelisted fields can be changed. Text: event.<id>.title/.desc, response.<id>.",
+ "events": [
+  {
+   "id": "banking_crisis",
+   "category": "economic",
+   "p": 0.012,
+   "cond": {
+    "min": {
+     "c.risk_premium": 0.06
+    }
+   },
+   "p_scale": [
+    {
+     "path": "c.debt_ratio",
+     "k": 0.8,
+     "ref": 0.6
+    }
+   ],
+   "months": 6,
+   "once": {
+    "risk_premium": 0.015,
+    "confidence_business": -0.12,
+    "confidence_consumer": -0.08
+   },
+   "monthly": {
+    "demand_shock": -0.006
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "bank_rescue",
+     "cost_gdp": 0.02,
+     "mitigation": 0.6,
+     "approval": -0.02
+    },
+    {
+     "id": "deposit_guarantee",
+     "cost_gdp": 0.005,
+     "mitigation": 0.35,
+     "approval": 0.01
+    }
+   ],
+   "aftermath": {
+    "confidence_business": 0.03
+   },
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "housing_bust",
+   "category": "economic",
+   "p": 0.015,
+   "cond": {
+    "min": {
+     "c.output_gap": 0.02
+    }
+   },
+   "months": 6,
+   "monthly": {
+    "demand_shock": -0.004
+   },
+   "once": {
+    "confidence_consumer": -0.08
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "mortgage_relief",
+     "cost_gdp": 0.004,
+     "mitigation": 0.4,
+     "approval": 0.02
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "investor_optimism",
+   "category": "economic",
+   "p": 0.006,
+   "cond": {
+    "min": {
+     "c.stability": 0.55
+    }
+   },
+   "once": {
+    "confidence_business": 0.08
+   },
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "foreign_investment",
+   "category": "economic",
+   "p": 0.005,
+   "cond": {
+    "min": {
+     "c.stability": 0.5
+    },
+    "max": {
+     "c.risk_premium": 0.04
+    }
+   },
+   "once": {
+    "base_investment_rate": 0.003,
+    "confidence_business": 0.04
+   },
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "currency_run",
+   "category": "economic",
+   "p": 0.01,
+   "cond": {
+    "min": {
+     "c.risk_premium": 0.05
+    },
+    "max": {
+     "c.reserves_ratio": 0.08
+    }
+   },
+   "months": 3,
+   "once": {
+    "risk_premium": 0.02,
+    "confidence_business": -0.1
+   },
+   "monthly": {
+    "supply_shock": 0.004
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "capital_controls",
+     "cost_gdp": 0.0,
+     "mitigation": 0.5,
+     "approval": -0.03
+    },
+    {
+     "id": "imf_request",
+     "cost_gdp": 0.0,
+     "mitigation": 0.7,
+     "approval": -0.05
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "corruption_scandal",
+   "category": "political",
+   "p": 0.006,
+   "p_scale": [
+    {
+     "path": "security.corruption",
+     "k": 3.0,
+     "ref": 0.3
+    }
+   ],
+   "once": {
+    "approval_modifier": -0.06,
+    "stability": -0.03,
+    "legislative_support": -0.04
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "independent_inquiry",
+     "cost_gdp": 0.0002,
+     "mitigation": 0.5,
+     "approval": 0.02,
+     "effects": {
+      "security.corruption": -0.03
+     }
+    },
+    {
+     "id": "deny",
+     "cost_gdp": 0.0,
+     "mitigation": 0.1,
+     "approval": -0.02
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24
+  },
+  {
+   "id": "coalition_crisis",
+   "category": "political",
+   "p": 0.008,
+   "cond": {
+    "max": {
+     "c.legislative_support": 0.5
+    },
+    "systems_not": [
+     "absolute_monarchy",
+     "one_party",
+     "theocracy"
+    ]
+   },
+   "once": {
+    "legislative_support": -0.06,
+    "stability": -0.02
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "cabinet_reshuffle",
+     "cost_gdp": 0.0,
+     "mitigation": 0.5,
+     "approval": 0.0
+    },
+    {
+     "id": "concessions",
+     "cost_gdp": 0.002,
+     "mitigation": 0.8,
+     "approval": -0.01
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24
+  },
+  {
+   "id": "coup_attempt",
+   "category": "political",
+   "p": 0.004,
+   "cond": {
+    "max": {
+     "c.stability": 0.3,
+     "c.approval": 0.3
+    }
+   },
+   "p_scale": [
+    {
+     "path": "military.morale",
+     "k": -1.0,
+     "ref": 1.0
+    }
+   ],
+   "months": 2,
+   "once": {
+    "stability": -0.12,
+    "risk_premium": 0.02,
+    "confidence_business": -0.15
+   },
+   "monthly": {
+    "demand_shock": -0.006
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "loyalist_mobilization",
+     "cost_gdp": 0.001,
+     "mitigation": 0.6,
+     "approval": 0.0
+    },
+    {
+     "id": "negotiate_transition",
+     "cost_gdp": 0.0,
+     "mitigation": 0.4,
+     "approval": 0.05
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "general_strike",
+   "category": "social",
+   "p": 0.015,
+   "cond": {
+    "max": {
+     "c.approval": 0.4
+    },
+    "systems_not": [
+     "absolute_monarchy",
+     "one_party",
+     "theocracy"
+    ]
+   },
+   "months": 1,
+   "monthly": {
+    "demand_shock": -0.008
+   },
+   "once": {
+    "protest_level": 0.2,
+    "approval_modifier": -0.02
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "wage_deal",
+     "cost_gdp": 0.003,
+     "mitigation": 0.7,
+     "approval": 0.02
+    },
+    {
+     "id": "hard_line",
+     "cost_gdp": 0.0,
+     "mitigation": 0.3,
+     "approval": -0.03,
+     "effects": {
+      "stability": -0.02
+     }
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "mass_protests",
+   "category": "social",
+   "p": 0.02,
+   "cond": {
+    "max": {
+     "c.approval": 0.3
+    }
+   },
+   "months": 2,
+   "once": {
+    "protest_level": 0.3,
+    "stability": -0.05
+   },
+   "monthly": {
+    "demand_shock": -0.002
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "dialogue",
+     "cost_gdp": 0.0,
+     "mitigation": 0.5,
+     "approval": 0.02
+    },
+    {
+     "id": "social_package",
+     "cost_gdp": 0.004,
+     "mitigation": 0.8,
+     "approval": 0.03
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "food_riots",
+   "category": "social",
+   "p": 0.02,
+   "cond": {
+    "max": {
+     "society.food_security": 0.75
+    }
+   },
+   "p_scale": [
+    {
+     "path": "meta.food_price_pressure",
+     "k": 4.0
+    }
+   ],
+   "once": {
+    "protest_level": 0.25,
+    "stability": -0.04,
+    "approval_modifier": -0.03
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "food_subsidy",
+     "cost_gdp": 0.003,
+     "mitigation": 0.7,
+     "approval": 0.03,
+     "effects": {
+      "society.food_security": 0.03
+     }
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24
+  },
+  {
+   "id": "migration_wave",
+   "category": "social",
+   "p": 0.004,
+   "scope": "regional",
+   "cond": {},
+   "p_scale": [
+    {
+     "path": "c.conflict",
+     "k": 6.0
+    }
+   ],
+   "months": 12,
+   "monthly": {
+    "approval_modifier": -0.002
+   },
+   "once": {
+    "population_share": 0.004
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "reception_program",
+     "cost_gdp": 0.001,
+     "mitigation": 0.5,
+     "approval": 0.0
+    },
+    {
+     "id": "close_borders",
+     "cost_gdp": 0.0,
+     "mitigation": 0.3,
+     "approval": 0.01,
+     "effects": {
+      "stability": -0.01
+     }
+    }
+   ],
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "epidemic_outbreak",
+   "category": "health",
+   "p": 0.004,
+   "p_scale": [
+    {
+     "path": "health.vaccination",
+     "k": -2.0,
+     "ref": 0.9
+    },
+    {
+     "path": "c.urbanization",
+     "k": 0.5
+    }
+   ],
+   "months": 4,
+   "once": {
+    "health.epidemic": 0.25
+   },
+   "monthly": {
+    "demand_shock": -0.002
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "vaccination_campaign",
+     "cost_gdp": 0.001,
+     "mitigation": 0.6,
+     "approval": 0.02,
+     "effects": {
+      "health.vaccination": 0.03
+     }
+    },
+    {
+     "id": "lockdown",
+     "cost_gdp": 0.0,
+     "mitigation": 0.8,
+     "approval": -0.03,
+     "effects": {
+      "demand_shock": -0.01
+     }
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "medicine_shortage",
+   "category": "health",
+   "p": 0.004,
+   "cond": {
+    "max": {
+     "industry.pharmaceuticals.supply_avail": 0.9
+    }
+   },
+   "months": 3,
+   "once": {
+    "health.medicines": -0.15
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "emergency_import",
+     "cost_gdp": 0.0005,
+     "mitigation": 0.7,
+     "approval": 0.01
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "pandemic_wave",
+   "category": "health",
+   "scope": "world",
+   "p": 0.0015,
+   "months": 6,
+   "world": {
+    "risk_aversion": 0.6
+   },
+   "all": {
+    "demand_shock": -0.02,
+    "supply_shock": 0.008,
+    "health.epidemic": 0.3
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "drought",
+   "category": "climate",
+   "p": 0.004,
+   "p_scale": [
+    {
+     "path": "environment.water_stress",
+     "k": 2.0
+    },
+    {
+     "path": "climate.temp_anomaly",
+     "k": 0.8,
+     "ref": 1.35
+    }
+   ],
+   "months": 6,
+   "once": {
+    "environment.drought": 0.5
+   },
+   "monthly": {
+    "supply_shock": 0.002
+   },
+   "special": {
+    "resource_prod": {
+     "wheat": -0.08,
+     "corn": -0.08,
+     "soy": -0.06,
+     "rice": -0.05
+    }
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "water_rationing",
+     "cost_gdp": 0.0,
+     "mitigation": 0.4,
+     "approval": -0.01
+    },
+    {
+     "id": "farm_aid",
+     "cost_gdp": 0.002,
+     "mitigation": 0.6,
+     "approval": 0.02
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "flood",
+   "category": "climate",
+   "p": 0.004,
+   "p_scale": [
+    {
+     "path": "climate.temp_anomaly",
+     "k": 0.8,
+     "ref": 1.35
+    },
+    {
+     "path": "environment.prevention",
+     "k": -0.8
+    }
+   ],
+   "once": {
+    "environment.disaster_damage": 0.15,
+    "infrastructure": -0.015
+   },
+   "monthly": {
+    "demand_shock": -0.004
+   },
+   "months": 2,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "emergency_relief",
+     "cost_gdp": 0.002,
+     "mitigation": 0.6,
+     "approval": 0.03
+    }
+   ],
+   "aftermath": {
+    "demand_shock": 0.004
+   },
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "earthquake",
+   "category": "climate",
+   "p": 0.0015,
+   "once": {
+    "environment.disaster_damage": 0.25,
+    "infrastructure": -0.03,
+    "approval_modifier": 0.01
+   },
+   "months": 3,
+   "monthly": {
+    "demand_shock": -0.006
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "reconstruction",
+     "cost_gdp": 0.006,
+     "mitigation": 0.6,
+     "approval": 0.03
+    }
+   ],
+   "aftermath": {
+    "demand_shock": 0.006,
+    "infrastructure": 0.01
+   },
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "heat_wave",
+   "category": "climate",
+   "p": 0.004,
+   "p_scale": [
+    {
+     "path": "climate.temp_anomaly",
+     "k": 1.5,
+     "ref": 1.35
+    }
+   ],
+   "once": {
+    "health.epidemic": 0.03
+   },
+   "special": {
+    "energy_demand": 0.04
+   },
+   "months": 1,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "cooling_centers",
+     "cost_gdp": 0.0003,
+     "mitigation": 0.5,
+     "approval": 0.01
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "bumper_harvest",
+   "category": "climate",
+   "p": 0.006,
+   "special": {
+    "resource_prod": {
+     "wheat": 0.05,
+     "corn": 0.05,
+     "soy": 0.05
+    }
+   },
+   "once": {
+    "supply_shock": -0.004
+   },
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "refinery_fire",
+   "category": "energy",
+   "p": 0.003,
+   "cond": {
+    "min": {
+     "industry.refinery.cap": 1.0
+    }
+   },
+   "special": {
+    "industry_cap": {
+     "refinery": -0.12
+    }
+   },
+   "months": 3,
+   "monthly": {
+    "supply_shock": 0.002
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "fuel_imports",
+     "cost_gdp": 0.0008,
+     "mitigation": 0.6,
+     "approval": 0.0
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "plant_outage",
+   "category": "energy",
+   "p": 0.006,
+   "p_scale": [
+    {
+     "path": "energy.reserve_margin",
+     "k": -4.0,
+     "ref": 0.15
+    }
+   ],
+   "special": {
+    "energy_capacity": {
+     "coal": -0.05,
+     "gas": -0.05,
+     "nuclear": -0.05
+    }
+   },
+   "months": 2,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "emergency_generation",
+     "cost_gdp": 0.0008,
+     "mitigation": 0.6,
+     "approval": 0.0
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "oil_supply_disruption",
+   "category": "energy",
+   "scope": "world",
+   "p": 0.006,
+   "months": 6,
+   "special": {
+    "market_shock": {
+     "oil": 0.06
+    }
+   },
+   "world": {
+    "oil_price_index": 0.0
+   },
+   "all": {
+    "supply_shock": 0.004
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "gas_supply_cut",
+   "category": "energy",
+   "scope": "world",
+   "p": 0.004,
+   "months": 6,
+   "special": {
+    "market_shock": {
+     "natural_gas": 0.08
+    }
+   },
+   "all": {
+    "supply_shock": 0.003
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "cyber_attack",
+   "category": "security",
+   "p": 0.004,
+   "p_scale": [
+    {
+     "path": "military.branches.cyber_defense.readiness",
+     "k": -1.0,
+     "ref": 0.6
+    }
+   ],
+   "once": {
+    "demand_shock": -0.003,
+    "stability": -0.02
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "incident_response",
+     "cost_gdp": 0.0003,
+     "mitigation": 0.6,
+     "approval": 0.01,
+     "effects": {
+      "security.institutional_security": 0.02
+     }
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24
+  },
+  {
+   "id": "organized_crime_wave",
+   "category": "security",
+   "p": 0.004,
+   "p_scale": [
+    {
+     "path": "security.organized_crime",
+     "k": 3.0,
+     "ref": 0.3
+    }
+   ],
+   "months": 6,
+   "once": {
+    "security.crime": 0.05,
+    "approval_modifier": -0.03
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "task_force",
+     "cost_gdp": 0.0008,
+     "mitigation": 0.6,
+     "approval": 0.02
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24
+  },
+  {
+   "id": "terror_attack",
+   "category": "security",
+   "p": 0.001,
+   "p_scale": [
+    {
+     "path": "security.institutional_security",
+     "k": -2.0,
+     "ref": 0.6
+    },
+    {
+     "path": "c.conflict",
+     "k": 8.0
+    }
+   ],
+   "once": {
+    "stability": -0.03,
+    "confidence_consumer": -0.04,
+    "approval_modifier": 0.01
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "security_reinforcement",
+     "cost_gdp": 0.0005,
+     "mitigation": 0.5,
+     "approval": 0.02
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24
+  },
+  {
+   "id": "tech_breakthrough",
+   "category": "technology",
+   "p": 0.002,
+   "p_scale": [
+    {
+     "path": "tech.level",
+     "k": 2.0
+    }
+   ],
+   "cond": {
+    "min": {
+     "c.hdi": 0.7
+    }
+   },
+   "once": {
+    "base_potential_growth": 0.0015,
+    "confidence_business": 0.05
+   },
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "chip_shortage",
+   "category": "technology",
+   "scope": "world",
+   "p": 0.004,
+   "months": 9,
+   "special": {
+    "industry_world": {
+     "semiconductors": 0.25,
+     "electronics": 0.1
+    }
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "tech_wave",
+   "category": "technology",
+   "scope": "world",
+   "p": 0.003,
+   "months": 12,
+   "all": {
+    "base_potential_growth": 0.001,
+    "confidence_business": 0.04
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "oil_spike",
+   "category": "international",
+   "scope": "world",
+   "p": 0.007,
+   "months": 8,
+   "world": {
+    "oil_price_index": 0.0
+   },
+   "special": {
+    "market_shock": {
+     "oil": 0.1
+    }
+   },
+   "all": {
+    "supply_shock": 0.006
+   },
+   "exporters": {
+    "demand_shock": 0.01
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "global_slowdown",
+   "category": "international",
+   "scope": "world",
+   "p": 0.006,
+   "months": 12,
+   "world": {
+    "risk_aversion": 0.4
+   },
+   "all": {
+    "demand_shock": -0.012,
+    "confidence_business": -0.05
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "financial_turmoil",
+   "category": "international",
+   "scope": "world",
+   "p": 0.005,
+   "months": 9,
+   "world": {
+    "risk_aversion": 1.0
+   },
+   "all": {
+    "demand_shock": -0.008,
+    "confidence_business": -0.08
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "trade_war",
+   "category": "international",
+   "scope": "world",
+   "p": 0.005,
+   "months": 18,
+   "world": {
+    "trade_tension": 1.0
+   },
+   "all": {
+    "demand_shock": -0.004,
+    "supply_shock": 0.004
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "commodity_boom",
+   "category": "international",
+   "scope": "world",
+   "p": 0.005,
+   "months": 12,
+   "exporters": {
+    "demand_shock": 0.012
+   },
+   "all": {
+    "supply_shock": 0.003
+   },
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "cooldown": 24,
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    }
+   ]
+  },
+  {
+   "id": "border_incident",
+   "category": "international",
+   "p": 0.003,
+   "cond": {},
+   "p_scale": [
+    {
+     "path": "ai.threat",
+     "k": 6.0
+    }
+   ],
+   "special": {
+    "relation_neighbour": -12.0
+   },
+   "once": {
+    "stability": -0.01
+   },
+   "responses": [
+    {
+     "id": "none",
+     "cost_gdp": 0.0,
+     "mitigation": 0.0,
+     "approval": 0.0
+    },
+    {
+     "id": "diplomatic_protest",
+     "cost_gdp": 0.0,
+     "mitigation": 0.3,
+     "approval": 0.01
+    },
+    {
+     "id": "mediation_request",
+     "cost_gdp": 0.0,
+     "mitigation": 0.6,
+     "approval": 0.0
+    }
+   ],
+   "scope": "country",
+   "intensity": [
+    0.5,
+    1.0
+   ],
+   "months": 1,
+   "cooldown": 24
+  }
+ ]
+}
