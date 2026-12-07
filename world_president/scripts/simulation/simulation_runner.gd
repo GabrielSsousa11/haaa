@@ -137,6 +137,7 @@ func _sector_batch(w: WorldState) -> Array:
 		return out
 	var t0 := Time.get_ticks_usec()
 	var n := 0
+	var month_index := int(date["year"]) * 12 + int(date["month"])
 	for i in w.country_order.size():
 		if i % SECTOR_BATCHES != day - 1:
 			continue
@@ -148,6 +149,10 @@ func _sector_batch(w: WorldState) -> Array:
 			var note_d := sector_note(str(ev), cid, cid == w.player_id, c)
 			if not note_d.is_empty():
 				out.append(note_d)
+		if c.ai_controlled or cid != w.player_id:
+			for d in WorldAI.step_country(w, c, month_index):
+				if c.gdp_usd_bn() > 1500.0 or w.relation(w.player_id, cid) < -50.0:
+					out.append(note("foreign_ai", "ai." + str(d["action"]), cid, "info", {"key": str(d["key"])}))
 	SimDiagnostics.record("sector_batch", Time.get_ticks_usec() - t0, n)
 	return out
 

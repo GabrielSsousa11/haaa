@@ -91,6 +91,17 @@ static func apply_changes(c: CountryState, changes: Dictionary) -> void:
 	if changes.has("program_cancel"):
 		var pid := str(changes["program_cancel"])
 		c.programs = c.programs.filter(func(p: Dictionary) -> bool: return str(p.get("id")) != pid)
+	# Detailed social programs (section 15). The request is re-validated at
+	# enactment: the eligible population may have changed since submission.
+	if changes.has("social_program") and c.sectors.has("society"):
+		var r := SocietyEngine.make_program(c, changes["social_program"])
+		if r["ok"]:
+			SocietyEngine.add_program(c, r["program"])
+	if changes.has("social_program_update") and c.sectors.has("society"):
+		var u: Dictionary = changes["social_program_update"]
+		SocietyEngine.update_program(c, str(u.get("id", "")), u.get("fields", {}))
+	if changes.has("social_program_cancel") and c.sectors.has("society"):
+		SocietyEngine.cancel_program(c, str(changes["social_program_cancel"]))
 
 
 static func _apply_funding(c: CountryState, p: Dictionary) -> void:
@@ -154,6 +165,10 @@ static func magnitude(c: CountryState, changes: Dictionary) -> float:
 		m += 0.4
 	if changes.has("program"):
 		m += float(changes["program"].get("cost_ratio", 0.0)) * 15.0
+	if changes.has("social_program") and c.sectors.has("society"):
+		m += SocietyEngine.cost_ratio(c, changes["social_program"]) * 15.0
+	if changes.has("social_program_cancel"):
+		m += 0.3
 	return m
 
 
@@ -176,4 +191,10 @@ static func popularity(c: CountryState, changes: Dictionary) -> float:
 			p += 0.3
 		if str(prog.get("funding")) == "taxes":
 			p -= 0.4
+	if changes.has("social_program"):
+		p += 0.3
+		if str(changes["social_program"].get("funding", "debt")) == "taxes":
+			p -= 0.4
+	if changes.has("social_program_cancel"):
+		p -= 0.4
 	return clampf(p, -2.0, 2.0)

@@ -59,6 +59,16 @@ func add_news(item: Dictionary) -> void:
 		news.pop_front()
 
 
+## Player/AI action log kept in globals (saved with the match), capped.
+func add_action_log(item: Dictionary) -> void:
+	item["day"] = day_index
+	if not globals.has("action_log"):
+		globals["action_log"] = []
+	globals["action_log"].append(item)
+	while globals["action_log"].size() > 300:
+		globals["action_log"].pop_front()
+
+
 ## Baseline relation between two countries (-100..100) plus accumulated change.
 func relation(a: String, b: String) -> float:
 	if a == b:

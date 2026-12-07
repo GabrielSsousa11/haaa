@@ -139,6 +139,34 @@ func restructure_debt() -> void:
 		EventBus.state_changed.emit()
 
 
+## Sector and world actions (infrastructure, energy, industry, resources,
+## diplomacy, defense, security, technology, environment, cabinet). Same
+## rules as the WORLD AI: see ActionService.
+func act(action: String, params: Dictionary) -> Dictionary:
+	if world == null:
+		return {"ok": false, "error": "act.err_country"}
+	var r := ActionService.perform(world, world.player_id, action, params, world.rng)
+	if r.get("ok", false):
+		var n := {"type": "action", "key": "act.done." + action, "country": world.player_id, "severity": "info",
+			"args": {"cost": float(r.get("cost", 0.0))}}
+		world.add_action_log(n)
+		EventBus.state_changed.emit()
+	return r
+
+
+## Social program request (section 15): validated preview, then sent to the
+## legislature (or decreed) as part of a package.
+func preview_social_program(params: Dictionary) -> Dictionary:
+	return SocietyEngine.make_program(player(), params)
+
+
+func submit_social_program(title: String, params: Dictionary) -> Dictionary:
+	var r := SocietyEngine.make_program(player(), params)
+	if not r["ok"]:
+		return r
+	return {"ok": true, "bill": submit_package(title, "", {"social_program": params})}
+
+
 func select_country(id: String) -> void:
 	selected_country = id
 	EventBus.country_selected.emit(id)
@@ -164,6 +192,7 @@ func load_game(slot: String) -> Dictionary:
 	if not r.get("ok", false):
 		return r
 	world = WorldState.from_dict(r["data"])
+	repo.ensure_sectors(world)
 	selected_country = world.player_id
 	speed_index = 0
 	EventBus.game_loaded.emit(slot)

@@ -99,6 +99,28 @@ func build_world(seed_value: int) -> WorldState:
 	return w
 
 
+## Saves from schema v1 have no sector state: build it from the database,
+## using the loaded macro state (population, GDP...) as the starting point.
+func ensure_sectors(w: WorldState) -> bool:
+	var needed := bool(w.globals.get("needs_sector_init", false))
+	for id in w.country_order:
+		if w.country(id).sectors.is_empty():
+			needed = true
+	if not needed:
+		return false
+	var keep := {}
+	for k in ["mode", "options", "challenge"]:
+		if w.globals.has(k):
+			keep[k] = w.globals[k]
+	w.globals = keep
+	for id in w.country_order:
+		var c := w.country(id)
+		if ids().has(id):
+			SectorSetup.init_country(c, record(id), w.rng)
+	SectorSetup.init_world(w)
+	return true
+
+
 func build_country(id: String, rng: SimRng) -> CountryState:
 	var r := record(id)
 	var ind: Dictionary = r.get("indicators", {})

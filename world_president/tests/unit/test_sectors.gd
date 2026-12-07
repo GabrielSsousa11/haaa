@@ -126,3 +126,67 @@ func test_organization_vote() -> void:
 	var r3 := DiplomacyEngine.create_org(w, "BRA", "Liga Fictícia", "trade", ["ARG", "URY"], SimRng.new(5))
 	check(r3["ok"], "player can create a fictional organization")
 	check(w.country("BRA").organizations.has("Liga Fictícia"), "founder is a member")
+
+
+func test_action_service_rules() -> void:
+	var w := new_world()
+	var c := w.country("BRA")
+	var debt0 := c.debt
+	var r := ActionService.perform(w, "BRA", "resource.stock", {"resource": "oil", "days": 30.0}, w.rng)
+	check(r["ok"] and float(r["cost"]) > 0.0, "strategic stock has a cost")
+	check(c.debt > debt0, "one-off cost financed by debt")
+	check(not ActionService.perform(w, "BRA", "industry.modernize", {"industry": "nope"}, w.rng)["ok"], "unknown industry rejected")
+	check(ActionService.perform(w, "BRA", "nope", {}, w.rng)["error"] == "act.err_unknown", "unknown action rejected")
+	var big := ActionService.perform(w, "BRA", "mil.acquire", {"category": SectorCatalog.EQUIPMENT.keys()[0], "units": 1e6}, w.rng)
+	check(not big["ok"], "unaffordable purchase refused")
+
+
+func test_social_program_through_legislature() -> void:
+	var w := new_world()
+	var c := w.country("BRA")
+	var n0: int = c.sectors["society"]["programs"].size()
+	PolicyService.apply_changes(c, {"social_program": {"type": "school_meals", "beneficiaries": 1_000_000.0, "monthly_value": 50.0, "income_max": "lower"}})
+	check(c.sectors["society"]["programs"].size() == n0 + 1, "enacted package creates the program")
+
+
+func test_v1_save_gets_sectors() -> void:
+	var w := new_world()
+	var d := w.to_dict()
+	for cid in d["countries"]:
+		d["countries"][cid]["sectors"] = {}
+	d["globals"] = {"needs_sector_init": true}
+	var w2 := WorldState.from_dict(d)
+	check(repo().ensure_sectors(w2), "migration ran")
+	check(w2.country("BRA").sectors.has("industry"), "sector state rebuilt")
+	check(w2.globals.has("market"), "world sector state rebuilt")
+	check(not repo().ensure_sectors(w2), "migration is idempotent")
+
+
+func test_world_ai_utility_and_memory() -> void:
+	var o := WorldAI._cand("energy.rationing", {"share": 0.1}, {"energy_security": 1.0}, 1.0, 0.0, 0.0, "ration_on", "ration", 6)
+	var needs := {"energy_security": 1.0, "fiscal_stability": 0.0}
+	var u := WorldAI.utility(o, {"energy_security": 1.0, "fiscal_stability": 1.0}, needs)
+	check(u > 0.0 and u <= 1.0, "utility normalised to 0..1")
+	check(WorldAI.utility(o, {"energy_security": 1.0}, {"energy_security": 0.0}) == 0.0, "no need, no utility")
+	var costly := o.duplicate()
+	costly["cost_ratio"] = 0.05
+	check(WorldAI.utility(costly, {"energy_security": 1.0, "fiscal_stability": 1.0}, needs) < u, "costs reduce utility")
+	var ai := {"memory": [], "cooldowns": {}}
+	WorldAI._remember(ai, o, u, 100)
+	check(not WorldAI._allowed(ai, o, 101), "cooldown respected")
+	var off := WorldAI._cand("energy.rationing", {"share": 0.0}, {"growth": 1.0}, 1.0, 0.0, 0.0, "ration_off", "ration2", 6)
+	check(not WorldAI._allowed(ai, off, 105), "no contradictory decision within 12 months")
+	check(WorldAI._allowed(ai, off, 113), "allowed after 12 months")
+
+
+func test_world_ai_runs_without_artificial_wars() -> void:
+	var w := new_world()
+	var r := SimulationRunner.new()
+	for d in 200:
+		r.advance_day(w)
+	var decisions := 0
+	for cid in w.country_order:
+		decisions += int(w.country(cid).sectors["ai"].get("decisions", 0))
+	check(decisions > 20, "AI countries act (%d decisions)" % decisions)
+	check(int(w.player().sectors["ai"].get("decisions", 0)) == 0, "player country is not driven by the AI")
+	check(w.globals["conflicts"].is_empty(), "no conflicts without escalation")

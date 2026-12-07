@@ -107,13 +107,13 @@ static func step_country(c: CountryState, g: Dictionary, rng: SimRng, month_of_y
 		var rel := float(m["price"]) / ref if ref > 1e-6 else 1.0
 		# --- Supply ---------------------------------------------------------------
 		if float(r["cap"]) > 0.0:
+			# Investment follows the expected growth of world demand (trend) plus
+			# the price signal: high prices attract capacity, low ones close it.
 			var margin := rel / maxf(float(r["cost"]) / 0.55, 0.2)
-			var cap_g := 0.0
-			if margin > 1.25:
-				cap_g = minf(0.006, 0.003 * (margin - 1.0))
-			elif margin < 0.85:
-				cap_g = -0.004
-			cap_g += 0.6 * c.potential_growth / 12.0 if spec["renewable"] else 0.0
+			var cap_g := clampf(float(m.get("trend", 0.0)), -0.003, 0.004)
+			cap_g += clampf(0.012 * (rel - 1.0), -0.004, 0.008)
+			if margin < 0.85:
+				cap_g -= 0.003
 			r["cap"] = float(r["cap"]) * (1.0 + cap_g)
 			if not spec["renewable"]:
 				r["cap"] = minf(float(r["cap"]), maxf(float(r["reserves"]), 0.0) / 6.0)
@@ -192,6 +192,10 @@ static func step_world(w: WorldState) -> void:
 			demand += float(r["demand_ind"]) + float(r["demand_final"])
 		var shock := float(m.get("shock", 0.0))
 		supply *= maxf(0.0, 1.0 - shock)
+		# Smoothed monthly growth of world demand: producers' investment trend.
+		var prev_d := float(m.get("demand", demand))
+		if prev_d > 0.0 and demand > 0.0:
+			m["trend"] = float(m.get("trend", 0.0)) * 0.9 + 0.1 * clampf(demand / prev_d - 1.0, -0.02, 0.02)
 		m["supply"] = supply
 		m["demand"] = demand
 		var ref := float(m["ref"])

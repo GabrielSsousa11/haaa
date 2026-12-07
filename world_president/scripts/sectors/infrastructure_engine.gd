@@ -45,6 +45,10 @@ static func duration(c: CountryState, type: String, params: Dictionary) -> int:
 static func quote(c: CountryState, type: String, params: Dictionary, g: Dictionary) -> Dictionary:
 	if not SectorCatalog.INFRASTRUCTURE.has(type):
 		return {"ok": false, "error": "infra.err_type"}
+	if type == "power_plant" and not SectorCatalog.ENERGY_SOURCES.has(str(params.get("source", "solar"))):
+		return {"ok": false, "error": "infra.err_source"}
+	if type == "factory" and not SectorCatalog.INDUSTRIES.has(str(params.get("industry", ""))):
+		return {"ok": false, "error": "infra.err_industry"}
 	var spec: Dictionary = SectorCatalog.INFRASTRUCTURE[type]
 	var units := clampf(float(params.get("units", 1.0)), 0.01, 1000.0)
 	var cost := unit_cost(c, type, params, g) * units
