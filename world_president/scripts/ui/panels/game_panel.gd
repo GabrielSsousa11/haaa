@@ -12,6 +12,7 @@ var _feedback: Label
 func _init() -> void:
 	# Wide tables scroll sideways instead of pushing the layout off-screen.
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	UiKit.touch_friendly(self)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body = UiKit.vbox(10)
@@ -21,6 +22,17 @@ func _init() -> void:
 
 func refresh() -> void:
 	pass
+
+
+## Rebuild after a simulation update without jumping back to the top.
+func refresh_in_place() -> void:
+	var v := scroll_vertical
+	var h := scroll_horizontal
+	refresh()
+	await get_tree().process_frame
+	if is_inside_tree():
+		scroll_vertical = v
+		scroll_horizontal = h
 
 
 ## Called by the dashboard when the panel becomes visible.

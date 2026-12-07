@@ -142,6 +142,7 @@ func _build_top_bar() -> Control:
 	v.add_child(row2)
 	# Indicators scroll sideways on narrow screens instead of overflowing.
 	var kpi_scroll := ScrollContainer.new()
+	UiKit.touch_friendly(kpi_scroll)
 	kpi_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	kpi_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	kpi_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -469,14 +470,39 @@ func _on_day(day: int) -> void:
 	_date.text = Loc.date_text(day)
 
 
+## True while a finger or mouse button is down. Screens are not rebuilt
+## during a tap: rebuilding would free the button between press and release
+## and the tap would be lost (the "tap twice" problem at higher speeds).
+var _pointer_down := false
+var _refresh_pending := false
+
+
+func _input(event: InputEvent) -> void:
+	var pressed := false
+	if event is InputEventScreenTouch:
+		pressed = (event as InputEventScreenTouch).pressed
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		pressed = (event as InputEventMouseButton).pressed
+	else:
+		return
+	_pointer_down = pressed
+	if not pressed and _refresh_pending:
+		# Let the release reach the button first, then rebuild.
+		call_deferred("_on_state")
+
+
 func _on_state() -> void:
 	if GameManager.world == null:
 		return
+	if _pointer_down:
+		_refresh_pending = true
+		return
+	_refresh_pending = false
 	_refresh_top()
 	if _map_area.visible:
 		_map.recolor()
 	if _current_panel != null:
-		_current_panel.refresh()
+		_current_panel.refresh_in_place()
 
 
 func _on_speed(i: int) -> void:

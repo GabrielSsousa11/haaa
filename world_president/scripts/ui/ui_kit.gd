@@ -191,8 +191,19 @@ static func hbox(sep: int = 8) -> HBoxContainer:
 	return h
 
 
+## Finger movement (px) tolerated before a touch becomes a scroll. Without
+## it, the tiny drift of a real tap starts a drag and the button press is
+## cancelled, so buttons needed a second tap on phones.
+const SCROLL_DEADZONE := 24
+
+
+static func touch_friendly(s: ScrollContainer) -> void:
+	s.scroll_deadzone = SCROLL_DEADZONE
+
+
 static func scroll(child: Control) -> ScrollContainer:
 	var s := ScrollContainer.new()
+	touch_friendly(s)
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
