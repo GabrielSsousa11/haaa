@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "notes": "p = monthly probability. 'world' deltas last 'months' months. 'all' shocks hit every country once, scaled by trade openness; 'exporters' hits commodity exporters (natural resource rents > 8% of GDP). Country 'effects' are added once to the affected country. Text: translations event.<id>.title / .desc.",
+  "world": [
+    {"id": "oil_spike", "p": 0.010, "months": 8, "world": {"oil_price_index": 0.40}, "all": {"supply_shock": 0.012}, "exporters": {"demand_shock": 0.012}},
+    {"id": "oil_crash", "p": 0.008, "months": 10, "world": {"oil_price_index": -0.35}, "all": {"supply_shock": -0.006}, "exporters": {"demand_shock": -0.02, "risk_premium": 0.01}},
+    {"id": "global_slowdown", "p": 0.006, "months": 12, "world": {"risk_aversion": 0.4}, "all": {"demand_shock": -0.012, "confidence_business": -0.05}},
+    {"id": "financial_turmoil", "p": 0.006, "months": 9, "world": {"risk_aversion": 1.0}, "all": {"demand_shock": -0.008, "confidence_business": -0.08}},
+    {"id": "commodity_boom", "p": 0.006, "months": 12, "world": {"oil_price_index": 0.2}, "exporters": {"demand_shock": 0.015}, "all": {"supply_shock": 0.004}},
+    {"id": "tech_wave", "p": 0.004, "months": 12, "world": {}, "all": {"base_potential_growth": 0.001, "confidence_business": 0.04}},
+    {"id": "trade_war", "p": 0.006, "months": 18, "world": {"trade_tension": 1.0}, "all": {"demand_shock": -0.004, "supply_shock": 0.004}},
+    {"id": "pandemic_wave", "p": 0.002, "months": 6, "world": {"risk_aversion": 0.6}, "all": {"demand_shock": -0.03, "supply_shock": 0.01, "approval_modifier": 0.02}}
+  ],
+  "country": [
+    {"id": "natural_disaster", "p": 0.006, "cond": {}, "effects": {"demand_shock": -0.015, "infrastructure": -0.02, "approval_modifier": 0.02}},
+    {"id": "corruption_scandal", "p": 0.010, "cond": {}, "effects": {"approval_modifier": -0.07, "stability": -0.03, "legislative_support": -0.04}},
+    {"id": "general_strike", "p": 0.020, "cond": {"max": {"approval": 0.4}, "systems_not": ["absolute_monarchy", "one_party", "theocracy"]}, "effects": {"demand_shock": -0.008, "protest_level": 0.2, "approval_modifier": -0.02}},
+    {"id": "bumper_harvest", "p": 0.006, "cond": {}, "effects": {"supply_shock": -0.008, "demand_shock": 0.003}},
+    {"id": "drought", "p": 0.006, "cond": {}, "effects": {"supply_shock": 0.012, "demand_shock": -0.004}},
+    {"id": "tech_breakthrough", "p": 0.003, "cond": {"min": {"hdi": 0.7}}, "effects": {"base_potential_growth": 0.0015, "confidence_business": 0.05}},
+    {"id": "banking_crisis", "p": 0.020, "cond": {"min": {"risk_premium": 0.07}}, "effects": {"demand_shock": -0.03, "risk_premium": 0.015, "confidence_business": -0.15, "confidence_consumer": -0.1}},
+    {"id": "housing_bust", "p": 0.020, "cond": {"min": {"output_gap": 0.025}}, "effects": {"demand_shock": -0.025, "confidence_consumer": -0.08}},
+    {"id": "investor_optimism", "p": 0.006, "cond": {"min": {"stability": 0.55}}, "effects": {"confidence_business": 0.08}},
+    {"id": "mass_protests", "p": 0.030, "cond": {"max": {"approval": 0.3}}, "effects": {"protest_level": 0.3, "stability": -0.05, "demand_shock": -0.004}},
+    {"id": "foreign_investment", "p": 0.005, "cond": {"min": {"stability": 0.5}, "max": {"risk_premium": 0.04}}, "effects": {"base_investment_rate": 0.003, "confidence_business": 0.04}},
+    {"id": "cyber_attack", "p": 0.004, "cond": {}, "effects": {"demand_shock": -0.004, "stability": -0.02}}
+  ]
+}

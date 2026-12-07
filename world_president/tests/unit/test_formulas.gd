@@ -1,0 +1,131 @@
+extends TestCase
+## Formulas from the design document, checked against hand-computed values.
+
+
+func test_calendar() -> void:
+	check(SimCalendar.format_date(0) == "01/01/2026", "start date")
+	check(SimCalendar.format_date(31) == "01/02/2026", "1 Feb")
+	check(SimCalendar.format_date(365) == "01/01/2027", "next year")
+	check(SimCalendar.date_of(0).weekday == 3, "1 Jan 2026 is Thursday")
+	check(SimCalendar.days_in_month(2028, 2) == 29, "leap year")
+	var c := SimCalendar.cycles_for(31)
+	check(c["month"] and not c["quarter"], "month cycle on 1 Feb")
+	check(SimCalendar.cycles_for(90)["quarter"], "quarter cycle on 1 Apr")
+	check(SimCalendar.cycles_for(365)["year"], "year cycle")
+
+
+func test_real_interest_rate() -> void:
+	var c := CountryState.new()
+	c.policy_rate = 0.15
+	c.inflation_expected = 0.05
+	# juros_reais = (1 + i) / (1 + pi_e) - 1
+	check_near(c.real_interest_rate(), 1.15 / 1.05 - 1.0, 1e-9, "Fisher equation")
+
+
+func test_taylor_rule() -> void:
+	var c := CountryState.new()
+	c.neutral_real_rate = 0.02
+	c.inflation = 0.06
+	c.inflation_target = 0.03
+	c.output_gap = 0.01
+	# 0.02 + 0.06 + 0.5*(0.03) + 0.5*(0.01) = 0.10
+	check_near(MonetaryEngine.taylor_target(c), 0.10, 1e-9, "Taylor target")
+	c.inflation = -0.10
+	check(MonetaryEngine.taylor_target(c) >= 0.0, "zero lower bound")
+
+
+func test_central_bank_autonomy() -> void:
+	var c := CountryState.new()
+	c.ai_controlled = false
+	c.cb_independence = 0.85
+	c.policy_rate = 0.05
+	c.player_rate_request = 0.30
+	c.inflation = 0.03
+	c.inflation_target = 0.03
+	c.neutral_real_rate = 0.02
+	check(not MonetaryEngine.player_controls_rate(c), "independent bank ignores the player")
+	MonetaryEngine.step_rate(c, 0.0)
+	check(c.policy_rate < 0.1, "rate follows the rule, not the request")
+	c.cb_independence = 0.2
+	check(MonetaryEngine.player_controls_rate(c), "dependent bank obeys")
+	MonetaryEngine.step_rate(c, 0.0)
+	check_near(c.policy_rate, 0.30, 1e-9, "player rate applied")
+	c.monetary_regime = "currency_union"
+	MonetaryEngine.step_rate(c, 0.0225)
+	check_near(c.policy_rate, 0.0225, 1e-9, "union members import the union rate")
+
+
+func test_debt_identity() -> void:
+	var w := new_world(7)
+	var c := w.country("DEU")
+	var debt_before := c.debt
+	var world := w.world.duplicate()
+	FiscalEngine.step_month(c, world, 0.0)
+	# divida_final = divida_inicial - resultado_nominal (monthly share)
+	check_near(c.debt, debt_before - c.nominal_balance / 12.0, 1e-6, "debt dynamics")
+	check_near(c.nominal_balance, c.primary_balance - c.interest_paid, 1e-9, "nominal = primary - interest")
+	check_near(c.primary_balance, c.revenue - c.expenditure, 1e-9, "primary = revenue - primary spending")
+
+
+func test_revenue_calibration_matches_data() -> void:
+	for id in ["BRA", "USA", "DEU", "NGA", "JPN"]:
+		var c := repo().build_country(id, SimRng.new(1))
+		var data_ratio := float(repo().indicator(id, "revenue_pct_gdp")["v"]) / 100.0
+		check_near(FiscalEngine.revenue_ratio(c), data_ratio, 0.002, id + " revenue/GDP calibrated to data")
+
+
+func test_laffer_diminishing_returns() -> void:
+	var c := repo().build_country("FRA", SimRng.new(1))
+	var prev := -1.0
+	var gains: Array[float] = []
+	for r in [0.2, 0.3, 0.4, 0.5, 0.6]:
+		c.tax_rates["income"] = r
+		var rev := FiscalEngine.tax_revenue_ratio(c, "income")
+		if prev >= 0.0:
+			gains.append(rev - prev)
+		prev = rev
+	for i in range(1, gains.size()):
+		check(gains[i] < gains[i - 1], "each extra point of tax yields less revenue")
+	c.tax_rates["tariff"] = 0.6
+	var high := FiscalEngine.tax_revenue_ratio(c, "tariff")
+	c.tax_rates["tariff"] = 0.45
+	check(FiscalEngine.tax_revenue_ratio(c, "tariff") > high, "beyond the peak, higher tariffs collect less")
+
+
+func test_privatization_is_patrimonial() -> void:
+	var c := repo().build_country("BRA", SimRng.new(1))
+	var rev := FiscalEngine.revenue_ratio(c)
+	var debt := c.debt
+	FiscalEngine.apply_patrimonial_adjustment(c, 50.0)
+	check_near(c.debt, debt - 50.0, 1e-9, "proceeds reduce debt")
+	check_near(FiscalEngine.revenue_ratio(c), rev, 1e-12, "proceeds are not recurring revenue")
+
+
+func test_keyword_analyzer() -> void:
+	check(PolicyService.suggest_category("Construção de escolas e formação de professores").category == "education", "pt")
+	check(PolicyService.suggest_category("New hospital network and vaccination").category == "health", "en")
+	check(PolicyService.suggest_category("Plan de carreteras y ferrocarril").category == "infrastructure", "es")
+	check(PolicyService.suggest_category("blah").category == "", "no guess without evidence")
+
+
+func test_program_funding() -> void:
+	var c := repo().build_country("BRA", SimRng.new(1))
+	var income := float(c.tax_rates["income"])
+	var p := PolicyService.make_program({"category": "education", "cost_ratio": 0.01, "funding": "taxes"}, 1)
+	PolicyService.apply_changes(c, {"program": p})
+	check(float(c.tax_rates["income"]) > income, "tax-funded program raises income tax")
+	check(c.programs.size() == 1, "program registered")
+	var admin := float(c.spending["administration"])
+	var p2 := PolicyService.make_program({"category": "health", "cost_ratio": 0.005, "funding": "cuts"}, 2)
+	PolicyService.apply_changes(c, {"program": p2})
+	check(float(c.spending["administration"]) < admin, "cut-funded program reduces administration")
+	PolicyService.apply_changes(c, {"program_cancel": "P1"})
+	check(c.programs.size() == 1, "program cancelled")
+
+
+func test_event_whitelist() -> void:
+	var c := CountryState.new()
+	var debt := c.debt
+	EventManager.apply_country_effects(c, {"debt": -1000.0, "stability": 5.0})
+	check(c.debt == debt, "non-whitelisted field untouched")
+	check(c.stability <= 1.0, "whitelisted field clamped")
