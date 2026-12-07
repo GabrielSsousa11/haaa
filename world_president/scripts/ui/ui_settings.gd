@@ -1,0 +1,167 @@
+class_name UiSettings
+extends RefCounted
+## Interface preferences (section 35): six free themes and accessibility
+## options, saved in user://settings.cfg. Every theme is free, with no ads.
+
+const PATH := "user://settings.cfg"
+const THEMES := {
+	"presidential_dark": {"bg": Color("080F1C"), "surface": Color("101B2D"), "card": Color("16243A"), "border": Color("243450"),
+		"primary": Color("D4AF37"), "secondary": Color("4F8CFF"), "positive": Color("22C55E"), "negative": Color("EF4444"),
+		"warn": Color("F59E0B"), "text": Color("F1F5F9"), "muted": Color("94A3B8"), "ocean": Color("0A1426")},
+	"executive_blue": {"bg": Color("0B1630"), "surface": Color("12224A"), "card": Color("1A2E5E"), "border": Color("2A4580"),
+		"primary": Color("8AB4FF"), "secondary": Color("4F8CFF"), "positive": Color("34D399"), "negative": Color("F87171"),
+		"warn": Color("FBBF24"), "text": Color("EEF3FF"), "muted": Color("9FB0D0"), "ocean": Color("0A1838")},
+	"classic_light": {"bg": Color("F4F6FA"), "surface": Color("FFFFFF"), "card": Color("EEF2F8"), "border": Color("CBD5E1"),
+		"primary": Color("8A6D12"), "secondary": Color("2563EB"), "positive": Color("15803D"), "negative": Color("B91C1C"),
+		"warn": Color("B45309"), "text": Color("0F172A"), "muted": Color("475569"), "ocean": Color("D6E2F0")},
+	"military_green": {"bg": Color("0C140E"), "surface": Color("142017"), "card": Color("1C2B20"), "border": Color("2C3E30"),
+		"primary": Color("C9B458"), "secondary": Color("7FB069"), "positive": Color("4ADE80"), "negative": Color("F87171"),
+		"warn": Color("FACC15"), "text": Color("EEF2E8"), "muted": Color("9AA894"), "ocean": Color("0E1A14")},
+	"royal_gold": {"bg": Color("120D05"), "surface": Color("1E160A"), "card": Color("2A1F0F"), "border": Color("3E301A"),
+		"primary": Color("F2C14E"), "secondary": Color("E0A458"), "positive": Color("4ADE80"), "negative": Color("F87171"),
+		"warn": Color("FB923C"), "text": Color("FBF5E6"), "muted": Color("B8A888"), "ocean": Color("160F06")},
+	"midnight_black": {"bg": Color("000000"), "surface": Color("0B0B0F"), "card": Color("141419"), "border": Color("23232B"),
+		"primary": Color("D4AF37"), "secondary": Color("4F8CFF"), "positive": Color("22C55E"), "negative": Color("EF4444"),
+		"warn": Color("F59E0B"), "text": Color("F5F5F5"), "muted": Color("9CA3AF"), "ocean": Color("050508")},
+}
+const TEXT_SCALES := [0.85, 1.0, 1.15, 1.3]
+## Colour-blind safe pair (blue/orange) instead of green/red.
+const CB_POSITIVE := Color("3B82F6")
+const CB_NEGATIVE := Color("F59E0B")
+const CB_WARN := Color("FDE68A")
+
+static var theme_id := "presidential_dark"
+static var text_scale := 1.0
+static var high_contrast := false
+static var colorblind := false
+static var reduced_motion := false
+static var haptics := false
+static var large_touch := false
+static var tips := true
+static var tutorial: Dictionary = {"done": [], "last": 0, "skipped": false}
+static var _loaded := false
+
+
+static func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(PATH) == OK:
+		theme_id = str(cfg.get_value("ui", "theme", theme_id))
+		text_scale = float(cfg.get_value("ui", "text_scale", text_scale))
+		high_contrast = bool(cfg.get_value("ui", "high_contrast", false))
+		colorblind = bool(cfg.get_value("ui", "colorblind", false))
+		reduced_motion = bool(cfg.get_value("ui", "reduced_motion", false))
+		haptics = bool(cfg.get_value("ui", "haptics", false))
+		large_touch = bool(cfg.get_value("ui", "large_touch", false))
+		tips = bool(cfg.get_value("ui", "tips", true))
+		var tut: Variant = cfg.get_value("ui", "tutorial", tutorial)
+		if tut is Dictionary:
+			tutorial = tut
+	if not THEMES.has(theme_id):
+		theme_id = "presidential_dark"
+	_loaded = true
+	apply()
+
+
+static func ensure_loaded() -> void:
+	if not _loaded:
+		load_settings()
+
+
+static func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)
+	cfg.set_value("ui", "theme", theme_id)
+	cfg.set_value("ui", "text_scale", text_scale)
+	cfg.set_value("ui", "high_contrast", high_contrast)
+	cfg.set_value("ui", "colorblind", colorblind)
+	cfg.set_value("ui", "reduced_motion", reduced_motion)
+	cfg.set_value("ui", "haptics", haptics)
+	cfg.set_value("ui", "large_touch", large_touch)
+	cfg.set_value("ui", "tips", tips)
+	cfg.set_value("ui", "tutorial", tutorial)
+	cfg.save(PATH)
+
+
+## Palette after accessibility adjustments.
+static func palette() -> Dictionary:
+	var p: Dictionary = THEMES[theme_id].duplicate()
+	if colorblind:
+		p["positive"] = CB_POSITIVE
+		p["negative"] = CB_NEGATIVE
+		p["warn"] = CB_WARN
+	if high_contrast:
+		var light: bool = (p["bg"] as Color).get_luminance() > 0.5
+		p["text"] = Color.BLACK if light else Color.WHITE
+		p["muted"] = (p["text"] as Color).lerp(p["bg"], 0.25)
+		p["border"] = (p["text"] as Color).lerp(p["bg"], 0.45)
+	return p
+
+
+static func apply() -> void:
+	UiKit.configure(palette(), text_scale, 60 if large_touch else 48)
+
+
+static func set_option(key: String, value: Variant) -> void:
+	match key:
+		"theme":
+			if THEMES.has(str(value)):
+				theme_id = str(value)
+		"text_scale":
+			text_scale = clampf(float(value), 0.8, 1.5)
+		"high_contrast":
+			high_contrast = bool(value)
+		"colorblind":
+			colorblind = bool(value)
+		"reduced_motion":
+			reduced_motion = bool(value)
+		"haptics":
+			haptics = bool(value)
+		"large_touch":
+			large_touch = bool(value)
+		"tips":
+			tips = bool(value)
+	apply()
+	save_settings()
+
+
+## Optional short vibration on touch (Android only; no-op elsewhere).
+static func haptic() -> void:
+	if haptics and OS.has_feature("mobile"):
+		Input.vibrate_handheld(15)
+
+
+static func animation_time(t: float) -> float:
+	return 0.0 if reduced_motion else t
+
+
+static func get_option(key: String) -> Variant:
+	match key:
+		"theme": return theme_id
+		"text_scale": return text_scale
+		"high_contrast": return high_contrast
+		"colorblind": return colorblind
+		"reduced_motion": return reduced_motion
+		"haptics": return haptics
+		"large_touch": return large_touch
+		"tips": return tips
+	return null
+
+
+## Tutorial progress: mark a chapter done, skip, or restart.
+static func tutorial_mark(chapter: int) -> void:
+	var done: Array = tutorial.get("done", [])
+	if not chapter in done:
+		done.append(chapter)
+	tutorial["done"] = done
+	tutorial["last"] = chapter
+	save_settings()
+
+
+static func tutorial_skip(on: bool) -> void:
+	tutorial["skipped"] = on
+	save_settings()
+
+
+static func tutorial_reset() -> void:
+	tutorial = {"done": [], "last": 0, "skipped": false}
+	save_settings()

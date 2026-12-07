@@ -12,6 +12,10 @@ var _strings: Dictionary = {}
 var _fallback: Dictionary = {}
 
 
+## Keys asked for but absent in every language (diagnostics and tests).
+var missing: Dictionary = {}
+
+
 func _ready() -> void:
 	_fallback = _load_file("en")
 	var cfg := ConfigFile.new()
@@ -60,6 +64,8 @@ func has_key(key: String) -> bool:
 
 ## Translates a key; missing keys fall back to English, then to the key itself.
 func t(key: String, args: Dictionary = {}) -> String:
+	if not _strings.has(key) and not _fallback.has(key):
+		missing[key] = true
 	var s := str(_strings.get(key, _fallback.get(key, key)))
 	for k in args:
 		s = s.replace("{" + str(k) + "}", str(args[k]))

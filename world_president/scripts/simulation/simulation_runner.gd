@@ -109,6 +109,7 @@ func advance_day(w: WorldState) -> Array:
 		for id in events.step_country(w, p, 1.0 / 30.0):
 			out.append(note("event", id, p.id, "warn"))
 	out.append_array(_sector_batch(w))
+	ReportService.record_daily(w)
 	if cycles["week"]:
 		for cid in w.country_order:
 			PoliticalEngine.step_week(w.country(cid))
@@ -228,6 +229,8 @@ func _monthly(w: WorldState) -> Array:
 				var good := outcome in ["election_won", "campaign_started", "debate"]
 				out.append(note("politics", "politics." + outcome, cid, "good" if good else ("info" if outcome == "runoff" else "bad"),
 					_election_args(c)))
+				if outcome == "election_won":
+					ReportService.mark_mandate_start(w)
 				if outcome in ["election_lost", "impeached", "regime_collapse", "term_limit"]:
 					if bool(rules["game_over_on_defeat"]):
 						w.game_over_reason = outcome

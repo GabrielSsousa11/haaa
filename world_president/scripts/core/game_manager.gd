@@ -48,6 +48,7 @@ func new_game(country_id: String, seed_value: int = -1, mode: String = "realista
 	p.honeymoon = 0.05
 	SimulationRunner.initialize_world(world)
 	GameModes.setup(world, mode, options, challenge)
+	ReportService.mark_mandate_start(world)
 	selected_country = country_id
 	speed_index = 0
 	_months_since_autosave = 0
@@ -236,6 +237,8 @@ func load_game(slot: String) -> Dictionary:
 		return r
 	world = WorldState.from_dict(r["data"])
 	repo.ensure_sectors(world)
+	if not world.globals.has("mandate_start"):
+		ReportService.mark_mandate_start(world)
 	selected_country = world.player_id
 	speed_index = 0
 	EventBus.game_loaded.emit(slot)

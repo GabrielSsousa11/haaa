@@ -13,10 +13,15 @@ scripts/
                  PopulationEngine, EventManager, ProjectionService
   economy/       ModelParams, EconomyEngine, MonetaryEngine, FiscalEngine, TradeEngine
   politics/      PoliticalEngine, PolicyService, LegislativeEngine
-  world_ai/      WorldAIManager
+  sectors/       SectorCatalog, SectorSetup, SectorRunner e um motor por área (sociedade,
+                 saúde/educação, recursos/mercado, indústria, energia, infraestrutura,
+                 defesa, segurança, tecnologia, meio ambiente, ministérios)
+  world_ai/      WorldAIManager (fiscal), WorldAI (IA de utilidade com personalidades)
   persistence/   SaveService
   localization/  LocalizationManager (autoload "Loc")
-  ui/            UiKit, MapView, MapLayers, LineChart, panels/, dialogs/, screens/
+  simulation/    (+) ActionService, ProceduralEvents, NewsService, AdvisorService,
+                 ReportService, GameModes
+  ui/            UiKit, UiSettings, MapView, MapLayers, LineChart, panels/, dialogs/, screens/
 ```
 
 Autoloads são só três (globais de verdade): `EventBus`, `Loc`, `GameManager`.
@@ -69,3 +74,20 @@ palavras-chave, whitelist de eventos, localização), integração (saves, corru
 migração) e simulação (determinismo, 195 países por 20 anos sem NaN/explosões, cenários de
 política). `tests/smoke/smoke.tscn` roda o jogo completo com autoloads;
 `tests/smoke/screenshot.tscn` gera capturas de tela das telas principais.
+
+## Marco 2: ações, IA, eventos e interface
+
+- **ActionService** é a única porta de entrada das ações setoriais. O jogador (via
+  `GameManager.act`) e a WORLD AI chamam exatamente as mesmas funções, com as mesmas regras de
+  custo e limite de endividamento (3% do PIB por ação).
+- **WorldAI**: para cada país, avalia 9 necessidades, gera candidatos, calcula
+  `utilidade = Σ benefício × peso × necessidade × confiança − custo − risco`, aplica cooldowns,
+  contradições e memória, e executa no máximo 2 ações por avaliação. Países distantes do
+  jogador são avaliados com menos frequência (níveis de detalhe mensal / 3 / 6 meses).
+- **Agendamento**: os setores rodam em lotes distribuídos nos dias 1–28 de cada mês; no fim do
+  mês rodam eventos, boletim de mercado, política/eleições, desafios e o passo mundial.
+- **Interface**: `dashboard.gd` tem barra superior (bandeira, data, indicadores com tendência,
+  alertas, notícias, velocidade), menu lateral com 25 áreas em 6 categorias e busca global de
+  funções. Cada área é um `GamePanel` criado sob demanda. Temas e acessibilidade ficam em
+  `UiSettings` (salvos em `user://settings.cfg`).
+- **Diagnóstico**: `SimDiagnostics` mede tempo por fase; o painel Diagnóstico mostra o gargalo.

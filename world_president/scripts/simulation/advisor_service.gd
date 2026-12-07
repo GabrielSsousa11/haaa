@@ -7,9 +7,9 @@ extends RefCounted
 ##
 ## analyse(w, cid) -> [{key, severity, value, causes: [{key, value}], screen, priority}]
 
-const SCREENS := ["economy", "budget", "monetary", "society", "health", "education", "industry", "resources",
+const SCREENS := ["economy", "budget", "central_bank", "society", "health", "education", "industry", "resources",
 	"energy", "infrastructure", "trade", "diplomacy", "defense", "security", "technology", "environment",
-	"cabinet", "events", "elections"]
+	"cabinet"]
 
 
 static func analyse(w: WorldState, cid: String) -> Array:
@@ -64,7 +64,7 @@ static func _inflation(w: WorldState, c: CountryState, out: Array) -> void:
 		causes.append(_cause("expectations", c.inflation_expected))
 	if c.policy_rate - c.inflation_expected < c.neutral_real_rate - 0.01:
 		causes.append(_cause("loose_policy", c.policy_rate - c.inflation_expected))
-	out.append(_insight("inflation_high", "bad" if gap > 0.05 else "warn", c.inflation, causes, "monetary", 3.0 + gap * 20.0))
+	out.append(_insight("inflation_high", "bad" if gap > 0.05 else "warn", c.inflation, causes, "central_bank", 3.0 + gap * 20.0))
 
 
 static func _unemployment(c: CountryState, out: Array) -> void:
@@ -223,7 +223,7 @@ static func _markets(w: WorldState, c: CountryState, out: Array) -> void:
 static func _politics(w: WorldState, c: CountryState, out: Array) -> void:
 	var pending := ProceduralEvents.pending_for(w, c.id)
 	if not pending.is_empty():
-		out.append(_insight("events_pending", "warn", float(pending.size()), [], "events", 4.0))
+		out.append(_insight("events_pending", "warn", float(pending.size()), [], "cabinet", 4.0))
 	if c.approval < 0.4:
 		var causes: Array = []
 		if c.inflation > c.inflation_target + 0.02:

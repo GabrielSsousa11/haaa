@@ -6,13 +6,18 @@ determinístico com 6 velocidades; motores macro, fiscal, monetário, comercial,
 político; editor de orçamento com projeção e votação; editor de leis/programas com sugestão de
 categoria local; IA dos outros países; eventos; notícias; saves robustos; pt-BR/en/es; testes.
 
-## Próximos marcos (ainda não implementados)
-1. Ministérios e ministros procedurais; segmentos sociais/demográficos detalhados (a especificação
-   recebida foi cortada na seção 15 — aguardando o restante).
-2. Diplomacia ativa (acordos, sanções, tarifas bilaterais), inteligência, militar e conflitos
-   (camada de conflitos no mapa).
-3. Indústria/energia setorial, infraestrutura detalhada, meio ambiente com metas climáticas.
-4. Tributação progressiva por faixas; regras fiscais adicionais; gestão de dívida por prazo.
-5. Build Android (preset incluído em `export_presets.cfg`; requer SDK/keystore locais),
-   ajustes de UI para telas pequenas, desempenho em aparelhos de entrada.
-6. Monetização ética (opcional, sem pay-to-win) e SecurityManager (anti-adulteração de saves).
+## Marco 2 — entregue (seções 15–37)
+Sociedade e programas sociais configuráveis; saúde e educação; recursos e mercado mundial;
+indústria com cadeias de insumos; energia; infraestrutura; comércio com tarifas e embargos;
+diplomacia e organizações; defesa abstrata; segurança e inteligência; árvore tecnológica; meio
+ambiente e clima; WORLD AI de utilidade; diagnóstico; conselheiro; 36 eventos procedurais em 9
+categorias; WORLD NEWS com busca; eleições completas (pesquisas, campanha, debates, promessas,
+coalizões, segundo turno, limite de mandatos); 5 modos e 7 desafios; painel com 25 áreas e busca;
+6 temas gratuitos e acessibilidade; 9 relatórios, 12 rankings e comparação de até 5 países;
+tutorial em 13 capítulos, glossário e enciclopédia.
+
+## Próximos marcos
+1. Seção 38 (monetização) e seguintes: a especificação recebida foi cortada em 38 — aguardando o
+   restante. Já respeitado: nada pago bloqueia países, temas, modos ou salvamentos; sem anúncios.
+2. Ajustes finos de UI para telas pequenas e testes em aparelhos de entrada.
+3. Assinatura de release com keystore definitiva (a atual é temporária, só para testes).

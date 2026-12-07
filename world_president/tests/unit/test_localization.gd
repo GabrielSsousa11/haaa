@@ -43,10 +43,36 @@ func _dynamic_keys() -> Array:
 		keys.append("group." + k)
 	for k in PolicyService.FUNDING:
 		keys.append("funding." + k)
-	var ev := EventManager.new()
+	var ev := ProceduralEvents.new()
 	ev.load_data()
-	for d in ev.world_defs + ev.country_defs:
+	for d in ev.defs:
 		keys.append_array(["event.%s.title" % d["id"], "event.%s.desc" % d["id"]])
+		for r in ProceduralEvents.responses(d):
+			keys.append("response." + str(r["id"]))
+	for a in ActionService.ACTIONS:
+		keys.append("ai.action." + str(a))
+	for k in NewsService.CATEGORIES:
+		keys.append("news.cat." + str(k))
+	for m in GameModes.MODES:
+		keys.append_array(["mode." + m, "mode.%s.desc" % m])
+	for ch in GameModes.CHALLENGES:
+		keys.append("challenge." + ch)
+		for g in GameModes.CHALLENGES[ch]["goal"]:
+			keys.append("goal." + str(g))
+	for k in ReportService.RANKINGS:
+		keys.append("rank." + k)
+	for k in ReportService.REPORTS:
+		keys.append("report." + k)
+	for k in ReportService.RANGES:
+		keys.append("range." + k)
+	for k in ElectionEngine.CAMPAIGN_ACTIONS:
+		keys.append("campaign." + k)
+	for k in ElectionEngine.PROMISES:
+		keys.append("promise." + k)
+	for t in ["presidential_dark", "executive_blue", "classic_light", "military_green", "royal_gold", "midnight_black"]:
+		keys.append("theme." + t)
+	for k in ["election_lost", "impeached", "regime_collapse", "term_limit"]:
+		keys.append("politics.continue_after_" + k)
 	for k in ["election_won", "election_lost", "impeached", "regime_collapse"]:
 		keys.append_array(["politics." + k, "politics.foreign_" + k])
 	for k in ["election_lost", "impeached", "regime_collapse"]:

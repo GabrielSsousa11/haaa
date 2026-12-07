@@ -49,3 +49,27 @@ potencial → produto → inflação → emprego → fiscal → população.
 ## Projeções
 `ProjectionService` clona o país e simula 24 meses com e sem a medida (3 sementes), mostrando
 diferença central e faixa provável (mínimo ±25%), custo fiscal e chance de aprovação.
+
+## Setores (Marco 2)
+
+Cada módulo de `scripts/sectors/` guarda seu estado em `CountryState.sectors` e só altera o
+modelo macro por meio de canais explícitos (oferta, preços, custos fiscais, aprovação).
+
+- **Programas sociais** (`SocietyEngine`): `custo_anual = beneficiários × valor_mensal × meses
+  + custo_administrativo`; beneficiários ≤ elegíveis (idade, renda, região e segmento). Ex.:
+  5 milhões × R$ 200 × 12 = R$ 12 bilhões + administração.
+- **Indústria** (`IndustryEngine.effective_output`): `produção = capacidade × utilização ×
+  eficiência × min(insumos, energia, mão de obra)`, cada fator limitado a [0, 1].
+- **Preço mundial** (`ResourceMarket.target_price`):
+  `alvo = referência × (demanda/oferta)^(1/elasticidade)`, com a razão limitada para oferta ou
+  demanda nulas; o preço caminha gradualmente até o alvo. A capacidade cresce com a tendência da
+  demanda e com o sinal de preço.
+- **Energia**: geração por fonte limitada por capacidade, combustível e clima (seca reduz
+  hidrelétrica); déficit → racionamento/apagão, que reduz a produção industrial.
+- **Infraestrutura**: custo, prazo, risco de atraso e de estouro dependem da eficiência
+  administrativa; obras concluídas geram manutenção anual.
+- **Aprovação** (`ElectionEngine.smooth`): `aprovação_nova = anterior × persistência +
+  alvo × (1 − persistência)`; o alvo soma fatores de inflação, emprego, renda, saúde, educação,
+  segurança, corrupção, crescimento, impostos, promessas, crises e liberdades.
+- **Eventos** (`ProceduralEvents`): probabilidade mensal = base × multiplicadores ligados ao
+  estado do país (ex.: seca × estresse hídrico); respostas têm custo e mitigação.

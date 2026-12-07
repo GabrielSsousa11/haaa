@@ -22,6 +22,22 @@ simulação — os valores do jogo não são previsões.
 - FMI — World Economic Outlook DataMapper (dívida, receita, despesa, PIB, inflação, desemprego)
 - PNUD — Human Development Report 2025 (IDH)
 - Natural Earth — fronteiras 1:50m (domínio público)
+- Our World in Data — Energy dataset (Energy Institute, Ember, EIA; CC BY 4.0): matriz elétrica
+  inicial por fonte
+- Banco Mundial — Worldwide Governance Indicators (CC BY 4.0): corrupção, estado de direito e
+  eficácia do governo, usados nos módulos de segurança e ministérios
+- `WP-APPROX` — participações de produtores de recursos naturais **arredondadas** a partir de
+  resumos públicos do USGS e da FAO (`tools/data_import/resource_reference.py`). São marcadas como
+  estimativas, aparecem assim na interface e devem ser verificadas antes de qualquer uso fora do
+  jogo.
+
+### Dados setoriais (Marco 2)
+
+Saúde, educação, indústria, energia, infraestrutura, defesa, segurança, tecnologia e meio
+ambiente partem desses indicadores por regras documentadas em `scripts/sectors/sector_setup.gd`
+(calibradas para que os primeiros meses reproduzam os dados de partida). Esses valores derivados
+são **simulados**, não oficiais: a interface nunca os apresenta como estatística real. Nomes de
+ministros, partidos, organizações internacionais criadas na partida e notícias são fictícios.
 
 ## Pipeline
 

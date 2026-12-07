@@ -1,14 +1,19 @@
 class_name GamePanel
 extends ScrollContainer
-## Base of the dashboard tabs. Subclasses rebuild their content in refresh();
+## Base of the dashboard panels. Subclasses rebuild their content in refresh();
 ## they read state and call GameManager, never engine internals that mutate.
+## Helpers keep every screen consistent: sections, stat cards, tables,
+## formatted values and actions with visible feedback.
 
 var body: VBoxContainer
+var _feedback: Label
 
 
 func _init() -> void:
-	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Wide tables scroll sideways instead of pushing the layout off-screen.
+	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body = UiKit.vbox(10)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(body)
@@ -18,18 +23,200 @@ func refresh() -> void:
 	pass
 
 
+## Called by the dashboard when the panel becomes visible.
+func open() -> void:
+	refresh()
+
+
+func begin(title_key: String, intro_key: String = "") -> void:
+	UiKit.clear(body)
+	body.add_child(UiKit.title(Loc.t(title_key)))
+	if intro_key != "" and UiSettings.tips:
+		body.add_child(UiKit.muted(Loc.t(intro_key), 15))
+	_feedback = UiKit.label("", 16, UiKit.INFO)
+	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(_feedback)
+	_feedback.visible = false
+
+
 func section(text: String) -> void:
 	var l := UiKit.label(text, 20, UiKit.ACCENT)
 	body.add_child(l)
 
 
-func grid() -> GridContainer:
+func grid(columns: int = 2) -> GridContainer:
 	var g := GridContainer.new()
-	g.columns = 2
+	g.columns = columns
 	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(g)
 	return g
 
 
+## Row of stat cards that wraps on narrow screens.
+func cards() -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 8)
+	f.add_theme_constant_override("v_separation", 8)
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(f)
+	return f
+
+
 func p() -> CountryState:
 	return GameManager.player()
+
+
+func w() -> WorldState:
+	return GameManager.world
+
+
+static func fmt(v: float, unit: String) -> String:
+	match unit:
+		"pct":
+			return Loc.pct(v)
+		"usd_bn":
+			return Loc.usd_bn(v)
+		"usd":
+			return "US$ " + Loc.grouped(v)
+		"count":
+			return Loc.grouped(v)
+		"years":
+			return Loc.num(v, 1) + " " + Loc.t("unit.years")
+		"mt":
+			return Loc.grouped(v) + " Mt"
+		"celsius":
+			return "+" + Loc.num(v, 2) + " °C"
+		"twh":
+			return Loc.grouped(v) + " TWh"
+		"gw":
+			return Loc.num(v, 1) + " GW"
+	return Loc.num(v, 2)
+
+
+## Performs a sector action and shows the outcome.
+func act(action: String, params: Dictionary) -> Dictionary:
+	var r := GameManager.act(action, params)
+	show_result(r)
+	return r
+
+
+func show_result(r: Dictionary) -> void:
+	if _feedback == null:
+		return
+	var txt := UiKit.result_text(r)
+	if r.get("ok", false) and r.has("cost") and absf(float(r["cost"])) > 1e-6:
+		txt += " · " + Loc.t("common.cost", {"value": Loc.usd_bn(float(r["cost"]))})
+	if r.has("accepted"):
+		txt += " · " + Loc.t("common.accepted" if r["accepted"] else "common.refused")
+	_feedback.text = txt
+	_feedback.add_theme_color_override("font_color", UiKit.GOOD if r.get("ok", false) else UiKit.BAD)
+	_feedback.visible = true
+	call_deferred("refresh_keep_feedback", txt, r.get("ok", false))
+
+
+func refresh_keep_feedback(txt: String, ok: bool) -> void:
+	refresh()
+	if _feedback != null:
+		_feedback.text = txt
+		_feedback.add_theme_color_override("font_color", UiKit.GOOD if ok else UiKit.BAD)
+		_feedback.visible = true
+
+
+## Option button + button that runs cb(selected_key).
+func choice_action(keys: Array, label_fn: Callable, button_key: String, cb: Callable, parent: Control = null) -> OptionButton:
+	var row := UiKit.hbox(8)
+	(parent if parent != null else body).add_child(row)
+	var opt := UiKit.option(keys.map(label_fn))
+	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(opt)
+	row.add_child(UiKit.button(Loc.t(button_key), func() -> void:
+		if keys.size() > 0:
+			cb.call(keys[opt.selected])))
+	return opt
+
+
+## Infrastructure builder: type, units, funding, live quote (cost, months,
+## jobs, maintenance) and start button. extra(type) adds params (source...).
+func build_row(types: Array, extra: Callable = Callable()) -> void:
+	var box := UiKit.card()
+	body.add_child(box)
+	var v := UiKit.vbox(6)
+	box.add_child(v)
+	var type_opt := UiKit.option(types.map(func(t: String) -> String: return Loc.t("infra." + t)))
+	v.add_child(type_opt)
+	var units := UiKit.slider_row(v, Loc.t("infra.units"), 1, 200, 1, 5, func(x: float) -> String: return str(int(x)))
+	var fund_keys := ["public", "ppp", "foreign"]
+	var fund := UiKit.option(fund_keys.map(func(x: String) -> String: return Loc.t("infra.funding." + x)))
+	v.add_child(fund)
+	var quote := UiKit.label("", 15, UiKit.MUTED)
+	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(quote)
+	var params := func() -> Dictionary:
+		var d := {"type": types[type_opt.selected], "units": units.value, "funding": fund_keys[fund.selected]}
+		if extra.is_valid():
+			d.merge(extra.call(types[type_opt.selected]), true)
+		return d
+	var update := func() -> void:
+		var d: Dictionary = params.call()
+		var q := InfrastructureEngine.quote(p(), str(d["type"]), d, w().globals)
+		if q.get("ok", false):
+			quote.text = Loc.t("infra.quote", {"cost": Loc.usd_bn(float(q["cost"])), "months": int(q["months"]),
+				"expected": int(q["expected_months"]), "overrun": Loc.pct(float(q["expected_overrun"]), 0),
+				"jobs": Loc.grouped(float(q["jobs"]) * 1000.0), "maint": Loc.usd_bn(float(q["maintenance"]))})
+		else:
+			quote.text = Loc.t(str(q.get("error", "common.error")))
+	units.value_changed.connect(func(_x: float) -> void: update.call())
+	type_opt.item_selected.connect(func(_i: int) -> void: update.call())
+	fund.item_selected.connect(func(_i: int) -> void: update.call())
+	update.call()
+	v.add_child(UiKit.primary_button(Loc.t("infra.start"), func() -> void: act("infra.start", params.call())))
+
+
+## Active projects of the given types (all when empty).
+func project_list(types: Array = []) -> void:
+	var projects: Array = p().sectors["infra"]["projects"]
+	var shown := 0
+	for pr in projects:
+		if not types.is_empty() and not str(pr["type"]) in types:
+			continue
+		shown += 1
+		var row := UiKit.hbox(8)
+		body.add_child(row)
+		var bar := ProgressBar.new()
+		bar.min_value = 0.0
+		bar.max_value = 1.0
+		bar.value = float(pr["progress"])
+		bar.custom_minimum_size = Vector2(140, 22)
+		bar.show_percentage = false
+		row.add_child(UiKit.label("%s ×%s" % [Loc.t("infra." + str(pr["type"])), Loc.num(float(pr["units"]), 0)], 16))
+		row.add_child(bar)
+		var extra := ""
+		if int(pr["delays"]) > 0:
+			extra += " · " + Loc.t("infra.delays", {"n": int(pr["delays"])})
+		if float(pr["overrun"]) > 0.0:
+			extra += " · " + Loc.t("infra.overrun", {"value": Loc.pct(float(pr["overrun"]), 0)})
+		row.add_child(UiKit.label(Loc.pct(float(pr["progress"]), 0) + extra, 15, UiKit.MUTED))
+		row.add_child(UiKit.button(Loc.t("infra.cancel"), func() -> void: act("infra.cancel", {"id": pr["id"]})))
+	if shown == 0:
+		body.add_child(UiKit.empty_state(Loc.t("infra.no_projects")))
+
+
+## Country picker (sorted by translated name); keeps GameManager.selected_country.
+func target_picker(parent: Control = null) -> OptionButton:
+	var ids: Array = w().country_order.filter(func(x: String) -> bool: return x != w().player_id)
+	ids.sort_custom(func(a: String, b: String) -> bool: return Loc.country_name(a) < Loc.country_name(b))
+	var cur := GameManager.selected_country
+	if cur == "" or cur == w().player_id or not cur in ids:
+		var partners: Dictionary = w().globals["diplomacy"]["partners"].get(w().player_id, {})
+		cur = str(partners.keys()[0]) if not partners.is_empty() else str(ids[0])
+		GameManager.selected_country = cur
+	var opt := UiKit.option(ids.map(func(x: String) -> String: return Loc.country_name(x)), ids.find(cur))
+	opt.item_selected.connect(func(i: int) -> void:
+		GameManager.selected_country = str(ids[i])
+		refresh())
+	(parent if parent != null else body).add_child(opt)
+	return opt
+
+
+func target() -> String:
+	return GameManager.selected_country

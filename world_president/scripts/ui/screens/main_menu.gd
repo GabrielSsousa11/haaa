@@ -8,9 +8,14 @@ var _list: ItemList
 var _ids: Array[String] = []
 var _detail: VBoxContainer
 var _chosen := ""
+var _mode := "realista"
+var _challenge := "recession"
+var _options: Dictionary = {}
+var _mode_extra: VBoxContainer
 
 
 func _ready() -> void:
+	UiSettings.ensure_loaded()
 	theme = UiKit.theme()
 	_map = MapView.new()
 	_map.inset_left = 540.0
@@ -42,6 +47,7 @@ func _show_menu() -> void:
 	_content.add_child(cont)
 	_content.add_child(UiKit.button(Loc.t("menu.load"), _open_load))
 	_content.add_child(UiKit.button(Loc.t("menu.settings"), func() -> void: _popup(SettingsDialog.new())))
+	_content.add_child(UiKit.muted(Loc.t("menu.free_note"), 14))
 	_content.add_child(UiKit.button(Loc.t("menu.quit"), func() -> void: get_tree().quit()))
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -65,6 +71,7 @@ func _show_country_select() -> void:
 	_content.add_child(_list)
 	_detail = UiKit.vbox(6)
 	_content.add_child(_detail)
+	_content.add_child(_build_mode_picker())
 	var row := UiKit.hbox()
 	row.add_child(UiKit.button(Loc.t("common.back"), _show_menu))
 	var go := UiKit.primary_button(Loc.t("select.govern"), _start)
@@ -72,6 +79,53 @@ func _show_country_select() -> void:
 	row.add_child(go)
 	_content.add_child(row)
 	_fill_list("")
+
+
+## Game mode (section 33): realistic, sandbox (options), lifetime president,
+## challenges (goal picker) and observer.
+func _build_mode_picker() -> Control:
+	var v := UiKit.vbox(4)
+	var modes: Array = GameModes.MODES
+	var opt := UiKit.option(modes.map(func(m: String) -> String: return Loc.t("mode." + m)), modes.find(_mode))
+	var desc := UiKit.muted(Loc.t("mode." + _mode + ".desc"), 14)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mode_extra = UiKit.vbox(2)
+	opt.item_selected.connect(func(i: int) -> void:
+		_mode = str(modes[i])
+		desc.text = Loc.t("mode." + _mode + ".desc")
+		_fill_mode_extra())
+	var h := UiKit.hbox(8)
+	h.add_child(UiKit.label(Loc.t("mode.title"), 16, UiKit.MUTED))
+	h.add_child(opt)
+	v.add_child(h)
+	v.add_child(desc)
+	v.add_child(_mode_extra)
+	_fill_mode_extra()
+	return v
+
+
+func _fill_mode_extra() -> void:
+	UiKit.clear(_mode_extra)
+	if _mode == "desafios":
+		var ids: Array = GameModes.CHALLENGES.keys()
+		var co := UiKit.option(ids.map(func(x: String) -> String: return Loc.t("challenge." + x)), ids.find(_challenge))
+		co.item_selected.connect(func(i: int) -> void: _challenge = str(ids[i]))
+		_mode_extra.add_child(co)
+	elif _mode == "sandbox":
+		if _options.is_empty():
+			_options = GameModes.SANDBOX_OPTIONS.duplicate()
+		var flow := HFlowContainer.new()
+		_mode_extra.add_child(flow)
+		for k in GameModes.SANDBOX_OPTIONS:
+			if GameModes.SANDBOX_OPTIONS[k] is bool:
+				var cb := CheckBox.new()
+				cb.text = Loc.t("sandbox." + k)
+				cb.button_pressed = bool(_options[k])
+				cb.toggled.connect(func(on: bool) -> void: _options[k] = on)
+				flow.add_child(cb)
+		var res := UiKit.option(["0", "100", "500", "2000"].map(func(x: String) -> String: return Loc.t("sandbox.extra_reserves_usd_bn") + " " + Loc.usd_bn(float(x))), 0)
+		res.item_selected.connect(func(i: int) -> void: _options["extra_reserves_usd_bn"] = [0.0, 100.0, 500.0, 2000.0][i])
+		_mode_extra.add_child(res)
 
 
 func _fill_list(filter: String) -> void:
@@ -140,7 +194,7 @@ func _difficulty(id: String) -> String:
 func _start() -> void:
 	if _chosen == "":
 		return
-	GameManager.new_game(_chosen)
+	GameManager.new_game(_chosen, -1, _mode, _options if _mode == "sandbox" else {}, _challenge if _mode == "desafios" else "")
 	get_tree().change_scene_to_file("res://scenes/dashboard/dashboard.tscn")
 
 
