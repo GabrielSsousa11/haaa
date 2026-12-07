@@ -94,3 +94,57 @@ func test_news_enriched_and_searchable() -> void:
 		check(n["category"] == "economy", "filter by category")
 	var mine := NewsService.search(w, "", "BRA")
 	check(not mine.is_empty(), "player news found")
+
+
+func test_approval_smoothing_formula() -> void:
+	check_near(ElectionEngine.smooth(0.5, 0.3, 0.9), 0.48, 1e-12, "aprovacao_nova = ant*p + atual*(1-p)")
+
+
+func test_election_with_runoff_and_term_limit() -> void:
+	var w := new_world()
+	var c := w.country("BRA")
+	var k := ElectionEngine.campaign(c)
+	check(c.gov_system == "presidential", "Brazil is presidential")
+	c.months_to_election = 1
+	k["terms_served"] = 0
+	k["term_limit"] = 2
+	var out := ElectionEngine.step_month(w, c, SimRng.new(3), 1, {})
+	check(out in ["election_won", "election_lost", "runoff"], "election held (%s)" % out)
+	if out == "runoff":
+		var out2 := ElectionEngine.step_month(w, c, SimRng.new(4), 2, {})
+		check(out2 in ["election_won", "election_lost"], "runoff decides")
+		check(int(k["last_result"]["round"]) == 2, "second round recorded")
+	# Term limit reached.
+	c.months_to_election = 1
+	k["terms_served"] = 1
+	k["runoff"] = {}
+	check(ElectionEngine.step_month(w, c, SimRng.new(5), 3, {}) == "term_limit", "term limit applies")
+	c.months_to_election = 1
+	k["terms_served"] = 5
+	var lifetime := ElectionEngine.step_month(w, c, SimRng.new(5), 4, {"unlimited_terms": true})
+	check(lifetime != "term_limit", "vitalicio removes term limits")
+
+
+func test_promises_tracked() -> void:
+	var w := new_world()
+	var c := w.country("BRA")
+	check(ElectionEngine.make_promise(c, "lower_inflation", 0)["ok"], "promise made")
+	c.inflation += 0.05
+	check(ElectionEngine.promise_balance(c) < 0.0, "broken promise counts against")
+	check(not ElectionEngine.make_promise(c, "lower_inflation", 0)["ok"], "no duplicate promise")
+
+
+func test_modes_and_challenge() -> void:
+	var w := new_world()
+	GameModes.setup(w, "observador")
+	check(w.player().ai_controlled, "observer: AI governs the chosen country")
+	var w2 := new_world()
+	GameModes.setup(w2, "desafios", {}, "hyperinflation")
+	check(w2.player().inflation > 1.0, "challenge scenario applied")
+	check(GameModes.check_challenge(w2) == "", "challenge active")
+	w2.player().inflation = 0.05
+	check(GameModes.check_challenge(w2) == "challenge_won", "goal reached")
+	var w3 := new_world()
+	GameModes.setup(w3, "sandbox", {"instant_construction": true})
+	check(GameModes.rules(w3)["instant_construction"] and not GameModes.rules(w3)["game_over_on_defeat"], "sandbox rules")
+	check(GameModes.rules(new_world())["game_over_on_defeat"], "realista default")

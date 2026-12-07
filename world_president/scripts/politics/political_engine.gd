@@ -33,12 +33,25 @@ static func approval_target(c: CountryState) -> float:
 	t -= 0.25 * c.protest_level
 	if c.in_default:
 		t -= 0.08
+	# Sector factors (health, security, corruption, promises, crises...), measured
+	# as changes since the start so the calibrated starting approval holds.
+	var sf := ElectionEngine.sector_factors(c)
+	if not sf.is_empty():
+		var tot := 0.0
+		for k in sf:
+			tot += float(sf[k])
+		var camp: Dictionary = c.sectors.get("campaign", {})
+		if not camp.has("factor_ref"):
+			camp["factor_ref"] = tot
+		t += tot - float(camp.get("factor_ref", tot))
 	return clampf(t, 0.05, 0.95)
 
 
 ## Weekly: approval moves gradually toward its target.
+## aprovacao_nova = aprovacao_anterior * persistencia + avaliacao_atual * (1 - persistencia)
 static func step_week(c: CountryState) -> void:
-	c.approval += (approval_target(c) - c.approval) * ModelParams.get_p("approval_adjust_weekly")
+	var persistence := 1.0 - ModelParams.get_p("approval_adjust_weekly")
+	c.approval = ElectionEngine.smooth(c.approval, approval_target(c), persistence)
 
 
 ## Monthly: stability, protests, legislative support, decays.
@@ -70,10 +83,13 @@ static func win_probability(c: CountryState) -> float:
 
 ## Monthly institutional calendar. Returns an outcome id or "".
 ## Outcomes: election_won, election_lost, impeached, regime_collapse.
-static func step_institutions(c: CountryState, rng: SimRng) -> String:
+## run_elections=false when ElectionEngine handles the calendar; no_removal
+## disables impeachment (fictional lifetime presidency).
+static func step_institutions(c: CountryState, rng: SimRng, run_elections: bool = true, no_removal: bool = false) -> String:
 	if c.gov_system in ELECTORAL_SYSTEMS and c.term_years > 0:
-		c.months_to_election -= 1
-		if c.months_to_election <= 0:
+		if run_elections:
+			c.months_to_election -= 1
+		if run_elections and c.months_to_election <= 0:
 			var won := rng.chance(win_probability(c))
 			c.months_to_election = c.term_years * 12
 			if won:
@@ -88,7 +104,7 @@ static func step_institutions(c: CountryState, rng: SimRng) -> String:
 			c.legislative_support = c.base_legislative_support
 			return "election_lost"
 		# Impeachment / no-confidence: deep unpopularity without a legislative base.
-		if c.approval < 0.18 and c.legislative_support < 0.33 and rng.chance(0.06):
+		if not no_removal and c.approval < 0.18 and c.legislative_support < 0.33 and rng.chance(0.06):
 			return "impeached"
 	elif c.is_autocratic():
 		if c.stability < 0.12 and c.protest_level > 0.6 and rng.chance(0.08):

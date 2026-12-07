@@ -35,7 +35,7 @@ func player() -> CountryState:
 	return world.player() if world != null else null
 
 
-func new_game(country_id: String, seed_value: int = -1) -> void:
+func new_game(country_id: String, seed_value: int = -1, mode: String = "realista", options: Dictionary = {}, challenge: String = "") -> void:
 	if seed_value < 0:
 		seed_value = int(Time.get_unix_time_from_system()) % 2147483647
 	world = repo.build_world(seed_value)
@@ -47,6 +47,7 @@ func new_game(country_id: String, seed_value: int = -1) -> void:
 		p.months_to_election = maxi(p.term_years, 1) * 12
 	p.honeymoon = 0.05
 	SimulationRunner.initialize_world(world)
+	GameModes.setup(world, mode, options, challenge)
 	selected_country = country_id
 	speed_index = 0
 	_months_since_autosave = 0
@@ -151,6 +152,23 @@ func act(action: String, params: Dictionary) -> Dictionary:
 			"args": {"cost": float(r.get("cost", 0.0))}}
 		world.add_action_log(n)
 		EventBus.state_changed.emit()
+	return r
+
+
+# --- Elections (section 32) ---
+func campaign_action(kind: String, segment: String = "") -> Dictionary:
+	var r := ElectionEngine.campaign_action(player(), kind, segment)
+	EventBus.state_changed.emit()
+	return r
+
+
+func make_promise(id: String) -> Dictionary:
+	return ElectionEngine.make_promise(player(), id, int(world.day_index / 30))
+
+
+func invite_party(party_id: String) -> Dictionary:
+	var r := ElectionEngine.join_coalition(player(), party_id, world.rng)
+	EventBus.state_changed.emit()
 	return r
 
 

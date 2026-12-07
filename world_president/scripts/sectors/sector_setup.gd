@@ -311,7 +311,7 @@ static func init_world(w: WorldState) -> void:
 		"diplomacy": DiplomacyEngine.initial_state(w),
 		"conflicts": [],
 		"climate": {"temp_anomaly": 1.35, "cum_emissions_gt": 0.0, "co2_world_gt": 0.0},
-		"mode": str(w.globals.get("mode", "realistic")),
+		"mode": str(w.globals.get("mode", "realista")),
 		"options": w.globals.get("options", {}).duplicate(true),
 		"challenge": w.globals.get("challenge", {}).duplicate(true),
 		"next_contract": 1,

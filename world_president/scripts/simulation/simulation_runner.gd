@@ -145,12 +145,13 @@ func _sector_batch(w: WorldState) -> Array:
 	var t0 := Time.get_ticks_usec()
 	var n := 0
 	var month_index := int(date["year"]) * 12 + int(date["month"])
+	var sector_opts := {"instant_construction": bool(GameModes.rules(w)["instant_construction"])}
 	for i in w.country_order.size():
 		if i % SECTOR_BATCHES != day - 1:
 			continue
 		var cid: String = w.country_order[i]
 		var c := w.country(cid)
-		var res := SectorRunner.step_country(c, w.globals, w.rng, int(date["month"]), w.globals.get("options", {}))
+		var res := SectorRunner.step_country(c, w.globals, w.rng, int(date["month"]), sector_opts)
 		n += 1
 		for ev in res.get("events", []):
 			var note_d := sector_note(str(ev), cid, cid == w.player_id, c)
@@ -168,7 +169,7 @@ func _monthly(w: WorldState) -> Array:
 	var out: Array = []
 	for id in events.step_world(w):
 		out.append(note("world_event", id, "", "warn"))
-	if w.globals.has("market"):
+	if w.globals.has("market") and bool(GameModes.rules(w)["random_events"]):
 		var t_ev := Time.get_ticks_usec()
 		out.append_array(events_v2.step(w))
 		SimDiagnostics.record("events", Time.get_ticks_usec() - t_ev, w.country_order.size())
@@ -191,6 +192,9 @@ func _monthly(w: WorldState) -> Array:
 
 	var player_id := w.player_id
 	var month_of_year := int(SimCalendar.date_of(w.day_index)["month"])
+	var rules := GameModes.rules(w)
+	var date_m := SimCalendar.date_of(w.day_index)
+	var month_index := int(date_m["year"]) * 12 + int(date_m["month"])
 	for cid in w.country_order:
 		var c := w.country(cid)
 		var is_player := cid == player_id
@@ -204,18 +208,32 @@ func _monthly(w: WorldState) -> Array:
 		for prog in PolicyService.step_programs(c):
 			if is_player:
 				out.append(note("program_end", "program.ended", cid, "info", {"name": prog.get("name", "")}))
-		if not is_player:
+		var ai_driven := (not is_player) or c.ai_controlled
+		if ai_driven:
 			var decision := WorldAIManager.step_country(c)
 			if decision == "restructuring":
 				out.append(note("crisis", "crisis.restructuring", cid, "info"))
 		PoliticalEngine.step_month(c)
-		var outcome := PoliticalEngine.step_institutions(c, w.rng)
+		ElectionEngine.step_segments(c)
+		var electoral := c.sectors.has("campaign") and (not is_player or bool(rules["player_elections"]))
+		var outcome := ""
+		if electoral:
+			outcome = ElectionEngine.step_month(w, c, w.rng, month_index, rules if is_player else {})
+		if outcome in ["", "campaign_started", "debate", "runoff"]:
+			var inst := PoliticalEngine.step_institutions(c, w.rng, not c.sectors.has("campaign"), is_player and bool(rules["unlimited_terms"]))
+			if inst != "":
+				outcome = inst
 		if outcome != "":
-			if is_player:
-				out.append(note("politics", "politics." + outcome, cid, "good" if outcome == "election_won" else "bad"))
-				if outcome in ["election_lost", "impeached", "regime_collapse"]:
-					w.game_over_reason = outcome
-			elif c.gdp_usd_bn() > 500.0:
+			if is_player and not c.ai_controlled:
+				var good := outcome in ["election_won", "campaign_started", "debate"]
+				out.append(note("politics", "politics." + outcome, cid, "good" if good else ("info" if outcome == "runoff" else "bad"),
+					_election_args(c)))
+				if outcome in ["election_lost", "impeached", "regime_collapse", "term_limit"]:
+					if bool(rules["game_over_on_defeat"]):
+						w.game_over_reason = outcome
+					else:
+						out.append(note("politics", "politics.continue_after_" + outcome, cid, "info"))
+			elif outcome in ["election_won", "election_lost", "impeached", "regime_collapse", "term_limit"] and c.gdp_usd_bn() > 500.0:
 				out.append(note("foreign_politics", "politics.foreign_" + outcome, cid, "info"))
 		_record_history(c, is_player)
 		SimDiagnostics.check_country(c)
@@ -224,10 +242,22 @@ func _monthly(w: WorldState) -> Array:
 		if str(bill["country"]) == player_id:
 			out.append(note("bill", "bill." + str(bill["status"]), player_id,
 				"good" if bill["status"] == "approved" else "bad", {"title": bill["title"]}))
+	var ch := GameModes.check_challenge(w)
+	if ch != "":
+		out.append(note("politics", "challenge." + ch, player_id, "good" if ch == "challenge_won" else "bad"))
+		if ch == "challenge_failed":
+			w.game_over_reason = ch
 	for cf in SectorRunner.step_world(w):
 		out.append(note("conflict", "news.ceasefire", cf["a"], "info", {"other": cf["b"]}))
 	_update_world_aggregates(w, true)
 	return out
+
+
+static func _election_args(c: CountryState) -> Dictionary:
+	var k: Dictionary = c.sectors.get("campaign", {})
+	var res: Dictionary = k.get("last_result", {})
+	return {"approval": c.approval, "share": float(res.get("shares", {}).get("incumbent", 0.0)),
+		"round": int(res.get("round", 0)), "months": c.months_to_election}
 
 
 ## News items for sector events (player in detail, others only when relevant).
