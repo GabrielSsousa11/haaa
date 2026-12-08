@@ -108,6 +108,9 @@ func _ready() -> void:
 		if tut_new:
 			open_screen("help")
 	_on_resized()
+	# A save of a finished game: say so instead of a clock that never runs.
+	if GameManager.is_game_over():
+		call_deferred("_on_game_over", GameManager.world.game_over_reason)
 
 
 # --- Top bar -----------------------------------------------------------------------------------------
@@ -144,7 +147,7 @@ func _build_top_bar() -> Control:
 	_date.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_date.custom_minimum_size.x = 60
 	v.add_child(_date)
-	_pause_btn = UiKit.icon_button("pause", Loc.t("shell.pause"), GameManager.toggle_pause, 52)
+	_pause_btn = UiKit.icon_button("pause", Loc.t("shell.pause"), _toggle_pause, 52)
 	h.add_child(_pause_btn)
 	_speed_btn = UiKit.button("1×", _next_speed)
 	_speed_btn.custom_minimum_size = Vector2(60, 52)
@@ -154,7 +157,17 @@ func _build_top_bar() -> Control:
 	return bar
 
 
+func _toggle_pause() -> void:
+	if GameManager.is_game_over():
+		_on_game_over(GameManager.world.game_over_reason)
+		return
+	GameManager.toggle_pause()
+
+
 func _next_speed() -> void:
+	if GameManager.is_game_over():
+		_on_game_over(GameManager.world.game_over_reason)
+		return
 	var i := maxi(GameManager.speed_index, _last_speed) if GameManager.speed_index == 0 else GameManager.speed_index
 	GameManager.set_speed(1 if i >= GameManager.SPEEDS.size() - 1 else i + 1)
 
@@ -475,6 +488,9 @@ var _refresh_pending := false
 
 func _input(event: InputEvent) -> void:
 	var pressed := false
+	if event is InputEventScreenDrag or event is InputEventMouseMotion:
+		GameManager.touch_moved()
+		return
 	if event is InputEventScreenTouch:
 		pressed = (event as InputEventScreenTouch).pressed
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
@@ -564,6 +580,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE, KEY_BACKSPACE:
 				back()
 			KEY_SPACE:
-				GameManager.toggle_pause()
+				_toggle_pause()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 				GameManager.set_speed((event as InputEventKey).keycode - KEY_0)

@@ -69,6 +69,12 @@ caused by a feedback loop. They are not a recalibration.
    Reserve-currency issuers are excluded. The existing restructuring path (WORLD
    AI, or the player's button) then applies.
 
+3. **No permanent default trap.**
+   - Debt above 2.5× GDP ends in default for every non-reserve issuer, not only captive central banks.
+   - Leaving default is judged on the premium without the +0.10 default penalty. With the penalty, the premium could never fall below 0.08, so low-debt defaulters stayed in default forever.
+   - The base premium added by restructurings now fades (1/60 of the excess per month) and is capped at the reference premium + 0.12. Before, each restructuring added a permanent +3 p.p.
+   - With the old rules, 46 countries were in default at the same time after 50 years. With the fix, 0–2 countries are in default at any time over 40 years.
+
 Regression: the whole suite passes. Countries with normal inflation are not
 affected: the branch only runs when the risk premium exceeds the default
 threshold.

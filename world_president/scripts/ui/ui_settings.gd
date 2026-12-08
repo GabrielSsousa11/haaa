@@ -79,7 +79,14 @@ static func ensure_loaded() -> void:
 		load_settings()
 
 
+## Tests that try other scales set this to false so nothing reaches the
+## player's settings file.
+static var persist := true
+
+
 static func save_settings() -> void:
+	if not persist:
+		return
 	var cfg := ConfigFile.new()
 	cfg.load(PATH)
 	cfg.set_value("ui", "theme", theme_id)

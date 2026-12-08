@@ -93,6 +93,20 @@ func _ready() -> void:
 		_fail("clock advanced during a touch")
 	GameManager.hold_clock(false, 0)
 	GameManager.set_speed(0)
+	# A touch whose release never arrives must not freeze the clock for good.
+	GameManager.hold_clock(true)
+	GameManager.set_speed(5)
+	if GameManager.clock_held():
+		_fail("choosing a speed did not release a stuck hold")
+	GameManager.hold_clock(true)
+	GameManager._last_pointer_ms -= GameManager.HOLD_TIMEOUT_MS + 100
+	if GameManager.clock_held():
+		_fail("a hold without pointer events never expired")
+	var before := GameManager.world.day_index
+	GameManager._process(1.0)
+	if GameManager.world.day_index <= before:
+		_fail("clock did not advance after play")
+	GameManager.set_speed(0)
 	var bills := GameManager.world.bills.filter(func(b: Dictionary) -> bool: return b["country"] == "BRA")
 	if bills.size() < 2:
 		_fail("bills not registered")

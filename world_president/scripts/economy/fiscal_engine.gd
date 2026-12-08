@@ -121,7 +121,12 @@ static func step_month(c: CountryState, world: Dictionary, fx_change: float) -> 
 	c.nominal_balance = c.primary_balance - c.interest_paid
 	c.debt = maxf(0.0, c.debt - c.nominal_balance / 12.0)
 
-	# Sovereign risk
+	# Sovereign risk. The extra base premium left by restructurings fades
+	# (markets forget, half-life ~3.5 years). Before, each restructuring added
+	# a permanent +3 p.p.: repeated ones pushed the base above the default
+	# threshold, so 30+ countries stayed in default forever in long runs.
+	if c.base_risk_premium > c.reference_risk_premium:
+		c.base_risk_premium -= (c.base_risk_premium - c.reference_risk_premium) / 60.0
 	var rp_target := risk_premium_target(c, world)
 	c.risk_premium += (rp_target - c.risk_premium) * ModelParams.get_p("premium_adjust")
 
@@ -151,7 +156,16 @@ static func step_month(c: CountryState, world: Dictionary, fx_change: float) -> 
 		elif not c.in_default:
 			c.in_default = true
 			event = "default"
-	if c.in_default and c.risk_premium < 0.08 and c.primary_balance > 0.0:
+	# Clearly unpayable debt ends in default for any issuer of a non-reserve
+	# currency, even before markets price it (F10 long runs: 3-4.5x GDP).
+	if not c.in_default and c.debt_ratio() > ModelParams.get_p("insolvency_debt_ratio") and not c.currency in RESERVE_CURRENCIES:
+		c.in_default = true
+		event = "default"
+	# Cure: judged on the premium WITHOUT the +0.10 default penalty (with it
+	# the premium could never fall below 0.08, so low-debt defaulters stayed in
+	# default forever: 46 countries after 50 years).
+	if c.in_default and event == "" and c.risk_premium - 0.10 < 0.08 and c.primary_balance > 0.0 \
+			and c.debt_ratio() <= ModelParams.get_p("insolvency_debt_ratio"):
 		c.in_default = false
 		event = "default_cured"
 	return event
@@ -171,7 +185,7 @@ static func restructure_debt(c: CountryState, haircut: float) -> void:
 	c.in_default = false
 	c.risk_premium = maxf(c.risk_premium * 0.6, c.base_risk_premium + 0.04)
 	c.debt_tolerance = maxf(0.4, c.debt_ratio() + 0.05)
-	c.base_risk_premium += 0.01 * haircut * 10.0
+	c.base_risk_premium = minf(c.base_risk_premium + 0.01 * haircut * 10.0, c.reference_risk_premium + 0.12)
 	c.stability = maxf(0.0, c.stability - 0.1)
 
 

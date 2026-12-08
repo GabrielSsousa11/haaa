@@ -10,7 +10,8 @@ Last updated: BEYOND POWER F10 (12/2026).
 | 2 | Captive-central-bank countries now default when debt passes 2.5× GDP or the deficit exceeds the seigniorage cap (F10 fix). The AI then restructures with a fixed 30% haircut. | Debt cycles of about 1.7→2.5× GDP for Sudan and Venezuela over decades. | A negotiated haircut that depends on the debt level. |
 | 3 | AI governments do not start megaprojects. They do run cabinets, replace interim ministers through the same action as the player, and their companies and markets follow the same engines. | Megaprojects are a player tool; AI countries invest only through the existing infrastructure projects. | A WORLD AI candidate "megaproject" using `MegaprojectEngine.quote`. |
 | 4 | Companies created lazily in a migrated (schema 2) save start from the 2026 calibration and adjust to the country's current economy over the following months. | The first months of company data in an old save are approximate. | Documented in the migration note; the macro model is not affected. |
-| 5 | The simulation is a game model, not a forecast. | — | Shown in FORECAST, the news disclaimer and the docs. |
+| 5 | **World slides into stagnation and deflation over decades (pre-existing macro calibration).** After 20–30 years without player action, the median output gap reaches −4% to −7%. Many countries sit at the −3% inflation floor and the world rate stays at its 0.5% floor (a deflation spiral at the lower bound), and debt/GDP drifts up. The same diagnostic on the pre-expansion checkpoint (`checkpoint-pre-bp3`) gives worse figures: 83 countries in deflation at year 30 and US debt at 3.4× GDP, against 53 and 1.8× with BEYOND POWER. | Matters only for very long matches (20+ years). | Phase 10 balancing: anchoring of inflation expectations at the lower bound, AI fiscal stimulus at the lower bound, and mean reversion of the output gap. It is not changed here, because the macro formulas need a decision and regression. |
+| 6 | The simulation is a game model, not a forecast. | — | Shown in FORECAST, the news disclaimer and the docs. |
 
 ## Performance (desktop reference, headless)
 
@@ -29,11 +30,11 @@ Last updated: BEYOND POWER F10 (12/2026).
 
     | Preset | Pages with horizontal overflow (of ~118) |
     |---|---|
-    | 115% | 66 |
-    | 130% | 90 |
+    | 115% | 12 |
+    | 130% | 72 |
     | 150% | 118 |
 
-  - Text scale 150% (`... only_check 1.5`) overflows on about 40 pages.
+  - Text scale 150% (`... only_check 1.5`) overflows on 36 pages. Scale checks never write the player's settings (`UiSettings.persist = false`).
   - Causes: single-line labels (`Label` without autowrap) and fixed rows (`HBoxContainer` and grids) spread over many pages. There is no single shared component behind it.
   - Plan: a dedicated UI pass. Wrap labels by default in `UiKit.label` (with expand flags in rows), stack rows vertically below 360 px, then run the checks at `ui=extra_large` and text 1.5 in CI.
   - Nothing is cut at 100%: `LAYOUT_OK` at 412x915, 360x780 and 915x412.

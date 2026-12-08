@@ -26,8 +26,16 @@ static func ask(host: Node, title_text: String, text: String, confirm_text: Stri
 	var cancel := UiKit.ghost_button(Loc.t("common.cancel"), s.dismiss)
 	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.content.add_child(cancel)
-	s.closed.connect(func() -> void:
-		if GameManager.has_game() and s._prev_speed != 0 and GameManager.speed_index == 0:
-			GameManager.set_speed(s._prev_speed))
+	# Restores the speed once, however the sheet goes away (button, back, or the
+	# page being rebuilt): a sheet that vanished without `closed` left the game paused.
+	var restored := [false]
+	var restore := func() -> void:
+		if restored[0]:
+			return
+		restored[0] = true
+		if GameManager.has_game() and s._prev_speed != 0 and GameManager.speed_index == 0 and not GameManager.is_game_over():
+			GameManager.set_speed(s._prev_speed)
+	s.closed.connect(restore)
+	s.tree_exited.connect(restore)
 	host.add_child(s)
 	return s

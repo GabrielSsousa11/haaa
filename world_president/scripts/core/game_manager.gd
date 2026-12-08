@@ -25,6 +25,11 @@ var _months_since_autosave: int = 0
 ## afterwards (within the accumulator cap).
 var _held := false
 var _hold_until_ms := 0
+var _last_pointer_ms := 0
+## A hold without any pointer event for this long is dropped: on Android a
+## release can be swallowed (popup, keyboard, system gesture) and the clock
+## must never stay frozen while the game shows that it is running.
+const HOLD_TIMEOUT_MS := 1500
 ## Background autosave: the state is copied on the main thread and written
 ## to disk on a worker thread.
 var _save_task := -1
@@ -76,6 +81,7 @@ func new_game(country_id: String, seed_value: int = -1, mode: String = "realista
 func set_speed(index: int) -> void:
 	speed_index = clampi(index, 0, SPEEDS.size() - 1)
 	_accumulator = 0.0
+	release_clock()
 	EventBus.speed_changed.emit(speed_index)
 
 
@@ -87,12 +93,31 @@ func toggle_pause() -> void:
 ## finger lifts the clock still waits `linger_ms` (scroll inertia).
 func hold_clock(held: bool, linger_ms: int = 450) -> void:
 	_held = held
+	_last_pointer_ms = Time.get_ticks_msec()
 	if not held:
 		_hold_until_ms = Time.get_ticks_msec() + linger_ms
 
 
+## A drag keeps an existing hold alive (the finger is still on the screen).
+func touch_moved() -> void:
+	if _held:
+		_last_pointer_ms = Time.get_ticks_msec()
+
+
+func release_clock() -> void:
+	_held = false
+	_hold_until_ms = 0
+
+
 func clock_held() -> bool:
-	return _held or Time.get_ticks_msec() < _hold_until_ms
+	var now := Time.get_ticks_msec()
+	if _held and now - _last_pointer_ms > HOLD_TIMEOUT_MS:
+		_held = false
+	return _held or now < _hold_until_ms
+
+
+func is_game_over() -> bool:
+	return world != null and world.game_over_reason != ""
 
 
 func _process(delta: float) -> void:
@@ -330,6 +355,8 @@ func quit_to_menu() -> void:
 
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_IN]:
+		release_clock()  # a touch interrupted by the system never sends its release
 	# Never leave a background save half-done when the app closes or goes to
 	# the background (Android may kill it there).
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_PREDELETE:

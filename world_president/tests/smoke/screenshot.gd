@@ -281,6 +281,8 @@ func _ready() -> void:
 	# Optional 3rd argument: text scale (e.g. 1.5 for the 150% accessibility
 	# check). Applied in memory only, never saved to the player's settings.
 	# "ui=extra_large" checks the interface scale preset (150%).
+	if args.size() > 2:
+		UiSettings.persist = false
 	if args.size() > 2 and str(args[2]).begins_with("ui="):
 		UiSettings.ui_scale = str(args[2]).substr(3)
 		UiSettings.apply_window_scale(get_tree())
