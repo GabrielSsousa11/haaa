@@ -29,7 +29,7 @@ static func text_for(n: Dictionary) -> String:
 	if args.has("tech"):
 		args["tech"] = Loc.t("tech." + str(args["tech"]))
 	if args.has("area"):
-		args["area"] = Loc.t("ministry." + str(args["area"]))
+		args["area"] = Loc.t("ministry." + str(args["area"])) if str(args["area"]) != "" else ""
 	if args.has("other"):
 		args["other"] = Loc.country_name(str(args["other"]))
 	if args.has("change_pct"):

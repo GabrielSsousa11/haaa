@@ -82,6 +82,8 @@ func _update_legend(data: Array) -> void:
 	_legend.add_child(dot)
 	var name_l := UiKit.label(_title, UiTokens.SECONDARY, UiKit.MUTED)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_l.custom_minimum_size.x = 60
 	_legend.add_child(name_l)
 	if data.size() >= 2:
 		var delta := float(data[-1]) - float(data[0])
@@ -89,4 +91,6 @@ func _update_legend(data: Array) -> void:
 		_legend.add_child(UiKit.label(chart._fmt(float(data[-1])), UiTokens.BODY, UiKit.TEXT, "semibold"))
 	if not is_nan(_ref):
 		var r := UiKit.label(Loc.t("chart.target", {"value": chart._fmt(_ref)}), UiTokens.MIN_TEXT, UiKit.ACCENT)
+		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		r.custom_minimum_size.x = 60
 		_legend.add_child(r)

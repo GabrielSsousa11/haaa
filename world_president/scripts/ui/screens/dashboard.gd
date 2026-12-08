@@ -395,6 +395,8 @@ func _make_panel(id: String) -> GamePanel:
 
 ## Reloads the interface (theme, language, size) keeping the match and the page.
 func reload_keep_navigation() -> void:
+	if not is_inside_tree():
+		return  # already replaced by a reload queued in this frame
 	saved_stack = _stack.duplicate()
 	saved_stack.append(_current)
 	get_tree().reload_current_scene()

@@ -68,7 +68,7 @@ func _draw() -> void:
 		var vals: Array = ln[0]
 		var pts := PackedVector2Array()
 		for i in vals.size():
-			var x := area.position.x + area.size.x * float(i) / float(vals.size() - 1)
+			var x := area.position.x + area.size.x * float(i) / float(maxi(vals.size() - 1, 1))
 			pts.append(Vector2(x, area.end.y - (float(vals[i]) - lo) / (hi - lo) * area.size.y))
 		if bool(ln[2]):
 			for i in pts.size() - 1:

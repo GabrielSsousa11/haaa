@@ -427,7 +427,6 @@ static func _step_index(w: WorldState, ix: Dictionary, key: String, weekly: bool
 
 # --- Financial events (6.8): derived from the state, never scripted ----------------------------
 static func _events(w: WorldState, ix: Dictionary, key: String, prev: float) -> Array:
-	var notes: Array = []
 	var v := float(ix["value"])
 	var wk := v / maxf(prev, 1e-9) - 1.0
 	var dd := v / maxf(float(ix["peak"]), 1e-9) - 1.0

@@ -78,6 +78,18 @@ static func market_rate(c: CountryState, world: Dictionary) -> float:
 
 # Issuers of reserve currencies face much weaker market discipline on debt.
 const RESERVE_CURRENCIES := ["USD", "EUR", "JPY", "GBP", "CHF"]
+## Countries that issue a reserve currency other than the euro (the euro area
+## is backstopped by its central bank). Countries that only USE a reserve
+## currency (dollarised economies) have no printing press and no exemption
+## from the insolvency rule.
+const RESERVE_ISSUERS := ["USA", "JPN", "GBR", "CHE", "LIE"]
+
+
+## Debt so large that the treasury defaults whatever the markets say (F10).
+static func is_insolvent(c: CountryState) -> bool:
+	if c.debt_ratio() <= ModelParams.get_p("insolvency_debt_ratio"):
+		return false
+	return not (c.currency == "EUR" or c.id in RESERVE_ISSUERS)
 
 
 static func risk_premium_target(c: CountryState, world: Dictionary) -> float:
@@ -149,7 +161,7 @@ static func step_month(c: CountryState, world: Dictionary, fx_change: float) -> 
 			# Beyond what the inflation tax can raise, or once the debt is
 			# clearly unpayable, the treasury defaults like any other
 			# (otherwise debt grew without bound in long runs: 500x GDP).
-			var insolvent := c.debt_ratio() > ModelParams.get_p("insolvency_debt_ratio") and not c.currency in RESERVE_CURRENCIES
+			var insolvent := is_insolvent(c)
 			if (-operational > cap or insolvent) and not c.in_default:
 				c.in_default = true
 				event = "default"
@@ -158,7 +170,7 @@ static func step_month(c: CountryState, world: Dictionary, fx_change: float) -> 
 			event = "default"
 	# Clearly unpayable debt ends in default for any issuer of a non-reserve
 	# currency, even before markets price it (F10 long runs: 3-4.5x GDP).
-	if not c.in_default and c.debt_ratio() > ModelParams.get_p("insolvency_debt_ratio") and not c.currency in RESERVE_CURRENCIES:
+	if not c.in_default and is_insolvent(c):
 		c.in_default = true
 		event = "default"
 	# Cure: judged on the premium WITHOUT the +0.10 default penalty (with it

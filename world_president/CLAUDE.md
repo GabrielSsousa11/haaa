@@ -37,6 +37,11 @@ Godot 4.3, typed GDScript (warnings are errors). Android-first portrait UI. pt-B
   xvfb-run -a godot --rendering-method gl_compatibility --resolution 412x915 --path . res://tests/smoke/screenshot.tscn -- <dir> [only_check] [1.5|ui=extra_large]
   ```
   Run it at 412x915, 360x780 and 915x412. Expect `LAYOUT_OK`, `SCROLL_OK` and `SCREENS_OK`.
+- Stress (run from the project folder, one at a time; they share the autosave file):
+  - `res://tests/stress/load_all.tscn`: loads every script, scene, resource and JSON file. Expect `LOADALL ... bad=0`.
+  - `res://tests/stress/sweep.tscn -- <days> <from> <to>`: plays every country in every game mode. Expect no `ERROR`/`SCRIPT ERROR` line.
+  - `res://tests/stress/monkey.tscn -- <seed> <steps> <ISO3> <mode|menu>`: presses buttons, options and sliders at random in the real UI. Expect `MONKEY_DONE`.
+  - `WP_LOCALE=en|es|pt_BR` selects the language of the layout check, which also prints `MISSING_KEYS 0`.
 - Long runs: `godot --headless --path <copy of the project> --script res://tests/long/long_run.gd -- <years> <ISO3> <out.json>`. Always run them from a copy, because editing scripts mid-run breaks it.
 
 ## Documentation (update at the end of each phase)

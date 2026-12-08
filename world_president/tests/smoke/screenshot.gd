@@ -275,7 +275,7 @@ func _ready() -> void:
 		out = args[0]
 	only_check = args.size() > 1 and args[1] == "only_check"
 	DirAccess.make_dir_recursive_absolute(out)
-	Loc.set_locale("pt_BR", false)
+	Loc.set_locale(OS.get_environment("WP_LOCALE") if OS.get_environment("WP_LOCALE") != "" else "pt_BR", false)
 	UiSettings.ensure_loaded()
 	UiSettings.tutorial_skip(true)
 	# Optional 3rd argument: text scale (e.g. 1.5 for the 150% accessibility
@@ -398,4 +398,5 @@ func _ready() -> void:
 	print("LAYOUT_OK" if overflows == 0 else "LAYOUT_OVERFLOWS %d" % overflows)
 	print("SCROLL_OK %d pages" % scroll_tested if scroll_fails == 0 else "SCROLL_FAILS %d of %d pages" % [scroll_fails, scroll_tested])
 	print("SCREENS_OK")
+	print("MISSING_KEYS %d %s" % [Loc.missing.size(), str(Loc.missing.keys().slice(0, 40))])
 	get_tree().quit()

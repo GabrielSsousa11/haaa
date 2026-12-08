@@ -129,3 +129,21 @@ func test_event_whitelist() -> void:
 	EventManager.apply_country_effects(c, {"debt": -1000.0, "stability": 5.0})
 	check(c.debt == debt, "non-whitelisted field untouched")
 	check(c.stability <= 1.0, "whitelisted field clamped")
+
+
+func test_insolvency_rule_exempts_only_reserve_issuers() -> void:
+	var c := CountryState.new()
+	c.id = "XXX"
+	c.currency = "USD"  # uses the dollar without issuing it
+	c.debt = c.nominal_gdp() * 3.0
+	check(FiscalEngine.is_insolvent(c), "a dollarised country at 3x GDP is insolvent")
+	c.id = "USA"
+	check(not FiscalEngine.is_insolvent(c), "the issuer of a reserve currency is exempt")
+	c.id = "DEU"
+	c.currency = "EUR"
+	check(not FiscalEngine.is_insolvent(c), "euro-area members are backstopped by the central bank")
+	c.id = "BRA"
+	c.currency = "BRL"
+	check(FiscalEngine.is_insolvent(c), "other currencies default above the limit")
+	c.debt = c.nominal_gdp() * 2.0
+	check(not FiscalEngine.is_insolvent(c), "below the limit nothing changes")

@@ -1,6 +1,6 @@
 # Known issues and limitations
 
-Last updated: BEYOND POWER F10 (12/2026).
+Last updated: BEYOND POWER F10 + code audit (12/2026).
 
 ## Simulation
 
@@ -11,6 +11,7 @@ Last updated: BEYOND POWER F10 (12/2026).
 | 3 | AI governments do not start megaprojects. They do run cabinets, replace interim ministers through the same action as the player, and their companies and markets follow the same engines. | Megaprojects are a player tool; AI countries invest only through the existing infrastructure projects. | A WORLD AI candidate "megaproject" using `MegaprojectEngine.quote`. |
 | 4 | Companies created lazily in a migrated (schema 2) save start from the 2026 calibration and adjust to the country's current economy over the following months. | The first months of company data in an old save are approximate. | Documented in the migration note; the macro model is not affected. |
 | 5 | **World slides into stagnation and deflation over decades (pre-existing macro calibration).** After 20–30 years without player action, the median output gap reaches −4% to −7%. Many countries sit at the −3% inflation floor and the world rate stays at its 0.5% floor (a deflation spiral at the lower bound), and debt/GDP drifts up. The same diagnostic on the pre-expansion checkpoint (`checkpoint-pre-bp3`) gives worse figures: 83 countries in deflation at year 30 and US debt at 3.4× GDP, against 53 and 1.8× with BEYOND POWER. | Matters only for very long matches (20+ years). | Phase 10 balancing: anchoring of inflation expectations at the lower bound, AI fiscal stimulus at the lower bound, and mean reversion of the output gap. It is not changed here, because the macro formulas need a decision and regression. |
+| 5b | **Very long matches (50–100 years) drift into stagflation and nominal explosion (pre-existing macro calibration, measured in the F10 audit).** Passive 100-year run (`long_run.gd -- 100 BRA`): no NaN, no script error, no diagnostic issue, but after about year 45 the persistent negative output gap (−5% to −15%) coexists with rising inflation (5–10% in rich economies) and debt/GDP keeps growing for countries that issue a reserve currency (USA 4.1×, Germany 4.4× at year 100; the player's own country 9.2× because a passive player never restructures). Nominal US GDP reaches 15.9 million bn US$ and the save grows from 3 MB to 12 MB, memory from 150 to 288 MB, and a month takes 1.2 s. The first 50 years are inside the acceptance limits (year 50: save 7.4 MB, 209 MB, 0.9 s/month, max debt 3.8× for the passive player). | Matters only after about 45 years of play, which is longer than the 2026–2100 horizon of one match. | Phase 10 balancing together with item 5: the cause is the persistent output gap feeding a cost-push term that is not anchored at the lower bound. The macro formulas are not changed without a decision (rule: no formula change without justification, regression and documentation). |
 | 6 | The simulation is a game model, not a forecast. | — | Shown in FORECAST, the news disclaimer and the docs. |
 
 ## Performance (desktop reference, headless)

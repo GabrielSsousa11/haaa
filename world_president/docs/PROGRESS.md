@@ -251,3 +251,12 @@ The details are in `docs/expansions/BEYOND_POWER*.md`.
 - Local presidential gallery (realistic vs sandbox, mode advantages flagged); single end-of-term path (TermService) that preserves the whole match.
 - Mais → Meu legado, Mandatos anteriores, Conquistas presidenciais, Comparação de governos, Relatório histórico; automatic end-of-term screen.
 - Tests: 8 new (test_legacy).
+
+
+### BEYOND POWER F10 — integration and full code audit (sections 12–31)
+
+* **Integration:** monthly processing order, domain events, advisor alerts, news, WORLD AI, save migration (schema 3), compound monthly rates, firm entry, long-run fixes (hyperinflation, unbounded debt, permanent defaults).
+* **Audit (12/2026):** every script, scene, resource and JSON loads; every route renders in three languages and three resolutions without overflow or missing keys; every country plays in every game mode; random UI use found no error. Fixed: Spanish overflow on the capital-flows page (chart legend), empty minister name in cabinet news (`ministry.` key), division by zero in charts with a single point, a stale dashboard reload in the same frame, a frozen simulation clock after a lost touch release, insolvency rule that exempted dollarised countries, non-atomic writes of the legacy gallery and forecast studies (`AtomicFile`), two unused locals.
+* **Tools added:** `tests/stress/` (`load_all`, `sweep`, `monkey`) and `WP_LOCALE` for the layout check.
+* **Known issues:** `docs/KNOWN_ISSUES.md` (size presets above 100%, stagflation after year 45, Android performance not measured on hardware).
+* **Next task:** UI pass for presets above 100%, then phase 10 balancing (regression, device tests).

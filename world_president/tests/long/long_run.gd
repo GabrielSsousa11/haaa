@@ -36,7 +36,6 @@ func _init() -> void:
 			var now := Time.get_ticks_msec()
 			month_ms.append(now - t_month)
 			t_month = now
-		var y := float(d + 1) / 365.0
 		for cp in CHECKPOINTS:
 			if cp <= years and d + 1 == cp * 365:
 				var row := check(w, cp, month_ms)

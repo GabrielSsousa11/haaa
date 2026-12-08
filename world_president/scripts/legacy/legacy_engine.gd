@@ -356,9 +356,7 @@ static func save_to_gallery(w: WorldState, rec: Dictionary) -> void:
 	list.append(entry)
 	while list.size() > GALLERY_MAX:
 		list.pop_front()
-	var f := FileAccess.open(gallery_path, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(list))
+	AtomicFile.write_text(gallery_path, JSON.stringify(list))
 
 
 static func gallery_of(realistic: bool) -> Array:

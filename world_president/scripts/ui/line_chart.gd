@@ -99,7 +99,7 @@ func _draw() -> void:
 		draw_dashed_line(Vector2(area.position.x, yr), Vector2(area.end.x, yr), UiKit.ACCENT, 1.5, 6.0)
 	var pts := PackedVector2Array()
 	for i in series.size():
-		var x := area.position.x + area.size.x * float(i) / float(series.size() - 1)
+		var x := area.position.x + area.size.x * float(i) / float(maxi(series.size() - 1, 1))
 		pts.append(Vector2(x, y_of.call(float(series[i]))))
 	# Soft fill under the line.
 	var poly := pts.duplicate()

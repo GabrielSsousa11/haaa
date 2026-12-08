@@ -481,9 +481,7 @@ static func save_study(w: WorldState, title: String, r: ForecastResult) -> void:
 	while list.size() > 20:
 		list.pop_front()
 	all[key] = list
-	var f := FileAccess.open(studies_path, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(all))
+	AtomicFile.write_text(studies_path, JSON.stringify(all))
 
 
 static func delete_study(w: WorldState, index: int) -> void:
@@ -493,6 +491,4 @@ static func delete_study(w: WorldState, index: int) -> void:
 	if index >= 0 and index < list.size():
 		list.remove_at(index)
 	all[key] = list
-	var f := FileAccess.open(studies_path, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(all))
+	AtomicFile.write_text(studies_path, JSON.stringify(all))
