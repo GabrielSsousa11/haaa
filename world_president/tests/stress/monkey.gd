@@ -85,8 +85,8 @@ func _run() -> void:
 			dash = tree.current_scene
 			continue
 		var r := rng.randi() % 10
-		if mode == "menu":
-			r = 5
+		if mode == "menu" or not dash.has_method("open_screen"):
+			r = 5  # main menu (or another scene): only press its controls
 		if r < 2:
 			dash.open_screen(str(routes[rng.randi() % routes.size()]))
 		elif r == 2:
