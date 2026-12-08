@@ -283,8 +283,8 @@ func _make_page(id: String) -> ShellPage:
 			return BizSectorsPage.new()
 		"business_history":
 			return BizHistoryPage.new()
-		"market":
-			return MarketPage.new()
+		"market", "market_international", "market_listed", "market_sectors", "market_movers", "market_flows", "market_history":
+			return MarketPage.new().setup_mode(id)
 		"home":
 			return HomePage.new()
 		"map":

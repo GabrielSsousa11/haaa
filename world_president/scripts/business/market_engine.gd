@@ -4,11 +4,13 @@ extends RefCounted
 ## events, all derived from the simulation state.
 ##
 ## Prices are normalised: every listed share starts at 100 (the real market
-## value at the start is kept as "mcap0" and shares = mcap0 / 100). Weekly
+## value at the start is kept as "mcap0" and shares = mcap0 / 100). Daily
 ## price model (deterministic seeds, never negative):
 ##   r = deriva + beta*mercado + surpresa_lucro - choque_juros - choque_risco
 ##       + choque_setorial + kappa*ln(valor_fundamental/preco) + ruido
 ##   preco = preco_anterior * exp(r)
+## Prices move every trading day (Monday to Friday); weekly history and
+## financial events are recorded on Fridays, monthly history at month end.
 ## Fundamental value: Gordon/DCF on normalised earnings with
 ## custo_capital = juro_livre + beta*premio + risco_pais and g < custo_capital
 ## (residual income for banks), anchored to the value at the start:
@@ -28,6 +30,8 @@ const KAPPA := 0.04
 const ERP := 0.05
 const SPLIT_AT := 600.0
 const HIST_WEEKS := 260
+const HIST_DAYS := 130     # ~6 months of trading days
+const HIST_MONTHS := 1200  # full match history (monthly)
 const REAL_INDEX := {"BRA": "Ibovespa", "USA": "S&P 500", "DEU": "DAX", "JPN": "Nikkei 225", "GBR": "FTSE 100",
 	"FRA": "CAC 40", "CHN": "Shanghai Composite", "IND": "Nifty 50", "KOR": "KOSPI"}
 
@@ -52,7 +56,7 @@ static func index_of(w: WorldState, cid: String) -> Dictionary:
 
 # --- Setup -------------------------------------------------------------------------------------
 static func init_world(w: WorldState) -> void:
-	var f := {"assets": {}, "indices": {}, "events": [], "week": 0, "sector_shock": {}, "world_factor": 0.0, "flags": {}}
+	var f := {"assets": {}, "indices": {}, "events": [], "week": 0, "sector_shock": {}, "world_factor": 0.0, "flags": {}, "flows": {}}
 	w.globals["fin"] = f
 	var biz: Dictionary = w.globals["biz"]
 	for id in biz["order"]:
@@ -68,7 +72,10 @@ static func init_world(w: WorldState) -> void:
 		f["assets"][id] = {"id": id, "country": co["country"], "sector": co["sector"], "shares": mcap / BASE_PRICE,
 			"price": BASE_PRICE, "prev": BASE_PRICE, "fund": mcap, "dcf0": maxf(d0, 1e-6), "listed": true,
 			"exp_e": norm_earnings(co), "surprise": 0.0, "div_ps": 0.0, "splits": 0, "peak": BASE_PRICE,
-			"hist": [BASE_PRICE], "rate0": hq.policy_rate, "risk0": hq.risk_premium}
+			"hist": [BASE_PRICE], "dhist": [BASE_PRICE], "mhist": [BASE_PRICE], "close_w": BASE_PRICE,
+			"rate0": hq.policy_rate, "risk0": hq.risk_premium}
+		var vol := float(BusinessCatalog.sector(co["sector"]).get("vol", 0.3)) * 0.6
+		f["assets"][id]["mu"] = cost_of_equity(w, co, hq) - 0.5 * vol * vol
 	for cid in w.country_order:
 		_build_index(w, cid)
 	_build_index(w, "WORLD")
@@ -169,7 +176,8 @@ static func _build_index(w: WorldState, key: String) -> void:
 		members.append(a["id"])
 	var cap := _cap(w, members)
 	fin(w)["indices"][key] = {"id": key, "members": members, "divisor": cap / INDEX_BASE, "value": INDEX_BASE,
-		"tr": INDEX_BASE, "peak": INDEX_BASE, "hist": [INDEX_BASE], "tr_hist": [INDEX_BASE],
+		"tr": INDEX_BASE, "peak": INDEX_BASE, "hist": [INDEX_BASE], "tr_hist": [INDEX_BASE], "dhist": [INDEX_BASE],
+		"mhist": [INDEX_BASE], "close_w": INDEX_BASE,
 		"ref": REAL_INDEX.get(key, ""), "fund_ratio": 1.0, "state": "normal"}
 
 
@@ -213,6 +221,13 @@ static func step_month(w: WorldState) -> Array:
 		a["surprise"] = clampf((e - exp_e) / maxf(absf(exp_e), float(co["rev"]) * 0.02), -0.3, 0.3) * 0.25
 		a["exp_e"] = exp_e + (e - exp_e) * 0.5
 		a["div_ps"] = float(co.get("div", 0.0)) / 12.0 / maxf(float(a["shares"]), 1e-9)
+		var vol := float(BusinessCatalog.sector(a["sector"]).get("vol", 0.3)) * 0.6
+		a["mu"] = cost_of_equity(w, co, hq) - float(a["div_ps"]) * 12.0 / maxf(float(a["price"]), 1e-6) - 0.5 * vol * vol
+		var mh: Array = a.get("mhist", [])
+		mh.append(float(a["price"]))
+		if mh.size() > HIST_MONTHS:
+			mh.pop_front()
+		a["mhist"] = mh
 	# Lagged, bounded effect on confidence: last month's 6-month index change.
 	for cid in w.country_order:
 		var c := w.country(cid)
@@ -224,6 +239,14 @@ static func step_month(w: WorldState) -> Array:
 		var now := float(h[maxi(h.size() - 5, 0)])
 		var then := float(h[maxi(h.size() - 30, 0)])
 		c.market_confidence_adj = clampf(0.15 * log(maxf(now, 1e-6) / maxf(then, 1e-6)), -0.05, 0.05)
+	for key in f["indices"].keys():
+		var ix2: Dictionary = f["indices"][key]
+		var ih: Array = ix2.get("mhist", [])
+		ih.append(float(ix2["value"]))
+		if ih.size() > HIST_MONTHS:
+			ih.pop_front()
+		ix2["mhist"] = ih
+	_capital_flows(w)
 	var month := int(SimCalendar.date_of(w.day_index)["month"])
 	if month % 3 == 0:
 		for key in f["indices"].keys():
@@ -231,78 +254,109 @@ static func step_month(w: WorldState) -> Array:
 	return []
 
 
-# --- Weekly prices ------------------------------------------------------------------------------
-static func step_week(w: WorldState) -> Array:
+# --- Daily prices (trading days) ----------------------------------------------------------------
+## One trading day (Monday to Friday). The weekly bookkeeping (weekly history,
+## events) runs on Fridays. All weekly parameters are scaled to the day:
+## drift/260, volatility/sqrt(260), common factors/sqrt(5), reversion/5.
+static func step_day(w: WorldState, weekly: bool) -> Array:
 	var f := fin(w)
 	if f.is_empty():
 		return []
-	var d := SimCalendar.date_of(w.day_index)
 	var rng := SimRng.new(absi(("%d|mkt|%d" % [w.seed_value, w.day_index]).hash()) + 1)
-	f["week"] = int(f["week"]) + 1
-	# Common factors: world, country (macro surprise) and sector.
-	var world_f := rng.normal(0.013)
+	var sq5 := sqrt(5.0)
+	var world_f := rng.normal(0.013 / sq5)
 	var country_f := {}
 	for cid in w.country_order:
 		var c := w.country(cid)
 		var macro := 0.02 * (c.confidence_business - 0.5) / 4.0 + 0.002 * clampf(c.growth_yoy - c.potential_growth, -0.1, 0.1)
-		country_f[cid] = macro + rng.normal(0.008 + 0.02 * c.risk_premium)
+		country_f[cid] = macro / 5.0 + rng.normal((0.008 + 0.02 * c.risk_premium) / sq5)
 	var sector_f := {}
 	for sid in BusinessCatalog.sectors():
-		sector_f[sid] = rng.normal(0.01 * float(BusinessCatalog.sector(sid).get("vol", 0.3)) / 0.3)
-	var crash := _crash_risk(w, rng)
+		sector_f[sid] = rng.normal(0.01 * float(BusinessCatalog.sector(sid).get("vol", 0.3)) / 0.3 / sq5)
+	f["sector_shock"] = sector_f
+	var crash := _crash_risk(w, rng, 5.0)
 	for id in f["assets"]:
 		var a: Dictionary = f["assets"][id]
 		if not bool(a["listed"]):
 			continue
-		var c2 := w.country(a["country"])
-		var sp := BusinessCatalog.sector(a["sector"])
-		var beta := float(sp.get("beta", 1.0))
-		var market := world_f + float(country_f.get(a["country"], 0.0)) + float(crash.get(a["country"], crash.get("WORLD", 0.0)))
-		var rate_shock := (c2.policy_rate - float(a["rate0"])) * 2.0 * beta
-		var risk_shock := (c2.risk_premium - float(a["risk0"])) * 3.0
-		a["rate0"] = c2.policy_rate
-		a["risk0"] = c2.risk_premium
-		var surprise := float(a["surprise"]) / 4.0
-		a["surprise"] = float(a["surprise"]) * 0.75
-		var price := float(a["price"])
-		var fund_px := float(a["fund"]) / maxf(float(a["shares"]), 1e-9)
-		var revert := KAPPA * log(maxf(fund_px, 1e-6) / maxf(price, 1e-6))
-		var vol := float(sp.get("vol", 0.3)) * 0.6
-		var noise := rng.normal(vol / sqrt(52.0))
-		# Expected price return: cost of equity minus dividend yield, minus the
-		# volatility drag (so the median path follows the fundamentals).
-		var co := BusinessEngine.company(w, id)
-		var dy := float(a["div_ps"]) * 12.0 / maxf(price, 1e-6)
-		var drift := (cost_of_equity(w, co, c2) - dy - 0.5 * vol * vol) / 52.0
-		var r := drift + beta * market + surprise - rate_shock - risk_shock + float(sector_f.get(a["sector"], 0.0)) + revert + noise
-		r = clampf(r, -0.5, 0.5)
-		a["prev"] = price
-		a["price"] = maxf(price * exp(r), 0.01)
-		a["peak"] = maxf(float(a["peak"]), float(a["price"]))
-		if float(a["price"]) > SPLIT_AT:
-			# Split 5:1: market value and indices unchanged.
-			a["price"] = float(a["price"]) / 5.0
-			a["prev"] = float(a["prev"]) / 5.0
-			a["peak"] = float(a["peak"]) / 5.0
-			a["shares"] = float(a["shares"]) * 5.0
-			a["div_ps"] = float(a["div_ps"]) / 5.0
-			a["splits"] = int(a["splits"]) + 1
-			a["hist"] = a["hist"].map(func(x: float) -> float: return x / 5.0)
-		a["hist"].append(float(a["price"]))
-		if a["hist"].size() > HIST_WEEKS:
-			a["hist"].pop_front()
+		_price_day(w, a, world_f, country_f, sector_f, crash, rng)
+		if weekly:
+			a["hist"].append(float(a["price"]))
+			if a["hist"].size() > HIST_WEEKS:
+				a["hist"].pop_front()
+			a["prev"] = a.get("close_w", a["price"])
+			a["close_w"] = a["price"]
 	var notes: Array = []
+	var caps := {}
+	for id in f["assets"]:
+		var a2: Dictionary = f["assets"][id]
+		caps[id] = [float(a2["price"]) * float(a2["shares"]), float(a2["fund"]), float(a2["div_ps"]) * float(a2["shares"])]
 	for key in f["indices"].keys():
-		notes.append_array(_step_index(w, f["indices"][key], key, int(d["month"])))
+		notes.append_array(_step_index(w, f["indices"][key], key, weekly, caps))
 	return notes
 
 
-static func _crash_risk(w: WorldState, rng: SimRng) -> Dictionary:
+## Five trading days with the Friday bookkeeping (used by tests and tools).
+static func step_week(w: WorldState) -> Array:
+	var notes: Array = []
+	for i in 5:
+		notes.append_array(step_day(w, i == 4))
+	return notes
+
+
+static func _price_day(w: WorldState, a: Dictionary, world_f: float, country_f: Dictionary, sector_f: Dictionary, crash: Dictionary, rng: SimRng) -> void:
+	var c2 := w.country(a["country"])
+	if not a.has("beta"):
+		var sp := BusinessCatalog.sector(a["sector"])
+		a["beta"] = float(sp.get("beta", 1.0))
+		a["vol"] = float(sp.get("vol", 0.3)) * 0.6
+	var beta := float(a["beta"])
+	var market := world_f + float(country_f.get(a["country"], 0.0)) + float(crash.get(a["country"], crash.get("WORLD", 0.0)))
+	var rate_shock := (c2.policy_rate - float(a["rate0"])) * 2.0 * beta
+	var risk_shock := (c2.risk_premium - float(a["risk0"])) * 3.0
+	a["rate0"] = c2.policy_rate
+	a["risk0"] = c2.risk_premium
+	var surprise := float(a["surprise"]) / 20.0
+	a["surprise"] = float(a["surprise"]) * 0.944
+	var price := float(a["price"])
+	var fund_px := float(a["fund"]) / maxf(float(a["shares"]), 1e-9)
+	var revert := KAPPA / 5.0 * log(maxf(fund_px, 1e-6) / maxf(price, 1e-6))
+	var noise := rng.normal(float(a["vol"]) / sqrt(260.0))
+	# Expected price return (cost of equity - dividend yield - volatility drag),
+	# refreshed monthly, so the median path follows the fundamentals.
+	var drift := float(a.get("mu", 0.06)) / 260.0
+	var r := drift + beta * market + surprise - rate_shock - risk_shock + float(sector_f.get(a["sector"], 0.0)) + revert + noise
+	r = clampf(r, -0.4, 0.4)
+	a["price"] = maxf(price * exp(r), 0.01)
+	a["peak"] = maxf(float(a["peak"]), float(a["price"]))
+	var dh: Array = a.get("dhist", [])
+	dh.append(float(a["price"]))
+	if dh.size() > HIST_DAYS:
+		dh.pop_front()
+	a["dhist"] = dh
+	if float(a["price"]) > SPLIT_AT:
+		_split(a, 5.0)
+
+
+## Split n:1: price / n, shares * n; market value and indices unchanged.
+static func _split(a: Dictionary, n: float) -> void:
+	for k in ["price", "prev", "peak", "close_w"]:
+		if a.has(k):
+			a[k] = float(a[k]) / n
+	a["shares"] = float(a["shares"]) * n
+	a["div_ps"] = float(a["div_ps"]) / n
+	a["splits"] = int(a["splits"]) + 1
+	for k in ["hist", "dhist", "mhist"]:
+		if a.has(k):
+			a[k] = a[k].map(func(x: float) -> float: return x / n)
+
+
+static func _crash_risk(w: WorldState, rng: SimRng, per: float = 1.0) -> Dictionary:
 	# Rare, state-driven shocks: overvaluation and stress raise the odds.
 	var out := {}
 	var wix := index_of(w, "WORLD")
 	var over := float(wix.get("fund_ratio", 1.0)) if not wix.is_empty() else 1.0
-	if rng.chance(0.0015 + 0.02 * maxf(over - 1.3, 0.0)):
+	if rng.chance((0.0015 + 0.02 * maxf(over - 1.3, 0.0)) / per):
 		out["WORLD"] = -rng.range_f(0.06, 0.14)
 	for cid in w.country_order:
 		var c := w.country(cid)
@@ -310,32 +364,43 @@ static func _crash_risk(w: WorldState, rng: SimRng) -> Dictionary:
 		if ix.is_empty():
 			continue
 		var stress := maxf(c.risk_premium - c.base_risk_premium, 0.0) * 5.0 + (0.3 if c.fx_crisis else 0.0) + (0.5 if c.in_default else 0.0)
-		if rng.chance(0.001 + 0.01 * stress + 0.02 * maxf(float(ix["fund_ratio"]) - 1.4, 0.0)):
+		if rng.chance((0.001 + 0.01 * stress + 0.02 * maxf(float(ix["fund_ratio"]) - 1.4, 0.0)) / per):
 			out[cid] = -rng.range_f(0.05, 0.15)
 	return out
 
 
-static func _step_index(w: WorldState, ix: Dictionary, key: String, month: int) -> Array:
+static func _step_index(w: WorldState, ix: Dictionary, key: String, weekly: bool, caps: Dictionary) -> Array:
 	if bool(ix.get("inactive", false)):
 		return []
 	var prev := float(ix["value"])
-	var value := _cap(w, ix["members"]) / maxf(float(ix["divisor"]), 1e-12)
+	var cap := 0.0
 	var divs := 0.0
 	var fund := 0.0
 	for id in ix["members"]:
-		var a := asset(w, id)
-		divs += float(a["div_ps"]) * 12.0 / 52.0 * float(a["shares"])
-		fund += float(a["fund"])
+		var cc: Array = caps.get(id, [0.0, 0.0, 0.0])
+		cap += float(cc[0])
+		fund += float(cc[1])
+		divs += float(cc[2]) * 12.0 / 260.0
+	var value := cap / maxf(float(ix["divisor"]), 1e-12)
 	ix["value"] = value
 	ix["tr"] = float(ix["tr"]) * (value + divs / maxf(float(ix["divisor"]), 1e-12)) / maxf(prev, 1e-9)
-	ix["fund_ratio"] = _cap(w, ix["members"]) / maxf(fund, 1e-9)
+	ix["fund_ratio"] = cap / maxf(fund, 1e-9)
 	ix["peak"] = maxf(float(ix["peak"]), value)
+	var dh: Array = ix.get("dhist", [])
+	dh.append(value)
+	if dh.size() > HIST_DAYS:
+		dh.pop_front()
+	ix["dhist"] = dh
+	if not weekly:
+		return []
+	var prev_w := float(ix.get("close_w", ix["hist"][-1]))
+	ix["close_w"] = value
 	ix["hist"].append(value)
 	ix["tr_hist"].append(float(ix["tr"]))
 	if ix["hist"].size() > HIST_WEEKS:
 		ix["hist"].pop_front()
 		ix["tr_hist"].pop_front()
-	return _events(w, ix, key, prev)
+	return _events(w, ix, key, prev_w)
 
 
 # --- Financial events (6.8): derived from the state, never scripted ----------------------------
@@ -366,7 +431,16 @@ static func _events(w: WorldState, ix: Dictionary, key: String, prev: float) -> 
 		ix["bubble"] = true
 	elif bool(ix.get("bubble", false)) and float(ix["fund_ratio"]) < 1.2:
 		ix["bubble"] = false
+	# Rally: +20% in 52 weeks at a new high (once per cycle).
+	var y1 := v / maxf(float(h[maxi(h.size() - 53, 0)]), 1e-9) - 1.0
+	if ev == "" and st == "normal" and y1 >= 0.20 and v >= float(ix["peak"]) * 0.999 and not bool(ix.get("rally", false)):
+		ev = "rally"
+		ix["rally"] = true
+	elif y1 < 0.10:
+		ix["rally"] = false
 	ix["state"] = st
+	if ev == "" and (key == w.player_id or key == "WORLD"):
+		ev = _sector_crisis(w, ix, key)
 	if key != "WORLD":
 		var c := w.country(key)
 		var flags: Dictionary = fin(w)["flags"]
@@ -382,18 +456,91 @@ static func _events(w: WorldState, ix: Dictionary, key: String, prev: float) -> 
 			flags[key + "|fx"] = true
 		elif not c.fx_crisis:
 			flags[key + "|fx"] = false
+		# Inflows: strong month with a falling risk premium.
+		if ev == "" and m1 >= 0.08 and drp < -0.003 and not bool(flags.get(key + "|in", false)):
+			ev = "inflows"
+			flags[key + "|in"] = true
+		elif m1 < 0.02:
+			flags[key + "|in"] = false
+		# Confidence crisis: business confidence collapses while the market falls.
+		if ev == "" and c.confidence_business < 0.3 and m1 < -0.05 and not bool(flags.get(key + "|cc", false)):
+			ev = "confidence_crisis"
+			flags[key + "|cc"] = true
+		elif c.confidence_business > 0.4:
+			flags[key + "|cc"] = false
 	if ev == "":
 		return []
-	var rec := {"day": w.day_index, "index": key, "event": ev, "value": v, "change": wk, "drawdown": dd}
+	var rec := {"day": w.day_index, "index": key, "event": ev, "value": v, "change": wk, "drawdown": dd, "sector": str(ix.get("crisis_sector", ""))}
 	fin(w)["events"].append(rec)
 	while fin(w)["events"].size() > 300:
 		fin(w)["events"].pop_front()
 	var relevant := key == w.player_id or key == "WORLD" or (w.country(key) != null and w.country(key).gdp_usd_bn() > 1500.0)
 	if not relevant:
 		return []
-	var sev := "good" if ev == "recovery" else ("warn" if ev in ["correction", "bubble"] else "bad")
+	var sev := "good" if ev in ["recovery", "rally", "inflows"] else ("warn" if ev in ["correction", "bubble"] else "bad")
 	return [SimulationRunner.note("markets", "market." + ev, w.player_id if key == "WORLD" else key, sev,
-		{"index": key, "value": v, "change": wk * 100.0, "drawdown": dd * 100.0, "simulated": true})]
+		{"index": key, "value": v, "change": wk * 100.0, "drawdown": dd * 100.0, "simulated": true, "sector": rec["sector"]})]
+
+
+## Sector crisis: a sector of the index loses 20% or more in a month (once
+## until it recovers to -5%).
+static func _sector_crisis(w: WorldState, ix: Dictionary, key: String) -> String:
+	var flags: Dictionary = ix.get("sector_flags", {})
+	var found := ""
+	for sct in MarketAnalysis.sectors(w, key):
+		var sid := str(sct["sector"])
+		if float(sct["m"]) <= -0.20 and int(sct["n"]) >= 2 and not bool(flags.get(sid, false)):
+			if found == "":
+				found = sid
+			flags[sid] = true
+		elif float(sct["m"]) > -0.05:
+			flags[sid] = false
+	ix["sector_flags"] = flags
+	ix["crisis_sector"] = found
+	return "sector_crisis" if found != "" else ""
+
+
+# --- Capital flows (indicator, 6.10) -------------------------------------------------------------
+## Estimated monthly portfolio flows into each country's market (USD bn,
+## annualised): follow last month's index return against the world and the
+## change of the risk premium; plus foreign plants under construction (FDI).
+## An indicator of the simulation for the interface: it does not move money
+## in the macro model (the balance of payments stays the existing one).
+static func _capital_flows(w: WorldState) -> void:
+	var f := fin(w)
+	var wix := index_of(w, "WORLD")
+	var wret := 0.0
+	if not wix.is_empty():
+		var wm: Array = wix.get("mhist", [])
+		if wm.size() >= 2:
+			wret = float(wm[-1]) / maxf(float(wm[-2]), 1e-9) - 1.0
+	var fdi := {}
+	for co in BusinessEngine.companies(w).values():
+		for pl in co["plants"]:
+			if pl["country"] != co["country"]:
+				fdi[pl["country"]] = float(fdi.get(pl["country"], 0.0)) + float(pl["invest"]) * 12.0 / maxf(float(pl["months_total"]), 1.0)
+	var flows: Dictionary = f.get("flows", {})
+	for cid in w.country_order:
+		var c := w.country(cid)
+		var ix := index_of(w, cid)
+		var ret := 0.0
+		if not ix.is_empty():
+			var m: Array = ix.get("mhist", [])
+			if m.size() >= 2:
+				ret = float(m[-1]) / maxf(float(m[-2]), 1e-9) - 1.0
+		var drp := c.risk_premium - c.risk_premium_prev
+		var gdp := c.gdp_usd_bn()
+		var portfolio := gdp * clampf(0.05 * (ret - wret) - 0.8 * drp, -0.05, 0.05) if not ix.is_empty() else gdp * clampf(-0.8 * drp, -0.05, 0.05)
+		var rec: Array = flows.get(cid, [])
+		rec.append([w.day_index, portfolio, float(fdi.get(cid, 0.0))])
+		if rec.size() > 24:
+			rec.pop_front()
+		flows[cid] = rec
+	f["flows"] = flows
+
+
+static func flows_of(w: WorldState, cid: String) -> Array:
+	return fin(w).get("flows", {}).get(cid, [])
 
 
 # --- Interface helpers --------------------------------------------------------------------------
@@ -405,7 +552,9 @@ static func quote(w: WorldState, id: String) -> Dictionary:
 	var mcap := float(a["price"]) * float(a["shares"])
 	var eps := float(co["ni"]) / maxf(float(a["shares"]), 1e-9)
 	var h: Array = a["hist"]
-	return {"price": a["price"], "change_w": float(a["price"]) / maxf(float(a["prev"]), 1e-9) - 1.0,
+	var dh: Array = a.get("dhist", [a["price"]])
+	return {"price": a["price"], "change_w": float(a["price"]) / maxf(float(dh[maxi(dh.size() - 6, 0)]), 1e-9) - 1.0,
+		"change_d": float(a["price"]) / maxf(float(dh[maxi(dh.size() - 2, 0)]), 1e-9) - 1.0,
 		"change_y": float(a["price"]) / maxf(float(h[maxi(h.size() - 53, 0)]), 1e-9) - 1.0, "mcap": mcap,
 		"eps": eps, "pe": mcap / float(co["ni"]) if float(co["ni"]) > 0.0 else -1.0,
 		"dy": float(co.get("div", 0.0)) / maxf(mcap, 1e-9), "pb": mcap / maxf(float(co["equity"]), 1e-9),

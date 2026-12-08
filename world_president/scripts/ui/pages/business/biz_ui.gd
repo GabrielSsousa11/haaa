@@ -73,6 +73,8 @@ static func news_text(key: String, args: Dictionary) -> String:
 		a["target"] = Loc.country_name(str(a["target"]))
 	if a.has("index"):
 		a["index"] = index_name(str(a["index"]))
+	if a.has("sector") and str(a["sector"]) != "":
+		a["sector"] = sector_name(str(a["sector"]))
 	for k in ["change", "drawdown"]:
 		if a.has(k):
 			a[k] = Loc.num(float(a[k]), 1)

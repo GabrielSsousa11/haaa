@@ -110,9 +110,9 @@ func _market(co: Dictionary) -> void:
 	g.add_child(MetricCard.new().setup(Loc.t("market.dy"), Loc.pct(float(q["dy"]), 1), 0.0, true, false))
 	g.add_child(MetricCard.new().setup(Loc.t("market.pb"), Loc.num(float(q["pb"]), 2), 0.0, true, false))
 	g.add_child(MetricCard.new().setup(Loc.t("market.fundamental"), Loc.usd_bn(float(q["fund"])), 0.0, true, false, Loc.t("market.fund_note")))
-	var h := BizUi.monthly(q["hist"])
-	if h.size() >= 2:
-		body.add_child(EconomicChart.new().setup(Loc.t("market.price"), h, UiKit.INFO, NAN, "num", true, w().day_index - (h.size() - 1) * 30))
+	var a := MarketEngine.asset(w(), company_id)
+	body.add_child(MarketChart.new().setup(Loc.t("market.price"), a.get("dhist", []), a["hist"], a.get("mhist", a["hist"]), UiKit.INFO))
+	body.add_child(UiKit.muted(Loc.t("market.simulated_badge")))
 	if int(q["splits"]) > 0:
 		body.add_child(UiKit.muted(Loc.t("market.splits", {"n": int(q["splits"])})))
 

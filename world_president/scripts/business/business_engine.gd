@@ -84,8 +84,11 @@ static func init_world(w: WorldState) -> void:
 	MarketEngine.init_world(w)
 
 
+## Company borrowing rate. A rising stock market makes funding slightly
+## cheaper (6.8): lagged through market_confidence_adj, at most ±0.5 pp.
 static func _rate(w: WorldState, hq: CountryState) -> float:
-	return 0.5 * hq.policy_rate + 0.5 * float(w.world.get("interest_rate", 0.04)) + 0.5 * hq.risk_premium + 0.015
+	return 0.5 * hq.policy_rate + 0.5 * float(w.world.get("interest_rate", 0.04)) + 0.5 * hq.risk_premium + 0.015 \
+		- 0.1 * hq.market_confidence_adj
 
 
 static func _init_company(w: WorldState, rec: Dictionary) -> Dictionary:
@@ -489,7 +492,7 @@ static func _distress(w: WorldState, co: Dictionary, hq: CountryState, rng: SimR
 		"restructuring":
 			co["employees"] = float(co["employees"]) * (0.985 if float(co["util"]) < 0.75 else 1.0)
 			# New investors when the business still makes operating cash.
-			if float(co["ebitda"]) > 0.0 and float(co["cash"]) < float(co["rev"]) * 0.03 and rng.chance(0.15):
+			if float(co["ebitda"]) > 0.0 and float(co["cash"]) < float(co["rev"]) * 0.03 and rng.chance(0.15 * (1.0 + 4.0 * hq.market_confidence_adj)):
 				var amount := float(co["rev"]) * 0.08
 				co["cash"] = float(co["cash"]) + amount
 				co["equity"] = float(co["equity"]) + amount

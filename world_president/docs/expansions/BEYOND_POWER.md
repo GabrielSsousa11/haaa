@@ -83,9 +83,9 @@ State lives in `WorldState.globals["biz"]` and `globals["fin"]`. Old saves are i
 
 | When | Step |
 |---|---|
-| Weekly | `MarketEngine.step_week`: prices, indices and events. |
+| Every trading day (Mon–Fri) | `MarketEngine.step_day`: prices and indices. On Fridays it also records the weekly close and checks events. `step_week` = 5 trading days (helper used by tests). |
 | Day 15 | `BusinessEngine.step_decisions`: a third of the companies decide each month, so each company decides once a quarter. |
-| Monthly, after the macro month | `BusinessEngine.step_month` (statements, plants, distress, FDI), then `MarketEngine.step_month` (fundamentals, earnings surprise, confidence channel, quarterly rebalancing). |
+| Monthly, after the macro month | `BusinessEngine.step_month` (statements, plants, distress, FDI), then `MarketEngine.step_month` (fundamentals, expected return `mu`, earnings surprise, confidence channel, capital-flow indicator, monthly history, quarterly rebalancing). |
 
 Splitting the decisions into the day-15 step keeps each simulated day light on phones. The monthly business step costs about 30 ms on desktop.
 
@@ -93,7 +93,9 @@ Splitting the decisions into the day-15 step keeps each simulated day light on p
 
 `r = drift + beta·(world + country + crash) + surprise/4 − 2·beta·Δrate − 3·Δrisk + sector + 0.04·ln(fundamental/price) + noise`, then `price = previous·exp(r)`. The return is limited to ±50% a week, and the price has a floor of 0.01.
 
-`drift` = (cost of equity − dividend yield − ½σ²) / 52. Prices therefore follow the fundamental value on average. The country factor carries business confidence and the growth surprise. Crashes are rare and become more likely with overvaluation (price/fundamental > 1.3–1.4), a rise in risk premium, a currency crisis or a default.
+Since F4 the step is daily: drift `mu/260`, noise `σ/√260`, factors scaled by `1/√5` per day, reversion `KAPPA/5`, surprise `/20` decaying by 0.944 a day, daily return limited to ±40%. Weekly statistics (volatility, events) are the same as before on average.
+
+`mu` = cost of equity − dividend yield − ½σ², recomputed monthly. Prices therefore follow the fundamental value on average. The country factor carries business confidence and the growth surprise. Crashes are rare and become more likely with overvaluation (price/fundamental > 1.3–1.4), a rise in risk premium, a currency crisis or a default.
 
 ## Formulas changed in existing code (with justification)
 
@@ -101,3 +103,14 @@ Splitting the decisions into the day-15 step keeps each simulated day light on p
 |---|---|---|---|
 | `FiscalEngine.revenue_ratio` | `+ c.business_revenue_ratio` | New channel for incentives, extra state-company dividends and penalties. | Defaults to 0, so states without incentives keep the same revenue. 73/73 tests pass. |
 | `EconomyEngine.step_confidence` | `tb += adj; tc += 0.3·adj` | Lagged, bounded market effect (6.8). | 0 where there is no index. 73/73 tests pass. |
+| `BusinessEngine._rate` (companies' borrowing rate) | `− 0.1·market_confidence_adj` | 6.8: a rising market lowers the cost of financing (at most ±0.5 p.p., lagged). Equity-raising chance `0.15·(1+4·adj)`. | Only affects companies of the expansion; 0 where there is no index. 75/75 tests pass. |
+
+
+## WORLD MARKET interface (6.10)
+
+Economy department → Stock market, with sub-pages: overview, international markets, listed companies, sector performance, top gainers/losers (day/week/month), capital flows and history. Every page shows the badge "prices simulated after the start of the match" and the disclaimer.
+
+- Charts (`MarketChart`): 7D, 30D, 3M, 6M (daily history, 130 trading days), 1Y, 5Y (weekly, 260 weeks) and All (monthly, up to 100 years).
+- WORLD ADVISOR analysis (`MarketAnalysis.findings`): trend, valuation vs fundamentals, country risk, real rates, debt, confidence, instability, flows and the size of the market→confidence channel. It explains; it never moves prices.
+- Events (6.7): rally, correction, sharp fall, bubble, crash, confidence crisis, recovery, capital flight, inflows, currency shock and sector crisis. They are detected from prices, never forced.
+- Capital flows: `portfolio = GDP·clamp(0.05·(country return − world return) − 0.8·Δrisk, ±5%)`, annualised, plus foreign investment under construction. It is an **indicator** only: the balance of payments is still computed by the existing trade engine, so no money is created.

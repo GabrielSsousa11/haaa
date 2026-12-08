@@ -303,7 +303,7 @@ func _ready() -> void:
 		if not r in routes and r != "main_menu":
 			routes.append(r)
 	# BP3 pages: business hub and sub-pages, market, a company, a proposal.
-	routes.append_array(["business"] + Routes.BUSINESS_PAGES + ["market", "company:petrobras", "company:f_bra_banks"])
+	routes.append_array(["business"] + Routes.BUSINESS_PAGES + ["market"] + MarketPage.SUBPAGES + ["company:petrobras", "company:f_bra_banks"])
 	var rng := SimRng.new(3)
 	var prop := FdiService.build_proposal(GameManager.world, BusinessEngine.company(GameManager.world, "volkswagen"), "BRA", rng)
 	if not prop.is_empty():

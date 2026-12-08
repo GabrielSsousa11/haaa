@@ -59,6 +59,8 @@ const PANELS := ["cabinet", "politics", "ministries", "laws", "economy", "budget
 static func department_of(route: String) -> String:
 	if route in BUSINESS_PAGES or route.begins_with("company:") or route.begins_with("proposal:"):
 		return "industry"
+	if route in MarketPage.SUBPAGES:
+		return "economy"
 	for d in DEPARTMENTS:
 		if route in DEPARTMENTS[d]["items"]:
 			return d
@@ -129,7 +131,7 @@ static func search(query: String) -> Array:
 	for m in METRICS:
 		if not ("metric:" + m) in all:
 			all.append("metric:" + m)
-	for r in BUSINESS_PAGES + ["map", "news", "advisor"] + MORE:
+	for r in BUSINESS_PAGES + MarketPage.SUBPAGES + ["map", "news", "advisor"] + MORE:
 		if not r in all:
 			all.append(r)
 	if q == "":

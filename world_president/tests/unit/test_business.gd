@@ -278,3 +278,40 @@ func test_fictional_companies_carry_no_real_names() -> void:
 		if co["kind"] != "real":
 			check(not real_names.has(str(co["name"]).to_lower()), "fictional %s does not reuse a real name" % co["name"])
 			check(str(co.get("prov", {}).get("cls", "")) == "simulada", "fictional data is classified simulada")
+
+
+func test_daily_prices_and_history_ranges() -> void:
+	var w := biz_world()
+	var a := MarketEngine.asset(w, "petrobras")
+	var ix: Dictionary = MarketEngine.fin(w)["indices"]["BRA"]
+	var d0: int = a.get("dhist", []).size()
+	var h0: int = a["hist"].size()
+	var ih0: int = ix["hist"].size()
+	MarketEngine.step_week(w)
+	check(a["dhist"].size() == mini(d0 + 5, MarketEngine.HIST_DAYS), "five trading days per week")
+	check(a["hist"].size() == h0 + 1 or a["hist"].size() == MarketEngine.HIST_WEEKS, "one weekly close per week")
+	check(ix["hist"].size() == ih0 + 1 or ix["hist"].size() == MarketEngine.HIST_WEEKS, "index weekly close")
+	check_near(float(a["dhist"][-1]), float(a["price"]), 1e-9, "last daily point is the current price")
+	run_months(w, 8)
+	check(a["dhist"].size() <= MarketEngine.HIST_DAYS, "daily history capped")
+	check(a["mhist"].size() >= 8, "monthly history kept for long ranges")
+	var q: Dictionary = MarketEngine.quote(w, "petrobras")
+	check(q.has("change_d") and q.has("change_w"), "quote has daily and weekly change")
+
+
+func test_capital_flows_and_advisor_are_indicators_only() -> void:
+	var w := biz_world()
+	var c := w.country("BRA")
+	run_months(w, 6)
+	var debt := c.debt
+	var flows: Array = MarketEngine.flows_of(w, "BRA")
+	check(not flows.is_empty(), "flows recorded monthly")
+	for e in flows:
+		check(absf(float(e[1])) <= c.gdp * 0.05 + 1e-9, "portfolio flow bounded by 5% of GDP")
+	var found: Array = MarketAnalysis.findings(w, "BRA")
+	check(found.size() >= 2, "advisor gives several findings")
+	for f in found:
+		check(str(f[1]).begins_with("market.an.") and f[2] is Dictionary, "advisor finding %s well formed" % f[1])
+	check_near(c.debt, debt, 1e-12, "reading flows and analysis changes nothing")
+	var secs: Array = MarketAnalysis.sectors(w, "BRA")
+	check(not secs.is_empty(), "sector performance computed")

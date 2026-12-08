@@ -110,11 +110,13 @@ func advance_day(w: WorldState) -> Array:
 			out.append(note("event", id, p.id, "warn"))
 	out.append_array(_sector_batch(w))
 	ReportService.record_daily(w)
+	# BP3: share prices and indices on trading days (own RNG stream).
+	var wd := int(SimCalendar.date_of(w.day_index)["weekday"])
+	if wd < 5:
+		out.append_array(MarketEngine.step_day(w, wd == 4))
 	if cycles["week"]:
 		for cid in w.country_order:
 			PoliticalEngine.step_week(w.country(cid))
-		# BP3: weekly share prices and indices (own RNG stream).
-		out.append_array(MarketEngine.step_week(w))
 	if int(SimCalendar.date_of(w.day_index)["day"]) == 15:
 		out.append_array(BusinessEngine.step_decisions(w))
 	if cycles["month"]:

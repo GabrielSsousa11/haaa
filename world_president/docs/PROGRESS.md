@@ -199,3 +199,11 @@ The details are in `docs/expansions/BEYOND_POWER*.md`.
 **Saves.** Old saves start the companies and the market when they are loaded. Their history is not changed.
 
 **Tests.** 73/73.
+
+### BEYOND POWER F4 — WORLD MARKET interface (6.10)
+- Daily prices on trading days; 7D/30D/3M/6M/1Y/5Y/All charts.
+- Seven market sub-pages: international, listed, sectors, gainers/losers, capital flows, history.
+- WORLD ADVISOR market analysis; "simulated prices" badge on every page.
+- New events: rally, inflows, confidence crisis, sector crisis.
+- Market lowers or raises companies' financing cost (bounded, lagged).
+- Tests: 75/75.

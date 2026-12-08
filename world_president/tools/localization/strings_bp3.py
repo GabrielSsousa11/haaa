@@ -343,3 +343,86 @@ market.bubble | Analistas veem sinais de bolha no {index}. | Analysts see bubble
 market.capital_flight | Fuga de capitais derruba o {index}. | Capital flight drags the {index} down. | La fuga de capitales hunde el {index}.
 market.fx_shock | Choque cambial abala o {index}. | A currency shock rattles the {index}. | Un choque cambiario sacude el {index}.
 """)
+
+# --- WORLD MARKET interface (6.10) ---
+S.update(parse(r"""
+nav.market_international | Mercados internacionais | International markets | Mercados internacionales
+navdesc.market_international | Todos os índices simulados do mundo | Every simulated index in the world | Todos los índices simulados del mundo
+nav.market_listed | Empresas listadas | Listed companies | Empresas cotizadas
+navdesc.market_listed | Preço, variação, valor de mercado e múltiplos | Price, change, market value and multiples | Precio, variación, valor de mercado y múltiplos
+nav.market_sectors | Desempenho por setor | Performance by sector | Desempeño por sector
+navdesc.market_sectors | Variação ponderada por valor de mercado | Market-value-weighted change | Variación ponderada por valor de mercado
+nav.market_movers | Maiores altas e baixas | Top gainers and losers | Mayores subidas y bajadas
+navdesc.market_movers | Do dia, da semana ou do mês | Of the day, week or month | Del día, la semana o el mes
+nav.market_flows | Fluxo de capitais | Capital flows | Flujo de capitales
+navdesc.market_flows | Fluxos de carteira, investimento estrangeiro, risco e reservas | Portfolio flows, foreign investment, risk and reserves | Flujos de cartera, inversión extranjera, riesgo y reservas
+nav.market_history | Histórico do mercado | Market history | Historial del mercado
+navdesc.market_history | Retornos anuais e eventos financeiros | Yearly returns and financial events | Retornos anuales y eventos financieros
+market.range.7d | 7D | 7D | 7D
+market.range.30d | 30D | 30D | 30D
+market.range.3m | 3M | 3M | 3M
+market.range.6m | 6M | 6M | 6M
+market.range.1y | 1A | 1Y | 1A
+market.range.5y | 5A | 5Y | 5A
+market.range.all | Tudo | All | Todo
+market.range_long.7d | em 7 dias | in 7 days | en 7 días
+market.range_long.30d | em 30 dias | in 30 days | en 30 días
+market.range_long.3m | em 3 meses | in 3 months | en 3 meses
+market.range_long.6m | em 6 meses | in 6 months | en 6 meses
+market.range_long.1y | em 1 ano | in 1 year | en 1 año
+market.range_long.5y | em 5 anos | in 5 years | en 5 años
+market.range_long.all | desde o início da partida | since the start of the match | desde el inicio de la partida
+market.chart_caption | {change} {range} · valores simulados | {change} {range} · simulated values | {change} {range} · valores simulados
+market.simulated_badge | Preços simulados após o início da partida | Prices simulated after the start of the match | Precios simulados tras el inicio de la partida
+market.today | hoje | today | hoy
+market.week_change | Variação na semana | Change this week | Variación en la semana
+market.members | Empresas no índice | Companies in the index | Empresas en el índice
+market.cap_weighted | ponderado por valor de mercado | market-value weighted | ponderado por valor de mercado
+market.advisor | Análise do WORLD ADVISOR | WORLD ADVISOR analysis | Análisis del WORLD ADVISOR
+market.advisor_more | Ver análise completa | See full analysis | Ver análisis completo
+market.an.no_index | O país não tem bolsa relevante no jogo; a confiança empresarial ({value}/100) faz esse papel. | The country has no relevant exchange in the game; business confidence ({value}/100) plays that role. | El país no tiene bolsa relevante en el juego; la confianza empresarial ({value}/100) cumple esa función.
+market.an.trend | Índice {r3} em 3 meses e {r1y} em 12 meses. | Index {r3} over 3 months and {r1y} over 12 months. | Índice {r3} en 3 meses y {r1y} en 12 meses.
+market.an.overvalued | Preços {value}× o valor fundamental: risco de correção. | Prices at {value}× fundamental value: correction risk. | Precios a {value}× el valor fundamental: riesgo de corrección.
+market.an.undervalued | Preços {value}× o valor fundamental: ações baratas em relação aos lucros. | Prices at {value}× fundamental value: shares cheap relative to earnings. | Precios a {value}× el valor fundamental: acciones baratas respecto a los beneficios.
+market.an.fair | Preços próximos do valor fundamental ({value}×). | Prices close to fundamental value ({value}×). | Precios cercanos al valor fundamental ({value}×).
+market.an.risk_up | Risco-país {value} acima do início do mandato: pesa nas ações e encarece o crédito. Credibilidade fiscal reduz esse prêmio. | Country risk {value} above the start of the term: it weighs on shares and makes credit dearer. Fiscal credibility lowers this premium. | Riesgo país {value} por encima del inicio del mandato: pesa en las acciones y encarece el crédito. La credibilidad fiscal reduce esta prima.
+market.an.risk_down | Risco-país {value} em relação ao início: ajuda as ações e o crédito. | Country risk {value} versus the start: it helps shares and credit. | Riesgo país {value} respecto al inicio: ayuda a las acciones y al crédito.
+market.an.rates_high | Juro real de {value}: desconta mais os lucros futuros e segura o mercado. A decisão é do Banco Central. | Real interest rate of {value}: it discounts future earnings more and holds the market back. The decision belongs to the central bank. | Tipo real de {value}: descuenta más los beneficios futuros y frena el mercado. La decisión es del Banco Central.
+market.an.rates_low | Juro real de {value}: favorece ações, com risco de inflação. | Real interest rate of {value}: it favours shares, with inflation risk. | Tipo real de {value}: favorece las acciones, con riesgo de inflación.
+market.an.debt | Dívida pública de {value} do PIB acima do que o mercado tolera. | Public debt at {value} of GDP above what markets tolerate. | Deuda pública de {value} del PIB por encima de lo que el mercado tolera.
+market.an.confidence_low | Confiança empresarial baixa ({value}/100): investidores mais cautelosos. | Low business confidence ({value}/100): investors more cautious. | Confianza empresarial baja ({value}/100): inversores más cautelosos.
+market.an.confidence_high | Confiança empresarial alta ({value}/100) sustenta o mercado. | High business confidence ({value}/100) supports the market. | La confianza empresarial alta ({value}/100) sostiene el mercado.
+market.an.instability | A instabilidade política aumentou: o mercado cobra mais risco. | Political instability rose: the market prices more risk. | La inestabilidad política aumentó: el mercado exige más riesgo.
+market.an.flows | Fluxo de carteira estimado no último mês: {value} (anualizado). | Estimated portfolio flow last month: {value} (annualised). | Flujo de cartera estimado el último mes: {value} (anualizado).
+market.an.channel | Efeito do mercado na confiança: {value} (com defasagem de um mês, limite de ±5 p.p.). | Market effect on confidence: {value} (one-month lag, limit ±5 pp). | Efecto del mercado en la confianza: {value} (con un mes de retraso, límite de ±5 p.p.).
+market.an.note | O governo influencia o mercado só por políticas: credibilidade fiscal, estabilidade, reformas, infraestrutura e acordos. Não é possível mudar preços diretamente. | The government influences the market only through policy: fiscal credibility, stability, reforms, infrastructure and trade deals. Prices cannot be changed directly. | El gobierno influye en el mercado solo con políticas: credibilidad fiscal, estabilidad, reformas, infraestructura y acuerdos. No es posible cambiar los precios directamente.
+market.intl_intro | Índices simulados dos países com mercado relevante no jogo. Toque para ver detalhes. | Simulated indices of the countries with a relevant market in the game. Tap for details. | Índices simulados de los países con mercado relevante en el juego. Toque para ver detalles.
+market.index | Índice | Index | Índice
+market.points | pontos | points | puntos
+market.state_col | Situação | Status | Situación
+market.sectors_intro | Variação dos setores ponderada pelo valor de mercado das empresas listadas. | Sector change weighted by the market value of listed companies. | Variación de los sectores ponderada por el valor de mercado de las empresas cotizadas.
+market.in_month | no mês | this month | en el mes
+market.period.day | Hoje | Today | Hoy
+market.period.week | Semana | Week | Semana
+market.period.month | Mês | Month | Mes
+market.gainers | Maiores altas | Top gainers | Mayores subidas
+market.losers | Maiores baixas | Top losers | Mayores bajadas
+market.flows_intro | Indicadores de capital estrangeiro do país. Os fluxos de carteira são estimativas da simulação a partir do mercado e do risco-país. | Foreign capital indicators of the country. Portfolio flows are simulation estimates from the market and country risk. | Indicadores de capital extranjero del país. Los flujos de cartera son estimaciones de la simulación a partir del mercado y el riesgo país.
+market.portfolio_flows | Fluxo de carteira | Portfolio flows | Flujo de cartera
+market.fdi_flows | Investimento estrangeiro em obras | Foreign investment under construction | Inversión extranjera en obras
+market.annualised | anualizado | annualised | anualizado
+market.risk_premium | Risco-país | Country risk | Riesgo país
+market.current_account | Conta corrente | Current account | Cuenta corriente
+market.fx | Câmbio (por US$) | Exchange rate (per US$) | Tipo de cambio (por US$)
+market.flows_note | O fluxo de carteira é um indicador: o balanço de pagamentos do país continua sendo calculado pelo motor de comércio existente. | Portfolio flow is an indicator: the country's balance of payments is still computed by the existing trade engine. | El flujo de cartera es un indicador: la balanza de pagos del país sigue calculándose con el motor de comercio existente.
+market.yearly | Retorno por ano | Return by year | Retorno por año
+market.partial | parcial | partial | parcial
+market.ev.rally | Forte alta | Strong rally | Fuerte subida
+market.ev.inflows | Entrada de capitais | Capital inflows | Entrada de capitales
+market.ev.confidence_crisis | Crise de confiança | Confidence crisis | Crisis de confianza
+market.ev.sector_crisis | Crise setorial | Sector crisis | Crisis sectorial
+market.rally | {index} renova máxima, com forte alta em 12 meses. | {index} hits a new high after a strong 12-month rally. | {index} marca un máximo tras una fuerte subida en 12 meses.
+market.inflows | Investidores estrangeiros voltam ao {index}. | Foreign investors return to the {index}. | Los inversores extranjeros vuelven al {index}.
+market.confidence_crisis | Crise de confiança derruba o {index}. | A confidence crisis drags the {index} down. | Una crisis de confianza hunde el {index}.
+market.sector_crisis | Crise no setor de {sector} pesa sobre o {index}. | A crisis in {sector} weighs on the {index}. | Una crisis en el sector de {sector} pesa sobre el {index}.
+"""))
