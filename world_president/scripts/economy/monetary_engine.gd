@@ -47,7 +47,24 @@ static func step_stance(c: CountryState) -> void:
 	# Saturation: beyond a point, tighter money mostly works through prices
 	# and credibility, not through ever-deeper recessions.
 	gap = clampf(gap, -0.06, 0.08)
+	gap -= unconventional_easing(c)
 	c.monetary_stance += (gap - c.monetary_stance) * ModelParams.get_p("monetary_lag")
+
+
+## Quantitative easing and forward guidance at the lower bound (F10 audit).
+## When the policy rate cannot fall any further and the economy is in a slump
+## or in deflation, central banks add easing through other channels. Without
+## it the model had no way out of the deflation spiral at the lower bound:
+## deflation raised the real rate, which deepened the slump (53 countries in
+## deflation after 30 years). The easing offsets the deflation-driven rise of
+## the real rate and half of the slump, bounded to 8 points of stance.
+static func unconventional_easing(c: CountryState) -> float:
+	if c.policy_rate > 0.0075 or c.in_default:
+		return 0.0
+	var slump := maxf(0.0, -c.output_gap - 0.01)
+	var pi_ref := 0.5 * (c.inflation + c.inflation_expected)
+	var below_target := maxf(0.0, c.inflation_target - pi_ref)
+	return clampf(0.5 * slump + below_target, 0.0, 0.08)
 
 
 ## Credibility rises with autonomy and a record of inflation near target.

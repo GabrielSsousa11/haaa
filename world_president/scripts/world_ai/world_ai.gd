@@ -195,7 +195,14 @@ static func candidates(w: WorldState, c: CountryState, needs: Dictionary) -> Arr
 	# Energy: new capacity when margins are thin; rationing in a shortage.
 	if float(needs["energy_security"]) > 0.15:
 		var src := _preferred_source(c)
-		var gw := clampf(float(energy.get("demand", 10.0)) / 8760.0 * 1000.0 * 0.05, 0.05, 20.0)
+		var margin := float(energy.get("reserve_margin", 0.2))
+		# Thin firm capacity (F10 audit): wind and solar count for only 15% of
+		# their size in the reserve margin, so building them never closed a
+		# margin of -37% and blackouts dragged output for decades. Build
+		# dispatchable capacity, and more of it, until the margin recovers.
+		if margin < 0.10:
+			src = "gas"
+		var gw := clampf(float(energy.get("demand", 10.0)) / 8760.0 * 1000.0 * (0.05 + 0.25 * clampf(0.10 - margin, 0.0, 0.4)), 0.05, 40.0)
 		var q := InfrastructureEngine.quote(c, "power_plant", {"source": src, "units": gw}, g)
 		if q.get("ok", false):
 			out.append(_cand("infra.start", {"type": "power_plant", "source": src, "units": gw, "funding": "public" if fiscal_room > 0.5 else "ppp"},

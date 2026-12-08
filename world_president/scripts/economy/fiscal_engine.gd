@@ -104,7 +104,12 @@ static func risk_premium_target(c: CountryState, world: Dictionary) -> float:
 	var rp := c.base_risk_premium
 	var reserve := 0.3 if c.currency in RESERVE_CURRENCIES else 1.0
 	rp += reserve * ModelParams.get_p("debt_premium_slope") * maxf(0.0, c.debt_ratio() - c.debt_tolerance)
-	rp += reserve * ModelParams.get_p("deficit_premium_slope") * maxf(0.0, -c.nominal_balance_ratio() - c.deficit_tolerance)
+	# The deficit is judged without the interest that the premium itself adds:
+	# the premium raised the deficit, which raised the premium (loop gain
+	# 0.4 x debt/GDP, about 1 for a debt of 2.4x GDP: the F10 audit found
+	# defaulting-and-deflating countries such as China stuck for decades).
+	var premium_interest := c.debt_ratio() * maxf(0.0, c.risk_premium - c.reference_risk_premium)
+	rp += reserve * ModelParams.get_p("deficit_premium_slope") * maxf(0.0, -c.nominal_balance_ratio() - premium_interest - c.deficit_tolerance)
 	rp += minf(0.08, ModelParams.get_p("inflation_premium_slope") * maxf(0.0, c.inflation - maxf(0.08, c.inflation_target * 2.0)))
 	rp += 0.03 * maxf(0.0, c.base_stability - c.stability)
 	var import_months := c.reserves_usd / maxf(c.imports / 12.0, 1e-6)

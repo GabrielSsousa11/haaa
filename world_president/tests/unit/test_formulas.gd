@@ -160,3 +160,36 @@ func test_creditors_force_restructuring_of_runaway_defaulted_debt() -> void:
 	var ev := FiscalEngine.step_month(c, w.world, 0.0)
 	check(ev == "restructuring", "a defaulted debt above 5x GDP is restructured by the creditors, got '%s'" % ev)
 	check(c.debt_ratio() < 8.0 * 0.6, "the haircut cut the debt")
+
+
+func test_unconventional_easing_only_at_the_rate_floor() -> void:
+	var c := CountryState.new()
+	c.policy_rate = 0.03
+	c.output_gap = -0.06
+	c.inflation = 0.0
+	c.inflation_expected = 0.0
+	c.inflation_target = 0.03
+	check_near(MonetaryEngine.unconventional_easing(c), 0.0, 1e-9, "no QE while the rate can still fall")
+	c.policy_rate = 0.0
+	var q := MonetaryEngine.unconventional_easing(c)
+	check(q > 0.0 and q <= 0.08, "QE kicks in at the floor in a slump, bounded (got %f)" % q)
+	c.output_gap = 0.02
+	c.inflation = 0.04
+	c.inflation_expected = 0.04
+	check_near(MonetaryEngine.unconventional_easing(c), 0.0, 1e-9, "no QE in a boom")
+	c.output_gap = -0.06
+	c.in_default = true
+	check_near(MonetaryEngine.unconventional_easing(c), 0.0, 1e-9, "no QE for a defaulted issuer")
+
+
+func test_risk_premium_ignores_deficit_caused_by_its_own_interest() -> void:
+	var w := new_world()
+	var c := w.country("BRA")
+	c.debt = c.nominal_gdp() * 2.0
+	c.risk_premium = c.reference_risk_premium
+	var base := FiscalEngine.risk_premium_target(c, w.world)
+	c.risk_premium = c.reference_risk_premium + 0.05
+	var high := FiscalEngine.risk_premium_target(c, w.world)
+	# A higher premium raises the deficit by debt x delta; the deficit term must
+	# not feed that back, so the target may not grow faster than the debt term.
+	check(high - base < 0.05 * 1.0, "no runaway feedback (delta %f)" % (high - base))
