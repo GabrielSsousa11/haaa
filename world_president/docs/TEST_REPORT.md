@@ -68,3 +68,5 @@ Fixes found by these runs (all in `docs/ECONOMY_MODEL.md`): hyperinflation by mo
 ## 6. Final verification of this audit
 
 Suite 134/134, smoke pass, layout OK in nine runs, no `SCRIPT ERROR` anywhere.
+
+Second economy pass (QE, premium-loop fix, AI gas build), 100 years, BRA: ok, 0 issues, max debt 4.2x, max inflation 254% (Sudan), US GDP 790 thousand bn US$ / 1.8% inflation, China still deflating (-3.2%), 0.75–1.07 s per month, 257 MB.

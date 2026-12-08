@@ -265,3 +265,5 @@ The details are in `docs/expansions/BEYOND_POWER*.md`.
 
 * **Very long matches fixed.** Oil substitution stock (`ResourceMarket.substitution_after`), forced restructuring of runaway defaulted debt, insolvency limits for dollarised and euro-area countries. A passive 100-year run now ends with US inflation 3.8% and US GDP 124 thousand bn US$ (before: 12% and 15.9 million). See `docs/ECONOMY_MODEL.md` items 2, 4 and 5 and `docs/KNOWN_ISSUES.md` 5b.
 * **Unlimited terms option at the country selection.** A switch under the game mode (every mode except observer and lifetime president) removes the term limit of the player's government (`GameModes.has_unlimited_terms`, option `unlimited_terms`). Elections still happen, unlike the lifetime-president mode. Strings `select.unlimited_terms*`.
+
+* **Economy pass 2.** Quantitative easing at the rate floor, premium/deficit loop fix, AI builds firm gas when reserves are thin and stops consolidating in a slump (commit c86aca4). Passive 100-year run: no issues, but China keeps a deflationary slump and the US debt is higher (3.2×). See `docs/KNOWN_ISSUES.md` 5b and `docs/expansions/BEYOND_POWER.md`.
