@@ -129,7 +129,25 @@ static func step_month(c: CountryState, world: Dictionary, fx_change: float) -> 
 	c.money_financing = 0.0
 	if c.risk_premium > ModelParams.get_p("default_premium") and c.nominal_balance < 0.0:
 		if c.controls_own_rate() and c.cb_independence < 0.5:
-			c.money_financing = -c.nominal_balance_ratio()
+			# Monetized share of the OPERATIONAL deficit: the part of interest
+			# that only compensates inflation on local-currency debt is not a
+			# real cost (it erodes the stock). Using the nominal deficit fed a
+			# runaway loop (inflation -> rate -> interest -> deficit -> money ->
+			# inflation) that reached 500%+ of GDP in long runs. Seigniorage is
+			# also capped: the inflation tax cannot extract unbounded output.
+			var inflation_comp := c.inflation * c.debt * (1.0 - c.debt_fx_share)
+			var operational := (c.nominal_balance + inflation_comp) / maxf(ngdp, 1e-6)
+			var cap := ModelParams.get_p("money_financing_cap")
+			c.money_financing = clampf(-operational, 0.0, cap)
+			# Printed money pays that part of the deficit: it is not new debt.
+			c.debt = maxf(0.0, c.debt - c.money_financing * ngdp / 12.0)
+			# Beyond what the inflation tax can raise, or once the debt is
+			# clearly unpayable, the treasury defaults like any other
+			# (otherwise debt grew without bound in long runs: 500x GDP).
+			var insolvent := c.debt_ratio() > ModelParams.get_p("insolvency_debt_ratio") and not c.currency in RESERVE_CURRENCIES
+			if (-operational > cap or insolvent) and not c.in_default:
+				c.in_default = true
+				event = "default"
 		elif not c.in_default:
 			c.in_default = true
 			event = "default"

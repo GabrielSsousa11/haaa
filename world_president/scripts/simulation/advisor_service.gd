@@ -28,6 +28,7 @@ static func analyse(w: WorldState, cid: String) -> Array:
 	_markets(w, c, out)
 	_politics(w, c, out)
 	_agenda(w, c, out)
+	_business(w, c, out)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["priority"]) > float(b["priority"]))
 	return out
 
@@ -264,4 +265,58 @@ static func _agenda(w: WorldState, c: CountryState, out: Array) -> void:
 	var high := MinisterProposalEngine.proposals(c, ["pending"]).filter(func(p: Dictionary) -> bool: return int(p["priority"]) == 3)
 	if not high.is_empty():
 		var i3 := _insight("proposals_urgent", "warn", float(high.size()), [], "cabinet_proposals", 2.5)
+		i3["args"] = {"value": str(high.size())}
 		out.append(i3)
+
+
+## BEYOND POWER: stock market, companies, investment proposals and
+## megaprojects. Read-only: only reported when the data exists (lazy systems
+## are never created by the advisor) and each cause carries its measured value.
+static func _business(w: WorldState, c: CountryState, out: Array) -> void:
+	if w.globals.has("fin"):
+		var ix := MarketEngine.index_of(w, c.id)
+		if not ix.is_empty():
+			var dd := 1.0 - float(ix["value"]) / maxf(float(ix["peak"]), 1e-9)
+			if dd > 0.15:
+				var causes: Array = [_cause("market_drawdown", dd), _cause("risk_premium", c.risk_premium)]
+				var ra := float(w.world.get("risk_aversion", 0.0))
+				if ra > 0.2:
+					causes.append(_cause("global_stress", ra))
+				out.append(_insight("market_fall", "bad" if dd > 0.3 else "warn", dd, causes, "market", 1.5 + dd * 4.0))
+	if w.globals.has("biz"):
+		var worst := {}
+		var n := 0
+		var cos := BusinessEngine.companies(w)
+		for id in cos:
+			var co: Dictionary = cos[id]
+			if str(co["country"]) != c.id or str(co["status"]) == "bankrupt":
+				continue
+			if float(co.get("arrears", 0.0)) > 0.0 or float(co.get("distress", 0.0)) > 0.5:
+				n += 1
+				if worst.is_empty() or float(co["rev"]) > float(worst["rev"]):
+					worst = co
+		if n > 0:
+			var i := _insight("company_distress", "warn", float(n), [_cause("company_arrears", float(worst.get("arrears", 0.0)) / maxf(float(worst["rev"]), 1e-9)),
+				_cause("company_distress_level", float(worst.get("distress", 0.0)))], "company:" + str(worst["id"]), 1.8)
+			i["args"] = {"value": str(n), "company": str(worst["name"])}
+			out.append(i)
+		for pr in FdiService.proposals(w, true):
+			if str(pr["country"]) == c.id and int(pr["expires_day"]) - w.day_index <= 30:
+				var i2 := _insight("fdi_expiring", "info", float(pr.get("invest", 0.0)), [], "proposal:" + str(pr["id"]), 1.6)
+				i2["args"] = {"company": str(pr.get("company_name", ""))}
+				out.append(i2)
+				break
+	if c.sectors.has("mega"):
+		for p in MegaprojectEngine.projects(c, ["planning", "construction", "partial"]):
+			var late := float(p["months_late"]) / maxf(float(p["months_plan"]), 1.0)
+			var extra := 0.0
+			for k in p["excess"]:
+				extra += float(p["excess"][k])
+			var over := extra / maxf(float(p["cost_base"]), 1e-9)
+			if late < 0.15 and over < 0.15:
+				continue
+			var key := "mega_overrun" if over >= late else "mega_delayed"
+			var i3 := _insight(key, "bad" if maxf(late, over) > 0.4 else "warn", maxf(late, over),
+				[_cause("mega_late", late), _cause("mega_overrun", over)], "mproject:" + str(p["id"]), 1.7 + maxf(late, over))
+			i3["args"] = {"project": str(p["id"])}
+			out.append(i3)

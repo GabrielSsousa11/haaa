@@ -26,6 +26,17 @@ const HIST_REAL := 120
 const HIST_FICTIONAL := 36
 
 
+## Monthly equivalent of a compound annual rate (section 23): never r / 12.
+static func monthly_rate(annual: float) -> float:
+	return pow(1.0 + maxf(annual, -0.99), 1.0 / 12.0) - 1.0
+
+
+## Effective corporate tax of a company: statutory rate of its headquarters
+## with typical deductions (x0.8), bounded.
+static func effective_tax(hq: CountryState) -> float:
+	return clampf(float(hq.tax_rates.get("corporate", 0.25)) * 0.8, 0.05, 0.4)
+
+
 # --- Access ------------------------------------------------------------------------------------
 static func ensure(w: WorldState) -> Dictionary:
 	if w == null:
@@ -109,7 +120,7 @@ static func _init_company(w: WorldState, rec: Dictionary) -> Dictionary:
 		ops.append([cid, drv, float(op[2]), maxf(BusinessCatalog.driver_value(w, cid, drv), 1e-9)])
 	if ops.is_empty():
 		ops.append([hq.id, "gdp", 1.0, maxf(BusinessCatalog.driver_value(w, hq.id, "gdp"), 1e-9)])
-	var tax_rate := clampf(float(hq.tax_rates.get("corporate", 0.25)) * 0.8, 0.05, 0.4)
+	var tax_rate := effective_tax(hq)
 	var rate := _rate(w, hq)
 	var co := {
 		"id": str(rec["id"]), "name": str(rec["name"]), "kind": str(rec.get("kind", "fictional")),
@@ -217,6 +228,9 @@ static func step_month(w: WorldState) -> Array:
 		if co["status"] == "bankrupt":
 			continue
 		var hq := w.country(co["country"])
+		# The headquarters' current corporate tax (it used to be frozen at
+		# creation, so tax changes never reached company results).
+		co["tax_rate"] = effective_tax(hq)
 		match str(co["model"]):
 			"bank":
 				_step_bank(w, co, hq)
@@ -227,9 +241,60 @@ static func step_month(w: WorldState) -> Array:
 		_step_plants(w, co)
 		notes.append_array(_distress(w, co, hq, rng))
 		_record(co)
+	notes.append_array(_entries(w))
 	notes.append_array(FdiService.step_month(w, rng))
 	InvestmentClimate.end_batch()
 	apply_country_flows(w)
+	return notes
+
+
+const ENTRY_DELAY_DAYS := 730
+const ENTRY_SCALE := 0.5
+
+## Firm entry: two years after a fictional company fails, a new fictional
+## company enters the same country and sector (smaller, freshly calibrated to
+## the country's current economy). Without it the company universe only
+## shrank (about 20% in 25 years in long runs). Real companies are never
+## replaced or renamed.
+static func _entries(w: WorldState) -> Array:
+	var biz := ensure(w)
+	var notes: Array = []
+	var cs: Dictionary = biz["companies"]
+	var new_ids: Array = []
+	for id in biz["order"]:
+		var co: Dictionary = cs[id]
+		if co["status"] != "bankrupt" or str(co["kind"]) != "fictional" or co.has("successor"):
+			continue
+		if not co.has("bankrupt_day"):
+			co["bankrupt_day"] = w.day_index  # failed before this rule existed
+		if w.day_index - int(co["bankrupt_day"]) < ENTRY_DELAY_DAYS:
+			continue
+		var cid := str(co["country"])
+		var c := w.country(cid)
+		var sid := str(co["sector"])
+		var sz := BusinessCatalog.sector_size(w, cid, sid)
+		var gen := int(co.get("generation", 1)) + 1
+		co["successor"] = ""
+		if c == null or c.sectors.is_empty() or float(sz["size"]) <= 0.05:
+			continue
+		var listed_market := c.gdp_usd_bn() >= 150.0 and c.income_group != "LIC"
+		var rec := BusinessCatalog.fictional_record(w, cid, sid, str(sz["driver"]), float(sz["size"]) * ENTRY_SCALE, 100 + gen, listed_market)
+		rec["id"] = "f_%s_%s_g%d" % [cid.to_lower(), sid, gen]
+		if cs.has(rec["id"]):
+			continue
+		var nco := _init_company(w, rec)
+		if nco.is_empty():
+			continue
+		nco["generation"] = gen
+		nco["predecessor"] = id
+		co["successor"] = nco["id"]
+		cs[nco["id"]] = nco
+		new_ids.append(nco["id"])
+		MarketEngine.list_company(w, nco)
+		DomainEvents.emit_w(w, "company_operations_changed", {"company": str(nco["id"]), "country": cid, "change": "entered"})
+		if cid == w.player_id:
+			notes.append(_note("biz.entered", nco, "info"))
+	biz["order"].append_array(new_ids)
 	return notes
 
 
@@ -266,7 +331,7 @@ static func _demand(w: WorldState, co: Dictionary) -> float:
 static func _step_industrial(w: WorldState, co: Dictionary, hq: CountryState) -> void:
 	var d := _demand(w, co)
 	co["demand_idx"] = d
-	co["share"] = float(co["share"]) * (1.0 + float(co["momentum"]) / 12.0)
+	co["share"] = float(co["share"]) * (1.0 + monthly_rate(float(co["momentum"])))
 	co["momentum"] = float(co["momentum"]) * 0.985
 	var price_f := 0.97 if co["goal"] == "social" else 1.0
 	var demand_rev := float(co["base_rev"]) * d * float(co["share"]) * price_f
@@ -332,13 +397,32 @@ static func _step_industrial(w: WorldState, co: Dictionary, hq: CountryState) ->
 		co["debt"] = float(co["debt"]) - repay
 		cash -= repay
 	co["cash"] = cash
+	settle_cash(co, min_cash)
 	_labour(w, co, hq, rev)
+
+
+## Section 23: cash is a stock and never goes below zero. A shortfall the
+## company cannot finance becomes arrears to suppliers (a liability inside
+## other_liab, so the balance sheet still balances and no money is created);
+## arrears are paid first when cash is available again. Distress uses them.
+static func settle_cash(co: Dictionary, min_cash: float = 0.0) -> void:
+	var cash := float(co["cash"])
+	var arrears := float(co.get("arrears", 0.0))
+	if cash < 0.0:
+		co["arrears"] = arrears - cash
+		co["other_liab"] = float(co["other_liab"]) - cash
+		co["cash"] = 0.0
+	elif arrears > 0.0 and cash > min_cash:
+		var pay := minf(arrears, cash - min_cash)
+		co["arrears"] = arrears - pay
+		co["other_liab"] = float(co["other_liab"]) - pay
+		co["cash"] = cash - pay
 
 
 ## Workforce follows production needs, limited by labour availability;
 ## productivity grows with R&D and automation.
 static func _labour(w: WorldState, co: Dictionary, hq: CountryState, rev: float) -> void:
-	co["productivity"] = float(co["productivity"]) * (1.0 + (0.008 + float(co["rd_rate"]) * 0.1) / 12.0)
+	co["productivity"] = float(co["productivity"]) * (1.0 + monthly_rate(0.008 + float(co["rd_rate"]) * 0.1))
 	var usd_idx := BusinessCatalog.usd_price(hq) / maxf(float(co["base_usd"]), 1e-9)
 	var need := rev / maxf(float(co["productivity"]) * usd_idx, 1e-6) * (1.0 - float(co["automation"]))
 	if co["goal"] == "social":
@@ -415,6 +499,7 @@ static func _step_insurance(w: WorldState, co: Dictionary, hq: CountryState, rng
 	co["cash"] = float(co["cash"]) + ni * m - div
 	co["div"] = div * 12.0
 	co["fcf"] = ni * m - div
+	settle_cash(co)
 
 
 ## Plants under construction (own expansion or FDI): when complete they add
@@ -445,6 +530,7 @@ static func _step_plants(w: WorldState, co: Dictionary) -> void:
 			var share := add_rev / maxf(float(co["base_rev"]) * maxf(float(co["demand_idx"]), 0.1), 1e-6)
 			co["ops"].append([p["country"], p["driver"], share, maxf(BusinessCatalog.driver_value(w, p["country"], p["driver"]), 1e-9)])
 		co["fdi_done"] = int(co["fdi_done"]) + 1
+		DomainEvents.emit_w(w, "company_operations_changed", {"company": str(co["id"]), "country": str(p["country"]), "change": "plant_opened"})
 	co["plants"] = keep
 
 
@@ -506,7 +592,7 @@ static func _distress(w: WorldState, co: Dictionary, hq: CountryState, rng: SimR
 				co["distress_months"] = 0
 				if important:
 					notes.append(_note("biz.recovered", co, "good"))
-			elif dv > 0.85 and float(co["cash"]) < 0.0:
+			elif dv > 0.85 and float(co.get("arrears", 0.0)) > 0.0:
 				co["distress_months"] = int(co["distress_months"]) + 1
 				if int(co["distress_months"]) >= 9:
 					notes.append_array(_bankruptcy(w, co, hq))
@@ -529,7 +615,9 @@ static func _bankruptcy(w: WorldState, co: Dictionary, hq: CountryState) -> Arra
 		co["distress_months"] = 0
 		return []
 	co["status"] = "bankrupt"
+	co["bankrupt_day"] = w.day_index
 	co["scenario"] = co["kind"] == "real"
+	DomainEvents.emit_w(w, "company_operations_changed", {"company": str(co["id"]), "country": hq.id, "change": "bankrupt"})
 	var jobs := float(co["employees"])
 	for op in co["ops"]:
 		var c := w.country(op[0])

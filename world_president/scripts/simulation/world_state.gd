@@ -2,7 +2,7 @@ class_name WorldState
 extends RefCounted
 ## Complete dynamic state of a match. Everything needed to save and resume.
 
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
 
 var day_index: int = 0
 var player_id: String = ""

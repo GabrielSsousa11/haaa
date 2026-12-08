@@ -52,8 +52,7 @@ static func text_for(n: Dictionary) -> String:
 	if type == "business" or type == "markets":
 		return BizUi.news_text(key, args)
 	if type in ["cabinet", "agenda", "legacy"]:
-		if str(args.get("area", "")) != "":
-			args["area"] = Loc.t("ministry." + str(args["area"]))
+		# "area" was already translated above (translating twice showed the raw key).
 		if str(args.get("cause", "")) != "":
 			args["cause"] = Loc.t("cab.cause." + str(args["cause"]))
 		if args.has("band"):

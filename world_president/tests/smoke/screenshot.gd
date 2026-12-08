@@ -5,7 +5,7 @@ extends Node
 ## no visible control may extend past the right edge of the screen
 ## (involuntary horizontal scroll / cut content). Prints LAYOUT_OK or
 ## OVERFLOW lines.
-##   xvfb-run godot --rendering-method gl_compatibility --resolution 412x915 --path . res://tests/smoke/screenshot.tscn -- <out_dir> [only_check]
+##   xvfb-run godot --rendering-method gl_compatibility --resolution 412x915 --path . res://tests/smoke/screenshot.tscn -- <out_dir> [only_check|shots] [text_scale | ui=<preset>]
 
 var out := "user://screens"
 var headless := false
@@ -278,6 +278,15 @@ func _ready() -> void:
 	Loc.set_locale("pt_BR", false)
 	UiSettings.ensure_loaded()
 	UiSettings.tutorial_skip(true)
+	# Optional 3rd argument: text scale (e.g. 1.5 for the 150% accessibility
+	# check). Applied in memory only, never saved to the player's settings.
+	# "ui=extra_large" checks the interface scale preset (150%).
+	if args.size() > 2 and str(args[2]).begins_with("ui="):
+		UiSettings.ui_scale = str(args[2]).substr(3)
+		UiSettings.apply_window_scale(get_tree())
+	elif args.size() > 2 and float(args[2]) > 0.0:
+		UiSettings.text_scale = clampf(float(args[2]), 0.8, 1.5)
+		UiSettings.apply()
 	var menu: Control = load("res://scenes/menu/main_menu.tscn").instantiate()
 	add_child(menu)
 	await _shot("01_menu")

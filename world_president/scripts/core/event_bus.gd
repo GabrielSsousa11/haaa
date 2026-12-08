@@ -15,3 +15,5 @@ signal country_selected(country_id: String)
 signal map_layer_changed(layer_id: String)
 signal language_changed(locale: String)
 signal state_changed
+## BEYOND POWER domain events (DomainEvents.NAMES), published once per simulated day.
+signal domain_event(name: String, payload: Dictionary)

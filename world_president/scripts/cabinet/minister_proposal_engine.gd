@@ -289,6 +289,7 @@ static func create(c: CountryState, g: Dictionary, d: Dictionary, day: int, orig
 	_refresh(c, g, p)
 	cab["proposals"][p["id"]] = p
 	cab["order"].append(p["id"])
+	DomainEvents.emit_c(c, "minister_proposal_created", {"id": str(p["id"]), "area": str(p["area"]), "problem": str(p["problem"]), "origin": origin})
 	# Keep only the 60 most recent closed proposals.
 	if cab["order"].size() > 80:
 		for id in cab["order"].duplicate():

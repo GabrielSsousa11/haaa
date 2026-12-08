@@ -307,7 +307,7 @@ func test_capital_flows_and_advisor_are_indicators_only() -> void:
 	var flows: Array = MarketEngine.flows_of(w, "BRA")
 	check(not flows.is_empty(), "flows recorded monthly")
 	for e in flows:
-		check(absf(float(e[1])) <= c.gdp * 0.05 + 1e-9, "portfolio flow bounded by 5% of GDP")
+		check(absf(float(e[1])) <= c.gdp_usd_bn() * 0.05 + 1e-9, "portfolio flow bounded by 5% of GDP")
 	var found: Array = MarketAnalysis.findings(w, "BRA")
 	check(found.size() >= 2, "advisor gives several findings")
 	for f in found:
@@ -315,3 +315,34 @@ func test_capital_flows_and_advisor_are_indicators_only() -> void:
 	check_near(c.debt, debt, 1e-12, "reading flows and analysis changes nothing")
 	var secs: Array = MarketAnalysis.sectors(w, "BRA")
 	check(not secs.is_empty(), "sector performance computed")
+
+
+func test_firm_entry_replaces_failed_fictional_companies() -> void:
+	var w := biz_world()
+	var cos := BusinessEngine.companies(w)
+	var failed := {}
+	var real := {}
+	for id in cos:
+		var co: Dictionary = cos[id]
+		if failed.is_empty() and str(co["kind"]) == "fictional" and str(co["country"]) == "BRA" and bool(co["listed"]):
+			failed = co
+		elif real.is_empty() and str(co["kind"]) == "real":
+			real = co
+	check(not failed.is_empty() and not real.is_empty(), "candidates found")
+	for co in [failed, real]:
+		MarketEngine.delist(w, co)
+		co["status"] = "bankrupt"
+		co["bankrupt_day"] = w.day_index - 800
+	var ix_before := float(MarketEngine.index_of(w, "BRA")["value"])
+	var n0 := cos.size()
+	BusinessEngine.step_month(w)
+	check(cos.size() == n0 + 1, "exactly one entrant (real companies are never replaced)")
+	check(str(failed.get("successor", "")) != "" and not real.has("successor") or str(real.get("successor", "")) == "", "only the fictional company has a successor")
+	var nco := BusinessEngine.company(w, str(failed["successor"]))
+	check(str(nco["status"]) == "active" and str(nco["sector"]) == str(failed["sector"]) and str(nco["country"]) == "BRA", "same country and sector")
+	check(str(nco["name"]) != str(failed["name"]), "a new name")
+	check(float(nco["cash"]) >= 0.0 and float(nco["employees"]) > 0.0, "valid start")
+	check(not MarketEngine.asset(w, str(nco["id"])).is_empty(), "listed on the exchange")
+	check_near(float(MarketEngine.index_of(w, "BRA")["value"]), ix_before, 1e-9, "the listing does not move the index")
+	BusinessEngine.step_month(w)
+	check(cos.size() == n0 + 1, "no second entrant for the same failure")

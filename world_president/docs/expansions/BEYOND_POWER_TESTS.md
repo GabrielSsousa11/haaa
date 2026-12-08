@@ -88,3 +88,22 @@ Screenshots also open the agenda hub, plan creation with a template, and the 7 s
 | sandbox_terms_are_flagged | Sandbox options are recorded as advantages and the term goes to the sandbox gallery. |
 
 `test_agenda.election_closes_the_term_in_the_real_loop` also checks that the election registers the WORLD LEGACY term. Screenshots open the 5 legacy pages and the end-of-term screen.
+
+### Integration (`tests/integration/test_beyond_power.gd`, section 26)
+
+| Test | What it checks |
+|---|---|
+| tax_cut_reaches_companies_market_and_budget | Scenario 1, 120 days of the real loop. A corporate tax cut lowers revenue, raises debt, lowers the tax companies pay and raises their after-tax profit. The index is not punished. |
+| fdi_from_proposal_to_jobs | Scenario 2. Proposal (fiscal cost shown) → accepted → a real factory construction project → months advance → capacity and jobs when the plant opens. |
+| megaproject_financing_construction_stages | Scenario 3. Study → approval → construction spends money, the budget feels it, commitments are tracked, no instant completion. |
+| financial_crisis_propagates | Scenario 4. A financial_turmoil world event raises the risk premium, the market falls, there is no boom, and advisors raise alerts. |
+| migration_of_a_pre_expansion_save | Scenario 6. A schema-2 save without BEYOND POWER state loads. The original is kept (`.pre_v2`), the date is kept, indicators are unchanged, companies and LEGACY start lazily (term flagged as partial), there is no debt jump, and the save → reload is identical. |
+| forecast_never_changes_the_match | Scenario 7. The state hash is unchanged after a finished and a cancelled forecast, and the match then continues byte for byte like a twin that never forecast. |
+| domain_events_only_for_the_live_match | Copies emit nothing; the live match publishes `market_index_updated`; all names are known. |
+| advisor_business_market_and_megaproject_alerts | No false alarm. Market fall, company distress and a late megaproject are reported with measured causes, a shortcut and translations. No lazy state is created. |
+
+Scenario 5 (full term) is `test_agenda.election_closes_the_term_in_the_real_loop`.
+
+### Long runs (`tests/long/long_run.gd`, section 27)
+
+Outside the suite (15–30 min). Results are in `docs/TEST_REPORT.md`.

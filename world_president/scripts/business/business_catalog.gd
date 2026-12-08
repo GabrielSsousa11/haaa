@@ -179,40 +179,45 @@ static func make_fictional(w: WorldState, cid: String) -> Array:
 	var n := fictional_count(c)
 	var listed_market := c.gdp_usd_bn() >= 150.0 and c.income_group != "LIC"
 	for i in mini(n, ranked.size()):
-		var sid: String = ranked[i][1]
-		var sp := sector(sid)
-		var share := 0.12 + 0.2 * _hash01(cid + sid + "share")
-		var rev := maxf(float(ranked[i][3]) * share, 0.05)
-		var margin := float(sp.get("margin", 0.06)) * (0.6 + 0.8 * _hash01(cid + sid + "m"))
-		var gdp_pw := c.gdp_usd_bn() * 1e9 / maxf(c.population * 0.45, 1.0)  # USD per worker
-		var emp_k := rev * 1e9 / maxf(gdp_pw * float(sp.get("rpe", 1.0)) * 2.0, 1000.0) / 1000.0
-		var ownership := "private"
-		var state := 0.0
-		if sid in ["oil_gas", "energy", "mining", "telecom", "banks"] and _hash01(cid + sid + "soe") < 0.45:
-			ownership = "mixed" if _hash01(cid + sid + "mx") < 0.5 else "state"
-			state = 1.0 if ownership == "state" else 0.4 + 0.3 * _hash01(cid + sid + "st")
-		elif sid == "agriculture" and _hash01(cid + "coop") < 0.3:
-			ownership = "cooperative"
-		var rec := {
-			"id": "f_%s_%s" % [cid.to_lower(), sid], "name": fictional_name(cid, sid, i), "country": cid, "sector": sid,
-			"subsector": "", "ownership": ownership, "state_share": state,
-			"listed": listed_market and ownership != "state" and ownership != "cooperative",
-			"ticker": "", "exchange": "", "fy": "2026", "rev": rev, "ni": rev * margin,
-			"equity": rev * (0.35 + 0.3 * _hash01(cid + sid + "e")), "cash": rev * 0.08, "debt": rev * (0.15 + 0.4 * _hash01(cid + sid + "d")),
-			"emp_k": maxf(emp_k, 0.2), "rd": rev * float(sp.get("rd", 0.01)), "capex": rev * 0.06,
-			"ops": [[cid, str(ranked[i][2]), 1.0]], "kind": "fictional", "note": "",
-			"prov": {"src": "Empresa fictícia gerada pelo jogo", "cls": "simulada", "q": 0.0,
-				"unit": "USD bilhões; dimensionada pelo tamanho simulado do setor no país"},
-		}
-		if sid == "banks":
-			rec["assets"] = c.gdp_usd_bn() * (0.2 + 0.2 * _hash01(cid + "bank"))
-			rec["loans"] = float(rec["assets"]) * 0.5
-			rec["deposits"] = float(rec["assets"]) * 0.6
-			rec["rev"] = float(rec["assets"]) * 0.07
-			rec["ni"] = float(rec["assets"]) * 0.012
-			rec["equity"] = float(rec["assets"]) * 0.09
-		if bool(rec["listed"]):
-			var pe := 9.0 + 8.0 * _hash01(cid + sid + "pe")
-			rec["mcap"] = maxf(float(rec["ni"]) * pe, float(rec["rev"]) * 0.3)
-		out.append(rec)
+		out.append(fictional_record(w, cid, str(ranked[i][1]), str(ranked[i][2]), float(ranked[i][3]), i, listed_market))
 	return out
+
+
+## One fictional company of a sector (used at the start and for new entrants).
+static func fictional_record(w: WorldState, cid: String, sid: String, driver: String, size: float, i: int, listed_market: bool) -> Dictionary:
+	var c := w.country(cid)
+	var sp := sector(sid)
+	var share := 0.12 + 0.2 * _hash01(cid + sid + "share")
+	var rev := maxf(size * share, 0.05)
+	var margin := float(sp.get("margin", 0.06)) * (0.6 + 0.8 * _hash01(cid + sid + "m"))
+	var gdp_pw := c.gdp_usd_bn() * 1e9 / maxf(c.population * 0.45, 1.0)  # USD per worker
+	var emp_k := rev * 1e9 / maxf(gdp_pw * float(sp.get("rpe", 1.0)) * 2.0, 1000.0) / 1000.0
+	var ownership := "private"
+	var state := 0.0
+	if sid in ["oil_gas", "energy", "mining", "telecom", "banks"] and _hash01(cid + sid + "soe") < 0.45:
+		ownership = "mixed" if _hash01(cid + sid + "mx") < 0.5 else "state"
+		state = 1.0 if ownership == "state" else 0.4 + 0.3 * _hash01(cid + sid + "st")
+	elif sid == "agriculture" and _hash01(cid + "coop") < 0.3:
+		ownership = "cooperative"
+	var rec := {
+		"id": "f_%s_%s" % [cid.to_lower(), sid], "name": fictional_name(cid, sid, i), "country": cid, "sector": sid,
+		"subsector": "", "ownership": ownership, "state_share": state,
+		"listed": listed_market and ownership != "state" and ownership != "cooperative",
+		"ticker": "", "exchange": "", "fy": "2026", "rev": rev, "ni": rev * margin,
+		"equity": rev * (0.35 + 0.3 * _hash01(cid + sid + "e")), "cash": rev * 0.08, "debt": rev * (0.15 + 0.4 * _hash01(cid + sid + "d")),
+		"emp_k": maxf(emp_k, 0.2), "rd": rev * float(sp.get("rd", 0.01)), "capex": rev * 0.06,
+		"ops": [[cid, driver, 1.0]], "kind": "fictional", "note": "",
+		"prov": {"src": "Empresa fictícia gerada pelo jogo", "cls": "simulada", "q": 0.0,
+			"unit": "USD bilhões; dimensionada pelo tamanho simulado do setor no país"},
+	}
+	if sid == "banks":
+		rec["assets"] = c.gdp_usd_bn() * (0.2 + 0.2 * _hash01(cid + "bank"))
+		rec["loans"] = float(rec["assets"]) * 0.5
+		rec["deposits"] = float(rec["assets"]) * 0.6
+		rec["rev"] = float(rec["assets"]) * 0.07
+		rec["ni"] = float(rec["assets"]) * 0.012
+		rec["equity"] = float(rec["assets"]) * 0.09
+	if bool(rec["listed"]):
+		var pe := 9.0 + 8.0 * _hash01(cid + sid + "pe")
+		rec["mcap"] = maxf(float(rec["ni"]) * pe, float(rec["rev"]) * 0.3)
+	return rec

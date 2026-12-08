@@ -108,6 +108,10 @@ Since F4 the step is daily: drift `mu/260`, noise `σ/√260`, factors scaled by
 | `BusinessEngine._rate` (companies' borrowing rate) | `− 0.1·market_confidence_adj` | 6.8: a rising market lowers the cost of financing (at most ±0.5 p.p., lagged). Equity-raising chance `0.15·(1+4·adj)`. | Only affects companies of the expansion; 0 where there is no index. 75/75 tests pass. |
 | `MinistryEngine.efficiency` | `0.7 + 0.6·clamp(competência × f_exp × f_rec × f_estab × f_coord, 0, 1)` instead of `0.7 + 0.6·competência` | 9.8: efficiency also depends on experience, resources, stability and coordination. Each factor is bounded (0.85–1.1) and the product is capped at 1, so the 0.7–1.3 band used by the 8 sector engines is unchanged and cannot become an unlimited bonus. | With neutral factors (18 months, experience 0.5, budget = reference, stability/satisfaction/trust/loyalty 0.6, no crises) the result equals the old formula exactly (`test_neutral_factors_reproduce_the_previous_formula`). The old formula is kept as `MinistryEngine.competence_only`. 106/106 tests pass. |
 | `ElectionEngine.sector_factors` | new factor `agenda = AgendaEngine.approval_factor(c)` | 10.8: promises and plan credibility affect approval (and, through approval, legislative support and elections). `0.04·(credibilidade − 0.6) + 0.02·Σ(peso·(desempenho − 0.5))/Σpeso` over open promises past 25% of their term, bounded to ±0.03. | 0 when the country has no agenda (`test_approval_term_bounded_and_zero_without_agenda`); neutral credibility 0.6 with no promises also gives 0. Existing campaign promises (`promise_balance`) are unchanged. |
+| `FiscalEngine.step_month` (money financing) | Monetised share of the **operational** deficit (nominal + π·local debt), capped at 15% of GDP (`money_financing_cap`). The monetised part does not add to debt. | F10 long runs: the nominal-deficit loop (inflation → rate → interest → deficit → money) reached 576% of GDP of monetisation and the 5,000% inflation cap for Sudan in 6 years. | Normal countries are unaffected (the branch needs a risk premium above the default threshold). Sudan now stays at 70–170% inflation, close to its 2026 data. Full suite passes. See `docs/ECONOMY_MODEL.md`. |
+| `FiscalEngine.step_month` (default) | A captive central bank no longer prevents default once the deficit exceeds the seigniorage cap or debt/GDP > 2.5 (`insolvency_debt_ratio`). Reserve currencies are excluded. | F10 long runs: Sudan and Venezuela reached about 500× GDP of debt in 25 years without ever defaulting. | Debt is bounded through the existing restructuring path. Full suite passes. |
+| `BusinessEngine` company tax | `tax_rate = effective_tax(headquarters)` every month (it was fixed at creation) | Scenario 1 (section 26): a corporate tax cut never reached companies. | The value at creation is identical, so results only change after a tax change. |
+| `BusinessEngine` growth rates; megaproject depreciation | `(1+r)^(1/12)−1` and `1−(1−d)^(1/12)` instead of `r/12` | Section 23: compound rates are never divided by 12. | Numerical difference below 0.1% per year. All tests pass. |
 
 
 ## WORLD MARKET interface (6.10)
@@ -322,3 +326,108 @@ Files: `scripts/legacy/{legacy_engine,legacy_achievements,term_service}.gd`, `sc
 **Interface (11.11).** Mais → Meu legado (current term "if it ended today", context, method), Mandatos anteriores (this match + gallery), Conquistas presidenciais, Comparação de governos, Relatório histórico. The end-of-term screen opens automatically (game paused) with score, band, dimension bars, before/after indicators, plan, promises, projects, investments, highlights and difficulties.
 
 **Performance.** One monthly step for the player only (averages and 12 checks; technology rank reads 195 values). Term records hold two snapshots of ~35 values plus 195 GDP values for the world context.
+
+## Integration (sections 12–23, F10)
+
+### Monthly processing order (section 19)
+
+The order is deterministic. Each system reads the values of the month already closed by the systems before it. Feedback into the macro model always arrives with a lag of one month.
+
+| When | Step |
+|---|---|
+| Every day | Player events (daily chance), report sampling, `MarketEngine.step_day` (trading days; weekly close on Fridays), weekly politics |
+| Days 1–28 | `SectorRunner.step_country` for 1/28 of the countries per day. This includes infrastructure, **megaprojects** (`MegaprojectEngine.step_country`), military, technology, environment and WORLD AI decisions. |
+| Day 15 | `BusinessEngine.step_decisions` (company investment, hiring, entry and exit, FDI plans) |
+| Day 1 (`_monthly`) | 1. World events; risk aversion, oil and trade tension from the active events. 2. Union rates. 3. Per country: events, then the macro month `step_country_month` (monetary → confidence → trade → investment → potential → output → inflation → employment → fiscal → population), then programmes, the AI fiscal reaction, politics and elections. An election outcome of the player calls `TermService.end_term`. Then history and diagnostics. 4. Legislature, challenges, conflicts. 5. `BusinessEngine.step_month` (company accounts from this month's macro values). 6. `MarketEngine.step_month` (fundamentals, indices, `market_index_updated`). 7. `CabinetEngine.step_world` (ministers, proposals, goals, AGENDA). 8. `TermService.step_month` (LEGACY snapshot and achievements). |
+
+Lagged values:
+- Company and market effects on the economy (confidence, business revenue) are computed in step 5/6 and read by the macro model in the next month's step 3.
+- Megaproject benefits act in the sector step of the following month.
+
+### Domain events (section 18)
+
+`DomainEvents` keeps a queue of 8 events:
+- `company_investment_approved`
+- `company_operations_changed`
+- `market_index_updated`
+- `megaproject_phase_completed`
+- `forecast_completed`
+- `minister_proposal_created`
+- `government_goal_updated`
+- `presidential_term_completed`
+
+How it works:
+- The simulation records events only for the live world (`DomainEvents.live_world`). FORECAST copies and test worlds are ignored, so a projection never "happens".
+- `GameManager` publishes the queue on `EventBus.domain_event(name, payload)` after each day.
+- The simulation does not depend on the UI, so there are no circular dependencies.
+
+### WORLD AI (section 13)
+
+- Companies of every country run the same engines (business, decisions, market).
+- AI governments have cabinets. Interim ministers are replaced after a month through the same `minister.appoint` action the player uses, choosing the most competent candidate.
+- AI governments keep the existing fiscal reaction function, including debt restructuring after a default.
+- AI governments do not start megaprojects (see `KNOWN_ISSUES.md`).
+
+### WORLD ADVISOR (section 14)
+
+New alerts. Each carries measured causes, a consequence, an action and a shortcut route.
+
+| Alert | Shortcut | Causes |
+|---|---|---|
+| `market_fall` (index > 15% below its peak) | market | drawdown, sovereign risk premium, global stress |
+| `company_distress` (arrears or distress > 0.5) | `company:<id>` | arrears over revenue, distress level |
+| `fdi_expiring` (≤ 30 days left) | `proposal:<id>` | — |
+| `mega_delayed` / `mega_overrun` (> 15% of schedule or budget) | `mproject:<id>` | delay ratio, extra-cost ratio |
+
+These come on top of the F8 alerts (goals, promises, revision requests, urgent proposals). The advisor never creates lazy state.
+
+### WORLD NEWS (section 15)
+
+News now covers:
+- FDI approved (`biz.news_fdi_accepted`) and a minister appointed by the player (`news.cab_appointed`). These two are new in F10.
+- Megaproject milestones (`mega_*`) and the end of a term (`legacy.term_closed`).
+- Achievements, the cabinet and the agenda.
+- Market events and company events.
+
+A double translation of `area` in cabinet news was also fixed.
+
+### Save migration (section 17)
+
+Schema 3. The original file is copied to `<slot>.pre_v2` before migrating, and the result is validated after. See `docs/DATABASE_SCHEMA.md`.
+
+### Design system mapping (section 21)
+
+| Name in the spec | Implementation |
+|---|---|
+| CompanyCard | `NavigationCard` built by `BizUi.row` (companies list) |
+| InvestmentProposalCard | `ProposalsPage._card` (`NavigationCard`) |
+| MarketIndexCard | `MetricCard` + `MarketChart` in `MarketPage` |
+| AssetPerformanceCard | `MarketPage._mover_card` |
+| MegaprojectCard | `ProjectsPage._card` |
+| ProjectTimeline | `ProjectsPage._timeline` (`ProgressMeter` per stage) |
+| ForecastComparisonCard | `ForecastPage._compare` (`CompareChart`) |
+| MinisterCard | `CabinetPage._ministers` (`NavigationCard`) |
+| GovernmentGoalCard | `GoalPage.goal_card` |
+| LegacyScoreCard | `LegacyScoreCard` (component) |
+
+### Integration tests (section 26)
+
+`tests/integration/test_beyond_power.gd` runs scenarios 1–4, 6 and 7 through the real loop. Scenario 5 (the full term) is `test_agenda.test_election_closes_the_term_in_the_real_loop`. The file also tests domain events and the new advisor alerts.
+
+### Long-duration runs (section 27)
+
+Command:
+```
+godot --headless --path <copy> --script res://tests/long/long_run.gd -- <years> <player> <report.json>
+```
+
+The run uses sandbox mode, so it continues after an electoral defeat. Checkpoints are at 1/5/10/25/50/100 years.
+
+It checks:
+- NaN and inf values;
+- unemployment and inflation bounds;
+- company stocks;
+- market indices;
+- save size, memory and time per month.
+
+It reports a sample of 12 countries of every size and income level. Results are in `docs/TEST_REPORT.md`.

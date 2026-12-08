@@ -125,6 +125,7 @@ static func add(c: CountryState, g: Dictionary, p: Dictionary, day: int) -> Dict
 	st["next"] = int(st["next"]) + 1
 	st["goals"][gl["id"]] = gl
 	st["order"].append(gl["id"])
+	DomainEvents.emit_c(c, "government_goal_updated", {"id": str(gl["id"]), "status": "not_started", "change": "created"})
 	return {"ok": true, "id": gl["id"], "feasibility": r["feasibility"]}
 
 
@@ -244,11 +245,14 @@ static func step_month(c: CountryState, g: Dictionary, day: int) -> Array:
 			gl["status"] = final_status(float(gl["final"]))
 			gl["closed_month"] = month
 			out.append({"kind": "goal_" + str(gl["status"]), "id": id})
+			DomainEvents.emit_c(c, "government_goal_updated", {"id": str(id), "status": str(gl["status"]), "change": "closed"})
 			continue
 		var before := str(gl["status"])
 		gl["status"] = status_of(gl, v, month)
 		if gl["status"] in ["at_risk", "late"] and not before in ["at_risk", "late"]:
 			out.append({"kind": "goal_at_risk", "id": id})
+		if str(gl["status"]) != before:
+			DomainEvents.emit_c(c, "government_goal_updated", {"id": str(id), "status": str(gl["status"]), "change": "status"})
 	return out
 
 
@@ -283,6 +287,7 @@ static func revise(c: CountryState, id: String, target: float, extra_months: int
 	if bool(gl["promise"]):
 		cost *= 2.0
 	st["credibility"] = clampf(float(st["credibility"]) - cost, 0.0, 1.0)
+	DomainEvents.emit_c(c, "government_goal_updated", {"id": id, "status": "revised", "change": "revised"})
 	return {"ok": true, "credibility_cost": cost}
 
 

@@ -109,7 +109,7 @@ static func _project_numbers(w: WorldState, p: Dictionary) -> Dictionary:
 	var margin := float(sp.get("margin", 0.06))
 	if not co.is_empty() and float(co["rev"]) > 0.0:
 		margin = clampf(float(co["ni"]) / float(co["rev"]), 0.02, 0.3)
-	var t_c := clampf(float(c.tax_rates.get("corporate", 0.25)) * 0.8, 0.05, 0.4)
+	var t_c := BusinessEngine.effective_tax(c)
 	var pretax := revenue * margin / (1.0 - t_c)
 	return {"revenue": revenue, "pretax": pretax, "corp_tax": pretax * t_c, "va": revenue * float(sp.get("va", 0.35)),
 		"tax_take": c.revenue_ratio(), "t_c": t_c}
@@ -301,6 +301,11 @@ static func _execute(w: WorldState, p: Dictionary) -> Dictionary:
 		"jobs_min": p["obligations"]["jobs_min"], "invest_min": p["obligations"]["invest_min"],
 		"tech_transfer": p["obligations"]["tech_transfer"], "status": "running"})
 	w.add_action_log({"type": "business", "action": "fdi_accept", "company": p["company"], "value": p["invest"]})
+	if str(p["country"]) == w.player_id:
+		w.add_news({"type": "business", "key": "biz.news_fdi_accepted", "country": str(p["country"]), "severity": "good",
+			"args": {"company": str(p["company_name"]), "invest": float(p["invest"]), "jobs": float(p.get("jobs_direct", 0.0)) * 1000.0}})
+	DomainEvents.emit_w(w, "company_investment_approved", {"proposal": str(p["id"]), "company": str(p["company"]),
+		"country": str(p["country"]), "invest_usd_bn": float(p["invest"]), "project": str(p["project_id"])})
 	return {"ok": true, "result": "accepted"}
 
 

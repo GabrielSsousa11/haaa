@@ -61,24 +61,44 @@ static func init_world(w: WorldState) -> void:
 	var biz: Dictionary = w.globals["biz"]
 	for id in biz["order"]:
 		var co: Dictionary = biz["companies"][id]
-		if not bool(co["listed"]):
-			continue
-		var mcap := float(co.get("mcap0", 0.0))
-		if mcap <= 0.0:
-			mcap = maxf(float(co["ni"]) * 12.0, float(co["rev"]) * 0.3)
-		co["mcap0"] = mcap
-		var hq := w.country(co["country"])
-		var d0 := dcf(w, co, hq)
-		f["assets"][id] = {"id": id, "country": co["country"], "sector": co["sector"], "shares": mcap / BASE_PRICE,
-			"price": BASE_PRICE, "prev": BASE_PRICE, "fund": mcap, "dcf0": maxf(d0, 1e-6), "listed": true,
-			"exp_e": norm_earnings(co), "surprise": 0.0, "div_ps": 0.0, "splits": 0, "peak": BASE_PRICE,
-			"hist": [BASE_PRICE], "dhist": [BASE_PRICE], "mhist": [BASE_PRICE], "close_w": BASE_PRICE,
-			"rate0": hq.policy_rate, "risk0": hq.risk_premium}
-		var vol := float(BusinessCatalog.sector(co["sector"]).get("vol", 0.3)) * 0.6
-		f["assets"][id]["mu"] = cost_of_equity(w, co, hq) - 0.5 * vol * vol
+		if bool(co["listed"]):
+			_new_asset(w, co, f)
 	for cid in w.country_order:
 		_build_index(w, cid)
 	_build_index(w, "WORLD")
+
+
+static func _new_asset(w: WorldState, co: Dictionary, f: Dictionary) -> void:
+	var id := str(co["id"])
+	var mcap := float(co.get("mcap0", 0.0))
+	if mcap <= 0.0:
+		mcap = maxf(float(co["ni"]) * 12.0, float(co["rev"]) * 0.3)
+	co["mcap0"] = mcap
+	var hq := w.country(co["country"])
+	var d0 := dcf(w, co, hq)
+	f["assets"][id] = {"id": id, "country": co["country"], "sector": co["sector"], "shares": mcap / BASE_PRICE,
+		"price": BASE_PRICE, "prev": BASE_PRICE, "fund": mcap, "dcf0": maxf(d0, 1e-6), "listed": true,
+		"exp_e": norm_earnings(co), "surprise": 0.0, "div_ps": 0.0, "splits": 0, "peak": BASE_PRICE,
+		"hist": [BASE_PRICE], "dhist": [BASE_PRICE], "mhist": [BASE_PRICE], "close_w": BASE_PRICE,
+		"rate0": hq.policy_rate, "risk0": hq.risk_premium}
+	var vol := float(BusinessCatalog.sector(co["sector"]).get("vol", 0.3)) * 0.6
+	f["assets"][id]["mu"] = cost_of_equity(w, co, hq) - 0.5 * vol * vol
+
+
+## A new company enters the exchange at the current index level (divisor
+## adjusted: the listing itself never moves the index).
+static func list_company(w: WorldState, co: Dictionary) -> void:
+	var f := fin(w)
+	if f.is_empty() or not bool(co["listed"]) or f["assets"].has(co["id"]):
+		return
+	_new_asset(w, co, f)
+	for key in [str(co["country"]), "WORLD"]:
+		var ix := index_of(w, key)
+		if ix.is_empty():
+			if key != "WORLD":
+				_build_index(w, key)
+		else:
+			_rebalance(w, ix, key)
 
 
 static func norm_earnings(co: Dictionary) -> float:
@@ -247,6 +267,8 @@ static func step_month(w: WorldState) -> Array:
 			ih.pop_front()
 		ix2["mhist"] = ih
 	_capital_flows(w)
+	var pix := index_of(w, w.player_id)
+	DomainEvents.emit_w(w, "market_index_updated", {"indices": f["indices"].size(), "player_index": float(pix.get("value", 0.0))})
 	var month := int(SimCalendar.date_of(w.day_index)["month"])
 	if month % 3 == 0:
 		for key in f["indices"].keys():

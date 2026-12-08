@@ -34,6 +34,8 @@ const DEFAULTS := {
 	"inflation_soft_floor": -0.03,
 	"inflation_cap": 50.0,
 	"money_financing_inflation": 6.0,
+	"money_financing_cap": 0.15,  # max seigniorage, share of GDP (BP3 F10)
+	"insolvency_debt_ratio": 2.5,  # debt/GDP that forces default with a captive central bank (BP3 F10)
 	# Labour
 	"unemployment_adjust": 0.15,
 	"hysteresis": 0.02,

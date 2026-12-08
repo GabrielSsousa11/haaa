@@ -10,6 +10,8 @@ extends RefCounted
 static func end_term(w: WorldState, c: CountryState, reason: String) -> Dictionary:
 	var ag := AgendaEngine.close_term(w, c, reason)
 	var lg := LegacyEngine.close_term(w, c, reason, ag)
+	DomainEvents.emit_w(w, "presidential_term_completed", {"country": c.id, "index": int(lg["index"]), "reason": reason,
+		"score": float(lg["score"]), "band": str(lg["band"])})
 	return {"agenda": ag, "legacy": lg}
 
 

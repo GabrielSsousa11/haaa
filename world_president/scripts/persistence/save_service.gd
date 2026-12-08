@@ -130,9 +130,19 @@ func load_slot(slot: String) -> Dictionary:
 	for path in candidates:
 		var r := _read_envelope(path)
 		if r.get("ok", false):
+			var from_schema := int(r["data"].get("schema_version", 0))
+			if from_schema < WorldState.SCHEMA_VERSION:
+				# Keep the file exactly as the older version wrote it, once,
+				# before any migrated save can overwrite the slot.
+				var keep := _path(slot, ".pre_v%d" % from_schema)
+				if not FileAccess.file_exists(keep):
+					DirAccess.copy_absolute(path, keep)
 			var migrated := migrate(r["data"])
 			if not migrated.get("ok", false):
 				return migrated
+			var problem := validate(migrated["data"])
+			if problem != "":
+				return {"ok": false, "error": "invalid:" + problem}
 			return {"ok": true, "data": migrated["data"], "meta": r["meta"],
 				"recovered_from": "" if path == candidates[0] else path.get_file()}
 		if first_error == "":
@@ -155,9 +165,31 @@ static func migrate(data: Dictionary) -> Dictionary:
 				# v1 saves predate the sector systems: they are rebuilt from the
 				# country database on load (GameManager.ensure_sectors), flagged here.
 				data["globals"] = {"needs_sector_init": true}
+			2:
+				# v2 saves predate BEYOND POWER. Companies, market, projects,
+				# cabinet, agenda and legacy are created lazily from the world
+				# state on first use; nothing already simulated is rewritten.
+				# LEGACY marks the running term as partially observed.
+				var g: Dictionary = data.get("globals", {})
+				g["bp3_migrated_from"] = 2
+				data["globals"] = g
 		v += 1
 		data["schema_version"] = v
 	return {"ok": true, "data": data}
+
+
+## Structural check after migration. Returns "" when the data is usable.
+static func validate(data: Dictionary) -> String:
+	var cs: Variant = data.get("countries")
+	if not cs is Dictionary or (cs as Dictionary).is_empty():
+		return "countries"
+	if not (cs as Dictionary).has(str(data.get("player_id", ""))):
+		return "player"
+	if int(data.get("day_index", -1)) < 0:
+		return "date"
+	if not data.get("globals", {}) is Dictionary:
+		return "globals"
+	return ""
 
 
 func list_slots() -> Array:
@@ -177,7 +209,10 @@ func list_slots() -> Array:
 func delete_slot(slot: String) -> void:
 	if not is_valid_slot(slot):
 		return
-	for suffix in [EXT, ".tmp", ".bak1", ".bak2"]:
+	var suffixes: Array = [EXT, ".tmp", ".bak1", ".bak2"]
+	for v in WorldState.SCHEMA_VERSION:
+		suffixes.append(".pre_v%d" % v)
+	for suffix in suffixes:
 		if FileAccess.file_exists(_path(slot, suffix)):
 			DirAccess.remove_absolute(_path(slot, suffix))
 

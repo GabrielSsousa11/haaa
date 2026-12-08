@@ -185,5 +185,8 @@ static func _dispatch(w: WorldState, c: CountryState, action: String, p: Diction
 			if not area in MinistryEngine.MINISTRIES:
 				return {"ok": false, "error": "min.err_area"}
 			CabinetEngine.appoint(c, area, p.get("person", {}), w.day_index, "player" if not c.ai_controlled else "ai")
+			if not c.ai_controlled:
+				w.add_news({"type": "cabinet", "key": "news.cab_appointed", "country": c.id, "severity": "info",
+					"args": {"area": area, "name": str(p.get("person", {}).get("name", ""))}})
 			return {"ok": true}
 	return {"ok": false, "error": "act.err_unknown"}

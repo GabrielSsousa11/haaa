@@ -849,7 +849,8 @@ static func step_country(c: CountryState, g: Dictionary, rng: SimRng) -> Diction
 		# Operation, depreciation and maintenance (7.9).
 		var t := template(str(p["template"]))
 		if float(p["built"]) > 0.0:
-			var dep := float(t["dep"]) / 12.0
+			# Geometric annual depreciation converted to a monthly rate (section 23).
+			var dep := 1.0 - pow(1.0 - clampf(float(t["dep"]), 0.0, 0.99), 1.0 / 12.0)
 			var fin_m := 1.0 if ps <= 0.0 else financial_availability(c, g, p, 0.0)
 			var level := float(p["maint_level"]) * (fin_m if str(p["funding"]) == "budget" else 1.0)
 			var op := float(p["op"])
@@ -968,11 +969,13 @@ static func _build_month(c: CountryState, g: Dictionary, rng: SimRng, p: Diction
 			p["op"] = float(p["op"]) + 1.0 - float(p["built"])
 			p["built"] = 1.0
 			events.append("mega_done:" + str(p["id"]))
+			DomainEvents.emit_c(c, "megaproject_phase_completed", {"project": str(p["id"]), "phase": "done"})
 		else:
 			p["stage"] = stage + 1
 			if stage + 1 == 3 and p["status"] == "planning":
 				p["status"] = "construction"
 			events.append("mega_stage:" + str(p["id"]) + ":" + str(STAGES[stage + 1][0]))
+			DomainEvents.emit_c(c, "megaproject_phase_completed", {"project": str(p["id"]), "phase": str(STAGES[stage][0])})
 	return {"lcu": lcu, "events": events}
 
 

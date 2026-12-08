@@ -294,6 +294,7 @@ biz.restructuring | {company} entra em reestruturação financeira. | {company} 
 biz.recapitalized | {company} recebe {amount} de novos investidores. | {company} receives {amount} from new investors. | {company} recibe {amount} de nuevos inversores.
 biz.recovered | {company} sai da reestruturação. | {company} leaves restructuring. | {company} sale de la reestructuración.
 biz.bankrupt | {company} vai à falência. | {company} goes bankrupt. | {company} quiebra.
+biz.entered | Nova empresa entra no mercado: {company}. | A new company enters the market: {company}. | Una nueva empresa entra en el mercado: {company}.
 # --- market ---
 market.intro | Índices e preços simulados a partir de lucros, juros, risco e confiança. Não são cotações reais. | Indices and prices simulated from earnings, rates, risk and confidence. They are not real quotes. | Índices y precios simulados a partir de beneficios, tipos, riesgo y confianza. No son cotizaciones reales.
 market.index_country | Índice {country} (simulado) | {country} index (simulated) | Índice {country} (simulado)
@@ -1530,6 +1531,29 @@ advisor.goal_revision_requested.action | Revisar a meta (com justificativa) ou m
 advisor.proposals_urgent | {value} proposta(s) ministerial(is) de alta prioridade aguardam decisão | {value} high-priority ministerial proposal(s) await a decision | {value} propuesta(s) ministerial(es) de alta prioridad esperan decisión
 advisor.proposals_urgent.hint | Os ministros identificaram problemas graves com evidências. | Ministers identified serious problems with evidence. | Los ministros identificaron problemas graves con evidencias.
 advisor.proposals_urgent.action | Abrir as propostas: aprovar, simular, revisar, adiar ou rejeitar. | Open the proposals: approve, simulate, revise, postpone or reject. | Abrir las propuestas: aprobar, simular, revisar, aplazar o rechazar.
+advisor.market_fall | Bolsa em queda: {value} abaixo do pico | Stock market falling: {value} below its peak | Bolsa en caída: {value} bajo su máximo
+advisor.market_fall.consequence | Empresas adiam investimentos e o crédito encarece. | Companies delay investment and credit gets dearer. | Las empresas aplazan inversiones y el crédito se encarece.
+advisor.market_fall.action | Ver o mercado; a confiança depende de política fiscal e monetária críveis (o governo não controla preços de ações). | See the market; confidence depends on credible fiscal and monetary policy (the government does not control share prices). | Ver el mercado; la confianza depende de una política fiscal y monetaria creíble (el gobierno no controla precios de acciones).
+advisor.cause.market_drawdown | queda desde o pico {value} | fall from the peak {value} | caída desde el máximo {value}
+advisor.cause.risk_premium | prêmio de risco soberano {value} | sovereign risk premium {value} | prima de riesgo soberano {value}
+advisor.cause.global_stress | estresse financeiro global {value} | global financial stress {value} | estrés financiero global {value}
+advisor.company_distress | {value} empresa(s) em dificuldade, como {company} | {value} company(ies) in distress, such as {company} | {value} empresa(s) en dificultades, como {company}
+advisor.company_distress.consequence | Atrasos podem virar demissões ou falência. | Arrears may turn into layoffs or bankruptcy. | Los atrasos pueden convertirse en despidos o quiebra.
+advisor.company_distress.action | Abrir a empresa: avaliar demanda, crédito e incentivos; resgates têm custo fiscal. | Open the company: check demand, credit and incentives; rescues have a fiscal cost. | Abrir la empresa: evaluar demanda, crédito e incentivos; los rescates tienen costo fiscal.
+advisor.cause.company_arrears | atrasos sobre a receita {value} | arrears over revenue {value} | atrasos sobre ingresos {value}
+advisor.cause.company_distress_level | nível de dificuldade {value} | distress level {value} | nivel de dificultad {value}
+advisor.fdi_expiring | Proposta de investimento de {company} expira em breve | Investment proposal from {company} expires soon | La propuesta de inversión de {company} vence pronto
+advisor.fdi_expiring.action | Abrir a proposta: aceitar, contrapropor ou recusar. | Open the proposal: accept, counter or reject. | Abrir la propuesta: aceptar, contraofertar o rechazar.
+advisor.mega_overrun | Megaprojeto acima do custo: {project} ({value}) | Megaproject over budget: {project} ({value}) | Megaproyecto por encima del costo: {project} ({value})
+advisor.mega_delayed | Megaprojeto atrasado: {project} ({value}) | Megaproject behind schedule: {project} ({value}) | Megaproyecto atrasado: {project} ({value})
+advisor.mega_overrun.consequence | O custo extra pesa no orçamento e adia os benefícios. | Extra cost weighs on the budget and delays benefits. | El costo extra pesa en el presupuesto y retrasa los beneficios.
+advisor.mega_delayed.consequence | Benefícios chegam mais tarde e o custo sobe com o atraso. | Benefits arrive later and cost rises with the delay. | Los beneficios llegan más tarde y el costo sube con el retraso.
+advisor.mega_overrun.action | Abrir o projeto: revisar escopo, ritmo ou financiamento. | Open the project: revise scope, pace or financing. | Abrir el proyecto: revisar alcance, ritmo o financiamiento.
+advisor.mega_delayed.action | Abrir o projeto: revisar escopo, ritmo ou financiamento. | Open the project: revise scope, pace or financing. | Abrir el proyecto: revisar alcance, ritmo o financiamiento.
+advisor.cause.mega_late | atraso sobre o prazo {value} | delay over the schedule {value} | retraso sobre el plazo {value}
+advisor.cause.mega_overrun | custo extra sobre o orçamento {value} | extra cost over the budget {value} | costo extra sobre el presupuesto {value}
+biz.news_fdi_accepted | Governo aprova investimento de {company}: {invest} e {jobs} empregos diretos previstos. | Government approves {company}'s investment: {invest} and {jobs} direct jobs planned. | El gobierno aprueba la inversión de {company}: {invest} y {jobs} empleos directos previstos.
+news.cab_appointed | {name} assume o ministério: {area}. | {name} takes over the ministry: {area}. | {name} asume el ministerio: {area}.
 """))
 
 # --- WORLD LEGACY (section 11) ---------------------------------------------------------------

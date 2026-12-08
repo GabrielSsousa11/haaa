@@ -42,6 +42,7 @@ func _emit_done(id: int) -> void:
 	_order.erase(id)
 	job_progress.emit(id, 1.0)
 	job_finished.emit(id, job["result"])
+	DomainEvents.emit_ui("forecast_completed", {"job": id})
 
 
 func cancel(id: int) -> void:

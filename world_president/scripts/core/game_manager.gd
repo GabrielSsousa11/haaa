@@ -52,6 +52,7 @@ func new_game(country_id: String, seed_value: int = -1, mode: String = "realista
 	if seed_value < 0:
 		seed_value = int(Time.get_unix_time_from_system()) % 2147483647
 	world = repo.build_world(seed_value)
+	DomainEvents.live_world = world
 	world.player_id = country_id
 	var p := world.player()
 	p.ai_controlled = false
@@ -118,8 +119,11 @@ func _process(delta: float) -> void:
 
 ## One simulated day. Public so tests and the "next day" button can call it.
 func _advance_one_day() -> void:
+	DomainEvents.live_world = world
 	var notes := runner.advance_day(world)
 	EventBus.day_passed.emit(world.day_index)
+	for e in DomainEvents.drain():
+		EventBus.domain_event.emit(str(e["name"]), e["payload"])
 	for n in notes:
 		EventBus.notification_posted.emit(n)
 		if n.get("type") == "bill":
@@ -308,6 +312,7 @@ func load_game(slot: String) -> Dictionary:
 	if not r.get("ok", false):
 		return r
 	world = WorldState.from_dict(r["data"])
+	DomainEvents.live_world = world
 	repo.ensure_sectors(world)
 	if not world.globals.has("mandate_start"):
 		ReportService.mark_mandate_start(world)

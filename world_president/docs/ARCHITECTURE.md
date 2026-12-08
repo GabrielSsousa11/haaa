@@ -109,3 +109,19 @@ The overhaul only changed `scripts/ui/`. The simulation, the WORLD AI, the data 
 - **Tokens and accessibility**: `UiSettings` holds the size scale (90–150% via `content_scale_factor`), the logical screen per orientation, contrast, colour-blind mode, reduced motion, haptics, favourites and recents.
   - `UiKit` applies them through the theme with the Inter font.
 - **Tests**: `tests/smoke/screenshot.gd` opens every route and reports overflowing controls. `tests/smoke/smoke.gd` navigates the whole shell.
+
+## BEYOND POWER (7 systems)
+
+Details: `docs/expansions/BEYOND_POWER.md`. Schema: `docs/DATABASE_SCHEMA.md`. Units and consistency rules: `docs/ECONOMY_MODEL.md`.
+
+- **Layers.** The systems sit between the macro model and the UI:
+  - `scripts/business`: companies, FDI, market;
+  - `scripts/projects`: megaprojects;
+  - `scripts/forecast`: simulation on copies;
+  - `scripts/cabinet`, `scripts/agenda`, `scripts/legacy`.
+  They are static engines over plain `Dictionary` state, saved with the match. Their state is created lazily.
+- **Order.** They are called from `SimulationRunner` in a fixed order ("Monthly processing order" in BEYOND_POWER.md). Feedback into the macro model goes through existing, bounded channels with a one-month lag.
+- **Domain events.** `scripts/core/domain_events.gd` holds a queue for the live match only. `GameManager` publishes it as `EventBus.domain_event`. The simulation never calls the UI.
+- **Terms.** `scripts/legacy/term_service.gd` is the single end-of-term path. AGENDA grades the term, LEGACY writes the record (never rewritten), then the domain event is published.
+- **Isolation.** FORECAST works on `WorldState.from_dict(to_dict())` copies with their own RNG streams. Copies emit no domain events and never touch the live match (integration scenario 7).
+- **UI.** The new systems live inside the existing departments: Economia (market, forecast), Governo (cabinet, agenda), Indústria (business), Infraestrutura (megaprojects) and Mais (legacy). Each has detail pages reached by progressive navigation. No new main department was added.

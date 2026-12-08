@@ -32,6 +32,13 @@ static func title_of(i: Dictionary) -> String:
 		args["goal"] = str(extra.get("goal", "")) if str(extra.get("goal", "")) != "" else Loc.t("indic." + str(extra["indicator"]))
 	if extra.has("area"):
 		args["area"] = Loc.t("ministry." + str(extra["area"]))
+	if extra.has("company"):
+		args["company"] = str(extra["company"])
+	if extra.has("project"):
+		var mp := MegaprojectEngine.find(GameManager.world, str(extra["project"])) if GameManager.world != null else {}
+		args["project"] = ProjectsPage.project_name(mp) if not mp.is_empty() else ""
+	if extra.has("value"):
+		args["value"] = str(extra["value"])  # counts, not percentages
 	return Loc.t(str(i["key"]), args)
 
 

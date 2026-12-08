@@ -1,0 +1,83 @@
+# Economy model — BEYOND POWER layer
+
+The macro model (output gap, Phillips curve, Taylor rule, fiscal and debt dynamics,
+external sector) is described in `ECONOMIC_MODEL.md`, which this file does not
+repeat. This file covers the units, periodicity and consistency rules of the
+seven BEYOND POWER systems, and the macro formulas changed in F10.
+
+**This is a game model inspired by standard economics. It does not forecast
+real outcomes.** Real companies use only public data at the start of 2026;
+everything after that is simulated.
+
+## Units and periodicity
+
+| Quantity | Unit | Updated |
+|---|---|---|
+| Macro stocks (GDP, debt, revenue, spending) | local currency, bn, annual flows | monthly |
+| Ratios (debt/GDP, deficit/GDP) | fraction (0.85 = 85%) | monthly |
+| Rates (inflation, policy rate, growth) | **annual** fraction | monthly |
+| Company accounts (rev, ni, cash, debt, equity, capacity) | USD bn; flows annual | monthly (day 1); decisions on day 15 |
+| Share prices, indices | index points / USD per share | daily (trading days), weekly close, monthly fundamentals |
+| Megaprojects | USD bn (cost, spent); months (schedule) | monthly, inside the country's sector step |
+| Goals and LEGACY | the indicator's own unit; months | monthly |
+
+Money precision: `float` (64-bit in GDScript). Company values are in USD bn,
+so the smallest meaningful amount (USD 1,000) is 1e-6, far above double
+precision.
+
+## Rate conversion
+
+A compound annual rate `r` is applied monthly as `(1 + r)^(1/12) − 1`
+(`BusinessEngine.monthly_rate`). It is never divided by 12. Geometric
+depreciation `d` per year becomes `1 − (1 − d)^(1/12)` per month
+(megaprojects). Annual **flows** (profit, depreciation charge, dividends) are
+divided by 12 to give the month's flow; that is not a rate conversion.
+
+## Consistency rules (section 23) and where they are checked
+
+| Rule | Implementation | Test |
+|---|---|---|
+| Companies do not create money | balance-sheet identity assets = equity + debt + other liabilities every month; a cash shortfall becomes arrears (`settle_cash`), never negative cash | test_business.balance_sheet_identity_and_no_money_creation; long run (no negative cash) |
+| Investments are financed | capex comes from cash, new debt or equity issues; FDI plants are foreign-funded factory projects (no public debt) | test_business.accepting_fdi_starts_a_real_factory_project |
+| Jobs ≤ active population, production ≤ capacity | `_labour` caps hiring by labour availability; output ≤ capacity | long run (employees ≥ 0, finite) |
+| No invalid negative stocks | cash, employees, capacity, debt ≥ 0 | long run checks every checkpoint |
+| Business taxes counted once | corporate tax revenue stays in the macro tax base; company `tax_paid` is the micro view only | test_business.soe_dividends_not_double_counted |
+| Private investment not double counted in GDP | companies feed the macro model only through bounded confidence/revenue channels | test_business.market_confidence_channel_bounded |
+| Transfers and stock gains are not production | market values never enter GDP | design (`BEYOND_POWER.md`) |
+| Megaprojects consume resources | spending, inputs, execution capacity, budget or debt funding | test_projects, integration scenario 3 |
+| SOE dividends not duplicated | only dividends above the base payout add revenue | test_business |
+| Projections do not change the match | FORECAST runs on copies with their own RNG | test_forecast, integration scenario 7 |
+
+## Macro formulas changed in F10 (with justification)
+
+Both changes were needed because long runs (section 27) showed explosive values
+caused by a feedback loop. They are not a recalibration.
+
+1. **Money financing uses the operational deficit, with a cap**
+   (`FiscalEngine.step_month`). Before: `money_financing = −nominal_deficit/GDP`.
+   In high inflation, nominal interest on local-currency debt mostly compensates
+   inflation, so the loop "inflation → rate → interest → deficit → money →
+   inflation" reached money financing of 576% of GDP and the 5,000% inflation
+   cap for Sudan in 6 years.
+   - Now: `operational = (nominal_balance + π · debt · (1 − fx_share)) / GDP`;
+     `money_financing = clamp(−operational, 0, 0.15)` (`money_financing_cap`).
+   - The monetised part is paid with printed money: it no longer adds to debt.
+2. **Default with a captive central bank.** Countries whose central bank can be
+   forced to print never defaulted, so debt reached about 500× GDP in 25 years.
+   They now default, like the others, when the operational deficit exceeds the
+   seigniorage cap or debt/GDP exceeds 2.5 (`insolvency_debt_ratio`).
+   Reserve-currency issuers are excluded. The existing restructuring path (WORLD
+   AI, or the player's button) then applies.
+
+Regression: the whole suite passes. Countries with normal inflation are not
+affected: the branch only runs when the risk premium exceeds the default
+threshold.
+
+## Business-level changes in F10
+
+- The company tax rate follows the headquarters' current corporate tax every
+  month (`BusinessEngine.effective_tax`). It was frozen at creation, so a tax
+  cut never reached company results. The value at creation is unchanged, so past
+  results are not rewritten.
+- Share growth (`momentum`) and productivity growth use the compound monthly
+  conversion.

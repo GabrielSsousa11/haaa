@@ -168,6 +168,7 @@ static func execute(w: WorldState, co: Dictionary, opt: String, target: String, 
 			co["automation"] = minf(float(co["automation"]) + gain, 0.5)
 			co["fixed"] = float(co.get("fixed", 0.0)) + rev * 0.03
 			co["cash"] = float(co.get("cash", 0.0)) - rev * 0.03
+			BusinessEngine.settle_cash(co)
 			_industry_efficiency(w, co, 0.004)
 			if visible:
 				notes.append(BusinessEngine._note("biz.automation", co, "info"))
@@ -178,6 +179,7 @@ static func execute(w: WorldState, co: Dictionary, opt: String, target: String, 
 			if target != "" and not _has_op(co, target, "gdp"):
 				co["ops"].append([target, "gdp", 0.02, maxf(BusinessCatalog.driver_value(w, target, "gdp"), 1e-9)])
 				co["cash"] = float(co.get("cash", 0.0)) - rev * 0.01
+				BusinessEngine.settle_cash(co)
 				co["fixed"] = float(co.get("fixed", 0.0)) + rev * 0.01
 				if target == w.player_id:
 					notes.append(BusinessEngine._note("biz.enter_market", co, "info", {"target": target}))
@@ -240,6 +242,7 @@ static func close_worst(w: WorldState, co: Dictionary) -> Array:
 		return []
 	var op2: Array = co["ops"][worst]
 	var c := w.country(op2[0])
+	DomainEvents.emit_w(w, "company_operations_changed", {"company": str(co["id"]), "country": c.id, "change": "facility_closed"})
 	var share := float(op2[2]) / maxf(BusinessEngine._total_share(co), 1e-9)
 	var iid := str(op2[1]).substr(9)
 	var s: Dictionary = c.sectors["industry"].get(iid, {})
