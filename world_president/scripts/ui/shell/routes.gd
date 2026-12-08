@@ -14,6 +14,7 @@ extends RefCounted
 ##   forecast, forecast_result, forecast_compare                    (BP3 WORLD FORECAST)
 ##   wcabinet, cabinet_*, minister:<area>, cproposal:<id>, meeting:<type> (BP3 WORLD CABINET)
 ##   agenda, agenda_* (BP3 WORLD AGENDA)
+##   legacy, legacy_*, legacy_term:<ref> (BP3 WORLD LEGACY, in "Mais")
 ##   goal:<id>, goal_new:<owner>                                    (goals: CABINET and AGENDA)
 
 const TABS := ["home", "map", "news", "advisor", "more"]
@@ -47,8 +48,8 @@ const METRICS := {
 }
 
 ## "Mais" (more) menu, in order. Each opens a real page.
-const MORE := ["rankings", "reports", "history", "achievements", "help", "store", "themes", "settings", "save", "diagnostics", "main_menu"]
-const MORE_ICONS := {"rankings": "ranking", "reports": "chart", "history": "history", "achievements": "trophy", "help": "help",
+const MORE := ["legacy", "rankings", "reports", "history", "achievements", "help", "store", "themes", "settings", "save", "diagnostics", "main_menu"]
+const MORE_ICONS := {"legacy": "trophy", "rankings": "ranking", "reports": "chart", "history": "history", "achievements": "trophy", "help": "help",
 	"store": "store", "themes": "palette", "settings": "settings", "save": "save", "diagnostics": "info", "main_menu": "exit"}
 
 ## Screens whose editors change government decisions (optional auto-pause).
@@ -83,7 +84,7 @@ static func tab_of(route: String) -> String:
 		return route
 	if route == "country":
 		return "map"
-	if route in MORE or route == "search":
+	if route in MORE or route == "search" or route in LegacyPage.MODES or route.begins_with("legacy_term:"):
 		return "more"
 	return "home"
 
@@ -114,6 +115,8 @@ static func title(route: String) -> String:
 		return GoalPage.goal_title(gl) if not gl.is_empty() else Loc.t("goal.title")
 	if route.begins_with("goal_new:"):
 		return Loc.t("goal.new")
+	if route.begins_with("legacy_term:"):
+		return Loc.t("legacy.term_screen")
 	match route:
 		"home":
 			return Loc.t("home.title")

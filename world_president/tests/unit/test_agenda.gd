@@ -144,6 +144,7 @@ func test_election_closes_the_term_in_the_real_loop() -> void:
 	var drafts := AgendaEngine.template_drafts(c, w.globals, "growth", w.day_index)
 	drafts[0]["promise"] = true
 	AgendaEngine.create_plan(c, w.globals, "growth", drafts, w.day_index)
+	LegacyEngine.gallery_path = "user://legacy_gallery_test.json"
 	var r := SimulationRunner.new()
 	for i in 130:
 		r.advance_day(w)
@@ -154,3 +155,5 @@ func test_election_closes_the_term_in_the_real_loop() -> void:
 		check((gl["history"] as Array).size() >= 3, "goal tracked monthly")
 		check_finite(float(gl["history"][-1][1]), "tracked value finite")
 	check_finite(c.approval, "approval finite with the agenda term")
+	var lt: Array = LegacyEngine.st(c)["terms"]
+	check(lt.size() == 1 and float(lt[0]["score"]) >= 0.0, "WORLD LEGACY registered the term")

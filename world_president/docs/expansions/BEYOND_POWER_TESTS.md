@@ -73,3 +73,18 @@ Screenshots also open the cabinet hub, its 6 sub-pages, two minister pages, a me
 | election_closes_the_term_in_the_real_loop | Integration with the real daily loop: an election closes term 1, a new term begins, goals are tracked monthly, approval stays finite. |
 
 Screenshots also open the agenda hub, plan creation with a template, and the 7 sections.
+
+### WORLD LEGACY (`test_legacy.gd`)
+
+| Test | What it checks |
+|---|---|
+| snapshot_is_kept_and_old_saves_are_flagged | The start snapshot holds the 11.2 fields and is never overwritten; an old save starts a limited record without invented history. |
+| no_change_scores_fifty_and_scores_are_bounded | No change = 50 per dimension; extreme changes stay within 0–100. |
+| weights_and_bands | Weights sum to 100%, configured weights are renormalised, band thresholds 95/85/70/55/40/20. |
+| shared_luck_is_not_competence | Growing like every other country gives no relative credit; outgrowing comparable countries does. |
+| end_of_term_spree_lowers_the_fiscal_score | A last-month primary balance 4 p.p. below the term average lowers the fiscal score. |
+| achievements_need_a_sustained_streak | 11 months are not enough, a failed month resets the streak, 12 unlock it with the date, minimum time in office respected. |
+| closing_records_and_continuity | Closing a term changes nothing else in the match, the record has the 11.9 fields, re-election starts a new record, earlier records are never rewritten, gallery without duplicates and split realistic/sandbox. |
+| sandbox_terms_are_flagged | Sandbox options are recorded as advantages and the term goes to the sandbox gallery. |
+
+`test_agenda.election_closes_the_term_in_the_real_loop` also checks that the election registers the WORLD LEGACY term. Screenshots open the 5 legacy pages and the end-of-term screen.

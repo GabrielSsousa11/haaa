@@ -284,6 +284,8 @@ func _make_page(id: String) -> ShellPage:
 		return GoalPage.new().setup(id.substr(5))
 	if id.begins_with("goal_new:"):
 		return GoalEditorPage.new().setup(id.substr(9))
+	if id in LegacyPage.MODES or id.begins_with("legacy_term:"):
+		return LegacyPage.new().setup_mode(id)
 	if id in AgendaPage.MODES:
 		return AgendaPage.new().setup_mode(id)
 	if id == "wcabinet" or id in CabinetPage.SUBPAGES:
@@ -518,6 +520,10 @@ func _on_notification(n: Dictionary) -> void:
 	if c != GameManager.world.player_id and str(n.get("type")) != "world_event":
 		return
 	_toast(NewsPanel.text_for(n), str(n.get("severity", "info")))
+	# WORLD LEGACY 11.11: the end-of-term screen opens by itself (the game pauses).
+	if str(n.get("key", "")) == "legacy.term_closed" and c == GameManager.world.player_id:
+		GameManager.set_speed(0)
+		call_deferred("open_screen", "legacy_term:%d" % int(n.get("args", {}).get("index", 0)))
 
 
 func _toast(text: String, sev: String) -> void:

@@ -352,10 +352,18 @@ func _ready() -> void:
 	AgendaPage.drafts = AgendaEngine.template_drafts(pc, wq.globals, "balanced", wq.day_index)
 	AgendaPage.drafts[0]["promise"] = true
 	routes.append_array(["agenda", "agenda_new", "__make_plan"] + AgendaPage.SUBPAGES)
+	# WORLD LEGACY: one closed term, then the current one.
+	LegacyEngine.gallery_path = "user://legacy_gallery_shot.json"
+	routes.append_array(["__close_term", "legacy"] + LegacyPage.SUBPAGES + ["legacy_term:1"])
 	var n := 4
 	for r in routes:
 		if r == "__make_plan":
 			AgendaEngine.create_plan(pc, wq.globals, AgendaPage.template_id, AgendaPage.drafts, wq.day_index)
+			continue
+		if r == "__close_term":
+			for i in 3:
+				LegacyEngine.step_month(wq, pc)
+			TermService.end_term(wq, pc, "election_won")
 			continue
 		dash.open_screen(r)
 		await _shot("%02d_%s" % [n, str(r).replace(":", "_")])

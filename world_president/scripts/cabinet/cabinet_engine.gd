@@ -396,8 +396,8 @@ static func step_world(w: WorldState) -> Array:
 			if not c.has_elections() and is_player:
 				var t := AgendaEngine.term(c, day)
 				if GoalEngine.month_index(day) - GoalEngine.month_index(int(t["start_day"])) >= AgendaEngine.term_months(c):
-					var rec := AgendaEngine.close_term(w, c, "cycle")
-					evs.append({"kind": "term_closed", "area": "", "cause": "cycle", "args": {"score": float(rec["score"])}})
+					var rec := TermService.end_term(w, c, "cycle")
+					evs.append({"kind": "term_closed", "area": "", "cause": "cycle", "args": {"score": AgendaEngine.score_text(float(rec["legacy"]["score"]))}})
 		if not is_player:
 			_ai_fill_interims(w, c)
 		for ev in evs:

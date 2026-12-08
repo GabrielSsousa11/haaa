@@ -236,8 +236,9 @@ func _monthly(w: WorldState) -> Array:
 				out.append(note("politics", "politics." + outcome, cid, "good" if good else ("info" if outcome == "runoff" else "bad"),
 					_election_args(c)))
 				if outcome in ["election_won", "election_lost", "impeached", "regime_collapse", "term_limit"]:
-					var rec := AgendaEngine.close_term(w, c, outcome)
-					out.append(note("politics", "agenda.term_closed", cid, "info", {"score": AgendaEngine.score_text(float(rec["score"]))}))
+					var rec := TermService.end_term(w, c, outcome)
+					out.append(note("legacy", "legacy.term_closed", cid, "info", {"score": AgendaEngine.score_text(float(rec["legacy"]["score"])),
+						"band": str(rec["legacy"]["band"]), "index": int(rec["legacy"]["index"])}))
 				if outcome == "election_won":
 					ReportService.mark_mandate_start(w)
 				if outcome in ["election_lost", "impeached", "regime_collapse", "term_limit"]:
@@ -268,6 +269,7 @@ func _monthly(w: WorldState) -> Array:
 	# BP3 WORLD CABINET / AGENDA: ministers, proposals and goals (after the
 	# macro month, companies and markets, so they read the month's results).
 	out.append_array(CabinetEngine.step_world(w))
+	out.append_array(TermService.step_month(w))
 	_update_world_aggregates(w, true)
 	return out
 

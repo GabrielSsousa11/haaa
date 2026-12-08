@@ -51,6 +51,16 @@ static func text_for(n: Dictionary) -> String:
 		return Loc.t("news.ai_action", {"country": args["country"], "action": Loc.t("ai.action." + key.substr(3))})
 	if type == "business" or type == "markets":
 		return BizUi.news_text(key, args)
+	if type in ["cabinet", "agenda", "legacy"]:
+		if str(args.get("area", "")) != "":
+			args["area"] = Loc.t("ministry." + str(args["area"]))
+		if str(args.get("cause", "")) != "":
+			args["cause"] = Loc.t("cab.cause." + str(args["cause"]))
+		if args.has("band"):
+			args["band"] = Loc.t("legacy.band." + str(args["band"]))
+		if type == "legacy" and args.has("id"):
+			args["id"] = Loc.t("legacy.ach." + str(args["id"]))
+		return Loc.t(key, args)
 	return Loc.t(key, args)
 
 

@@ -1531,3 +1531,107 @@ advisor.proposals_urgent | {value} proposta(s) ministerial(is) de alta prioridad
 advisor.proposals_urgent.hint | Os ministros identificaram problemas graves com evidências. | Ministers identified serious problems with evidence. | Los ministros identificaron problemas graves con evidencias.
 advisor.proposals_urgent.action | Abrir as propostas: aprovar, simular, revisar, adiar ou rejeitar. | Open the proposals: approve, simulate, revise, postpone or reject. | Abrir las propuestas: aprobar, simular, revisar, aplazar o rechazar.
 """))
+
+# --- WORLD LEGACY (section 11) ---------------------------------------------------------------
+S.update(parse(r"""
+nav.legacy | Meu legado | My legacy | Mi legado
+navdesc.legacy | Avaliação histórica dos seus mandatos | Historical evaluation of your terms | Evaluación histórica de sus mandatos
+nav.legacy_terms | Mandatos anteriores | Previous terms | Mandatos anteriores
+navdesc.legacy_terms | Mandatos desta partida e galeria local | Terms of this match and the local gallery | Mandatos de esta partida y galería local
+nav.legacy_achievements | Conquistas presidenciais | Presidential achievements | Logros presidenciales
+navdesc.legacy_achievements | Resultados sustentados com critérios objetivos | Sustained results with objective criteria | Resultados sostenidos con criterios objetivos
+nav.legacy_compare | Comparação de governos | Compare governments | Comparación de gobiernos
+navdesc.legacy_compare | Dois mandatos lado a lado, por dimensão | Two terms side by side, by dimension | Dos mandatos lado a lado, por dimensión
+nav.legacy_report | Relatório histórico | Historical report | Informe histórico
+navdesc.legacy_report | Indicadores antes e depois de cada mandato | Indicators before and after each term | Indicadores antes y después de cada mandato
+legacy.term_screen | Fim do mandato | End of term | Fin del mandato
+legacy.intro | Seu legado é avaliado por resultados, sustentabilidade e condições iniciais, em comparação com países semelhantes e com o mundo. | Your legacy is judged by results, sustainability and starting conditions, compared with similar countries and the world. | Su legado se evalúa por resultados, sostenibilidad y condiciones iniciales, comparado con países similares y con el mundo.
+legacy.current_term | Mandato atual | Current term | Mandato actual
+legacy.if_ended_today | Se terminasse hoje · {months} meses desde {from} | If it ended today · {months} months since {from} | Si terminara hoy · {months} meses desde {from}
+legacy.of_100 | de 100 · avaliação interna do jogo | out of 100 · internal game rating | de 100 · evaluación interna del juego
+legacy.internal_note | Classificação interna do jogo, calculada pela simulação. Não é metodologia científica de avaliação de governos reais. | Internal game rating computed by the simulation. It is not a scientific method for evaluating real governments. | Clasificación interna del juego, calculada por la simulación. No es una metodología científica de evaluación de gobiernos reales.
+legacy.limited_title | Avaliação a partir da atualização | Evaluation from the update | Evaluación desde la actualización
+legacy.limited_text | Esta partida é anterior ao WORLD LEGACY. A avaliação começa na data da atualização; nenhum resultado anterior foi inventado. | This match predates WORLD LEGACY. The evaluation starts on the update date; no earlier results were invented. | Esta partida es anterior a WORLD LEGACY. La evaluación empieza en la fecha de la actualización; no se inventó ningún resultado anterior.
+legacy.limited_short | avaliação parcial | partial evaluation | evaluación parcial
+legacy.context_title | Contexto | Context | Contexto
+legacy.ctx_growth | Crescimento anual: seu país {mine}; países comparáveis {peers}; mundo {world}. | Annual growth: your country {mine}; comparable countries {peers}; world {world}. | Crecimiento anual: su país {mine}; países comparables {peers}; mundo {world}.
+legacy.ctx_note | Crescer junto com um boom mundial vale pouco; manter crescimento numa recessão mundial vale mais. | Growing along with a world boom is worth little; holding up growth in a world recession is worth more. | Crecer junto con un auge mundial vale poco; mantener el crecimiento en una recesión mundial vale más.
+legacy.method | Cada indicador: melhoria = direção × (final − inicial) / escala plausível do período, limitada (tanh). Indicadores mensais usam a média do mandato junto com o valor final. Pesos: economia 20%, fiscal 15%, social 20%, infraestrutura 10%, indústria e tecnologia 10%, diplomacia 10%, segurança 5%, instituições 5%, metas 5%. | Each indicator: improvement = direction × (final − initial) / plausible scale for the period, bounded (tanh). Monthly indicators use the term average together with the final value. Weights: economy 20%, fiscal 15%, social 20%, infrastructure 10%, industry and technology 10%, diplomacy 10%, security 5%, institutions 5%, goals 5%. | Cada indicador: mejora = dirección × (final − inicial) / escala plausible del período, limitada (tanh). Los indicadores mensuales usan la media del mandato junto con el valor final. Pesos: economía 20%, fiscal 15%, social 20%, infraestructura 10%, industria y tecnología 10%, diplomacia 10%, seguridad 5%, instituciones 5%, metas 5%.
+legacy.dim.economy | Economia | Economy | Economía
+legacy.dim.fiscal | Responsabilidade fiscal | Fiscal responsibility | Responsabilidad fiscal
+legacy.dim.social | Desenvolvimento social | Social development | Desarrollo social
+legacy.dim.infrastructure | Infraestrutura | Infrastructure | Infraestructura
+legacy.dim.industry_tech | Indústria e tecnologia | Industry and technology | Industria y tecnología
+legacy.dim.diplomacy | Diplomacia | Diplomacy | Diplomacia
+legacy.dim.security | Segurança | Security | Seguridad
+legacy.dim.institutional | Qualidade institucional | Institutional quality | Calidad institucional
+legacy.dim.goals | Cumprimento de metas | Goal fulfilment | Cumplimiento de metas
+legacy.band.exceptional | Legado excepcional | Exceptional legacy | Legado excepcional
+legacy.band.high | Governo de alto desempenho | High-performing government | Gobierno de alto desempeño
+legacy.band.successful | Governo bem-sucedido | Successful government | Gobierno exitoso
+legacy.band.moderate | Governo de desempenho moderado | Moderately performing government | Gobierno de desempeño moderado
+legacy.band.struggling | Governo com dificuldades | Struggling government | Gobierno con dificultades
+legacy.band.low | Governo de baixo desempenho | Low-performing government | Gobierno de bajo desempeño
+legacy.band.crisis | Governo em crise | Government in crisis | Gobierno en crisis
+legacy.term_title | Mandato {n} — {country} | Term {n} — {country} | Mandato {n} — {country}
+legacy.sandbox | sandbox | sandbox | sandbox
+legacy.with_advantages | com vantagens de modo | with mode advantages | con ventajas de modo
+legacy.terms_intro | Cada mandato encerrado gera um registro que nunca é reescrito. A reeleição inicia um novo registro. | Each finished term produces a record that is never rewritten. Re-election starts a new record. | Cada mandato cerrado genera un registro que nunca se reescribe. La reelección inicia un nuevo registro.
+legacy.no_terms | Nenhum mandato encerrado nesta partida. | No term has ended in this match. | Ningún mandato cerrado en esta partida.
+legacy.gallery | Galeria presidencial | Presidential gallery | Galería presidencial
+legacy.realistic_only | Somente partidas realistas | Realistic matches only | Solo partidas realistas
+legacy.gallery_empty | A galeria está vazia. | The gallery is empty. | La galería está vacía.
+legacy.gallery_note | A galeria fica salva neste aparelho e reúne mandatos de todas as partidas. Partidas sandbox e opções que facilitam o jogo são identificadas. O jogo não tem vantagens pagas. | The gallery is stored on this device and gathers terms from all matches. Sandbox matches and options that make the game easier are flagged. The game has no paid advantages. | La galería se guarda en este dispositivo y reúne mandatos de todas las partidas. Se identifican las partidas sandbox y las opciones que facilitan el juego. El juego no tiene ventajas pagadas.
+legacy.ach_intro | Cada conquista exige critérios objetivos mantidos sem interrupção por um período mínimo, a partir do início do mandato. Resultados temporários não contam. | Each achievement requires objective criteria held without interruption for a minimum period, from the start of the term. Temporary results do not count. | Cada logro exige criterios objetivos mantenidos sin interrupción durante un período mínimo, desde el inicio del mandato. Los resultados temporales no cuentan.
+legacy.ach_on | Obtida em {date} (mandato {term}) | Obtained on {date} (term {term}) | Obtenido el {date} (mandato {term})
+legacy.ach_streak | Condição mantida há {n} de {need} meses | Condition held for {n} of {need} months | Condición mantenida {n} de {need} meses
+legacy.ach.energy_independence | Independência energética | Energy independence | Independencia energética
+legacy.ach.energy_independence.desc | Dependência energética de no máximo 5% por 12 meses seguidos, partindo de mais de 15%. Mínimo de 12 meses de mandato. | Energy dependency at most 5% for 12 months in a row, starting above 15%. At least 12 months in office. | Dependencia energética de como máximo 5% durante 12 meses seguidos, partiendo de más del 15%. Mínimo 12 meses de mandato.
+legacy.ach.rapid_industrialization | Industrialização acelerada | Rapid industrialisation | Industrialización acelerada
+legacy.ach.rapid_industrialization.desc | Produção industrial 20% acima do início do mandato por 12 meses seguidos. Mínimo de 24 meses de mandato. | Industrial output 20% above the start of the term for 12 months in a row. At least 24 months in office. | Producción industrial 20% por encima del inicio del mandato durante 12 meses seguidos. Mínimo 24 meses de mandato.
+legacy.ach.economic_stability | Estabilidade econômica | Economic stability | Estabilidad económica
+legacy.ach.economic_stability.desc | Inflação a até 1,5 p.p. da meta, crescimento positivo e desemprego sem alta acima de 1 p.p., por 24 meses seguidos. | Inflation within 1.5 p.p. of target, positive growth and unemployment not up by more than 1 p.p., for 24 months in a row. | Inflación a menos de 1,5 p.p. de la meta, crecimiento positivo y desempleo sin subir más de 1 p.p., durante 24 meses seguidos.
+legacy.ach.sustainable_debt_reduction | Redução sustentável da dívida | Sustainable debt reduction | Reducción sostenible de la deuda
+legacy.ach.sustainable_debt_reduction.desc | Dívida 8 p.p. do PIB abaixo do início (que era acima de 30%), com saldo primário médio não negativo, por 12 meses seguidos. Mínimo de 24 meses. | Debt 8 p.p. of GDP below the start (which was above 30%), with a non-negative average primary balance, for 12 months in a row. At least 24 months. | Deuda 8 p.p. del PIB por debajo del inicio (que superaba el 30%), con saldo primario medio no negativo, durante 12 meses seguidos. Mínimo 24 meses.
+legacy.ach.poverty_reduction | Redução da pobreza | Poverty reduction | Reducción de la pobreza
+legacy.ach.poverty_reduction.desc | Pobreza 25% menor que no início do mandato por 12 meses seguidos. Mínimo de 18 meses. | Poverty 25% lower than at the start of the term for 12 months in a row. At least 18 months. | Pobreza 25% menor que al inicio del mandato durante 12 meses seguidos. Mínimo 18 meses.
+legacy.ach.infrastructure_expansion | Expansão da infraestrutura | Infrastructure expansion | Expansión de la infraestructura
+legacy.ach.infrastructure_expansion.desc | Pelo menos 2 megaprojetos concluídos no mandato e transporte 5% melhor, por 6 meses seguidos. | At least 2 megaprojects completed in the term and transport 5% better, for 6 months in a row. | Al menos 2 megaproyectos concluidos en el mandato y transporte 5% mejor, durante 6 meses seguidos.
+legacy.ach.private_investment_growth | Crescimento do investimento privado | Private investment growth | Crecimiento de la inversión privada
+legacy.ach.private_investment_growth.desc | Taxa de investimento 2 p.p. do PIB acima do início por 12 meses seguidos. Mínimo de 18 meses. | Investment rate 2 p.p. of GDP above the start for 12 months in a row. At least 18 months. | Tasa de inversión 2 p.p. del PIB por encima del inicio durante 12 meses seguidos. Mínimo 18 meses.
+legacy.ach.technology_leadership | Liderança tecnológica | Technological leadership | Liderazgo tecnológico
+legacy.ach.technology_leadership.desc | Entre os 10% mais avançados do mundo em tecnologia, e acima do início do mandato, por 12 meses seguidos. | Among the top 10% of the world in technology, and above the start of the term, for 12 months in a row. | Entre el 10% más avanzado del mundo en tecnología, y por encima del inicio del mandato, durante 12 meses seguidos.
+legacy.ach.plan_fulfilment | Cumprimento do plano de governo | Government plan fulfilled | Cumplimiento del plan de gobierno
+legacy.ach.plan_fulfilment.desc | Pelo menos 75% das metas de um plano com 4 ou mais metas cumpridas. Mínimo de 12 meses. | At least 75% of the goals of a plan with 4 or more goals met. At least 12 months. | Al menos el 75% de las metas de un plan con 4 o más metas cumplidas. Mínimo 12 meses.
+legacy.ach.economic_recovery | Recuperação econômica | Economic recovery | Recuperación económica
+legacy.ach.economic_recovery.desc | Depois de uma recessão no mandato, crescimento de 2% ou mais com PIB acima do nível anterior, por 12 meses seguidos. | After a recession in the term, growth of 2% or more with GDP above its earlier level, for 12 months in a row. | Tras una recesión en el mandato, crecimiento del 2% o más con PIB por encima del nivel anterior, durante 12 meses seguidos.
+legacy.ach.efficient_management | Gestão eficiente | Efficient management | Gestión eficiente
+legacy.ach.efficient_management.desc | Desempenho médio do gabinete de 65/100 ou mais sem aumentar a despesa pública acima de 2 p.p. do PIB, por 12 meses seguidos. | Average cabinet performance of 65/100 or more without raising public spending by over 2 p.p. of GDP, for 12 months in a row. | Desempeño medio del gabinete de 65/100 o más sin aumentar el gasto público más de 2 p.p. del PIB, durante 12 meses seguidos.
+legacy.ach.sustainable_development | Desenvolvimento sustentável | Sustainable development | Desarrollo sostenible
+legacy.ach.sustainable_development.desc | Emissões 10% abaixo do início com crescimento médio de 1,5% ou mais, por 12 meses seguidos. Mínimo de 24 meses. | Emissions 10% below the start with average growth of 1.5% or more, for 12 months in a row. At least 24 months. | Emisiones 10% por debajo del inicio con crecimiento medio del 1,5% o más, durante 12 meses seguidos. Mínimo 24 meses.
+legacy.compare_intro | Compare dois mandatos desta partida, da galeria ou o mandato atual. | Compare two terms from this match, the gallery or the current term. | Compare dos mandatos de esta partida, de la galería o el mandato actual.
+legacy.compare_empty | Escolha dois mandatos. | Choose two terms. | Elija dos mandatos.
+legacy.mixed_modes | Um dos mandatos é de uma partida sandbox; a comparação não é equivalente. | One of the terms is from a sandbox match; the comparison is not like for like. | Uno de los mandatos es de una partida sandbox; la comparación no es equivalente.
+legacy.total | Pontuação geral | Overall score | Puntuación general
+legacy.diff | Diferença {value} | Difference {value} | Diferencia {value}
+legacy.report_intro | Resumo de cada mandato desta partida, com indicadores no início e no fim. | Summary of each term of this match, with indicators at the start and the end. | Resumen de cada mandato de esta partida, con indicadores al inicio y al final.
+legacy.report_line | {from} – {to} ({months} meses). Encerramento: {reason}. Pontuação {score}/100: {band}. | {from} – {to} ({months} months). End: {reason}. Score {score}/100: {band}. | {from} – {to} ({months} meses). Cierre: {reason}. Puntuación {score}/100: {band}.
+legacy.report_ach | Conquistas: {list} | Achievements: {list} | Logros: {list}
+legacy.before_after | Antes e depois | Before and after | Antes y después
+legacy.sandbox_title | Partida sandbox ou com opções que facilitam o jogo | Sandbox match or with options that make the game easier | Partida sandbox o con opciones que facilitan el juego
+legacy.adv.extra_reserves_usd_bn | Reservas extras no início | Extra reserves at the start | Reservas extra al inicio
+legacy.adv.instant_construction | Construção instantânea | Instant construction | Construcción instantánea
+legacy.adv.no_budget_limits | Sem limites orçamentários | No budget limits | Sin límites presupuestarios
+legacy.adv.no_random_events | Sem eventos aleatórios | No random events | Sin eventos aleatorios
+legacy.adv.no_elections | Sem eleições | No elections | Sin elecciones
+legacy.plan_score | Plano de governo | Government plan | Plan de gobierno
+legacy.promises_kept | Promessas cumpridas | Promises kept | Promesas cumplidas
+legacy.projects_done | Projetos concluídos | Projects completed | Proyectos concluidos
+legacy.investments | Investimentos atraídos | Investments attracted | Inversiones atraídas
+legacy.highlights | Principais conquistas | Main achievements | Principales logros
+legacy.difficulties | Principais dificuldades | Main difficulties | Principales dificultades
+legacy.crises_months | {n} meses de crise | {n} months of crisis | {n} meses de crisis
+legacy.projects_list | Megaprojetos concluídos: {list} | Megaprojects completed: {list} | Megaproyectos concluidos: {list}
+legacy.term_closed | Mandato {index} encerrado: {score} — {band}. | Term {index} ended: {score} — {band}. | Mandato {index} cerrado: {score} — {band}.
+news.legacy_achievement | Conquista presidencial: {id}. | Presidential achievement: {id}. | Logro presidencial: {id}.
+"""))

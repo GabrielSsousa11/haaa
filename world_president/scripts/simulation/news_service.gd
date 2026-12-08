@@ -15,6 +15,7 @@ const TYPE_CATEGORY := {
 	"foreign_politics": "international", "infra": "economy", "politics": "politics", "program_end": "society",
 	"report": "economy", "resources": "markets", "tech": "technology", "world_event": "international",
 	"market": "markets", "action": "politics", "business": "economy", "markets": "markets",
+	"cabinet": "politics", "agenda": "politics", "legacy": "politics",
 }
 const EVENT_CATEGORY := {
 	"economic": "economy", "political": "politics", "social": "society", "health": "health", "climate": "environment",

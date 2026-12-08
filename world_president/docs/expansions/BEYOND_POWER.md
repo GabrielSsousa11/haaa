@@ -292,3 +292,33 @@ Files: `scripts/agenda/agenda_engine.gd` (plans, terms, promises), `scripts/agen
 **Terms.** An election result (won, lost, term limit, impeachment, regime collapse) closes the term: open plan goals are graded with their current progress, the record (dates, reason, score by category, goal counts, promises kept/partial/broken, credibility) is appended and never rewritten, and a new term starts (re-election = new record). Countries without elections review the plan every 4 years.
 
 **Interface (10.11).** Government → Plano de governo: invitation for a new term, plan performance, credibility, goals at risk, and the sections Plano de governo, Promessas eleitorais, Metas econômicas, Metas sociais, Metas ministeriais, Histórico and Avaliação do mandato. Each goal has a progress bar, a dedicated page and ADVISOR alerts (goal at risk / late, promise at risk, revision requested by a minister, urgent proposals, new term without a plan), each with evidence and a shortcut to the goal.
+
+## WORLD LEGACY (section 11)
+
+Files: `scripts/legacy/{legacy_engine,legacy_achievements,term_service}.gd`, `scripts/ui/pages/legacy/legacy_page.gd`, `scripts/ui/components/legacy_score_card.gd`, `tests/unit/test_legacy.gd`.
+
+**Snapshot (11.2).** At the start of every term (and of a new match) `LegacyEngine.begin_term` captures real GDP, GDP per capita, inflation, unemployment, debt, primary balance, poverty, inequality, HDI, industrial capacity and output, energy capacity, transport, crime, market access, treaties, approval, stability, corruption and the plan id, plus the comparable countries and world GDP at that moment. The snapshot is never overwritten. A save from before the expansion starts a record at the update date marked `limited` ("avaliação parcial"); no earlier history is invented.
+
+**Dimensions (11.3–11.4).** Nine dimensions, 0–100 each (50 = no change), weights economy 20, fiscal 15, social 20, infrastructure 10, industry & technology 10, diplomacy 10, security 5, institutional 5, goals 5 — configurable in `globals["legacy_weights"]` (renormalised to 100%). For each indicator `melhoria = direção × (final − inicial) / (escala_anual × max(anos, 1))`, passed through `tanh`, so no score explodes and short terms are not hypersensitive. Ideologically neutral: only outcomes are measured (no policy instrument scores by itself).
+- Economy: growth relative to the 8 countries with the closest GDP per capita (45%), unemployment/investment/productivity (35%), average inflation above target (−20%), world context (10%).
+- Fiscal: debt, primary balance, spending efficiency; penalty when the last primary balance is more than 1 p.p. below the term average (end-of-term spending spree), and for default.
+- Social: poverty, inequality, health coverage, education, housing and HDI.
+- Infrastructure: transport, energy, sanitation, ports, hospitals, plus completed megaprojects.
+- Institutional: stability, corruption and average approval.
+- Goals: the WORLD AGENDA plan score of the term (neutral without a plan).
+
+**Context (11.5).** `relativo = tanh((crescimento_país − crescimento_pares) / 2 p.p.)`. Growing with a world boom gives no credit; holding up in a world recession or under recorded external shocks gives some.
+
+**Sustainability (11.6).** Monthly averages of growth, inflation, unemployment, primary balance, debt, approval and investment are accumulated; "final" values use `0,5 × final + 0,5 × média do mandato`.
+
+**Score (11.7).** `legado = Σ(peso × nota)`. Bands 95 exceptional, 85 high, 70 successful, 55 moderate, 40 struggling, 20 low, below 20 crisis — always shown as an internal game rating, not a scientific method.
+
+**Achievements (11.8).** 12 achievements (energy independence, rapid industrialisation, economic stability, sustainable debt reduction, poverty reduction, infrastructure expansion, private investment growth, technology leadership, plan fulfilment, economic recovery, efficient management, sustainable development). Each has objective criteria relative to the start of the term (prerequisite), a minimum time in office, a monthly streak that resets when the condition fails (sustainability) and the date obtained. The existing match achievements (Mais → Conquistas) are unchanged.
+
+**Gallery (11.9).** `user://legacy_gallery.json` on the device, up to 60 terms across matches: country, ruler, dates, duration, reason, score, band, dimension scores, highlights, difficulties, achievements, completed projects, promises, crisis months, start/end indicators, mode and the sandbox options that make the game easier (there are no paid advantages). Realistic and sandbox terms are listed separately.
+
+**Continuity (11.10).** `TermService.end_term` is the single end-of-term path (elections and the 4-year review of countries without elections): AGENDA grades the plan, LEGACY registers the term and the gallery, both start a new record. A test checks that the rest of the match is byte-identical before and after.
+
+**Interface (11.11).** Mais → Meu legado (current term "if it ended today", context, method), Mandatos anteriores (this match + gallery), Conquistas presidenciais, Comparação de governos, Relatório histórico. The end-of-term screen opens automatically (game paused) with score, band, dimension bars, before/after indicators, plan, promises, projects, investments, highlights and difficulties.
+
+**Performance.** One monthly step for the player only (averages and 12 checks; technology rank reads 195 values). Term records hold two snapshots of ~35 values plus 195 GDP values for the world context.

@@ -244,3 +244,10 @@ The details are in `docs/expansions/BEYOND_POWER*.md`.
 - Term evaluation weighted by category; terms closed by elections are recorded and never rewritten.
 - Government → Plano de governo with the 7 sections of 10.11; ADVISOR alerts for goals, promises, revision requests and urgent proposals.
 - Tests: 7 new (test_agenda).
+
+### BEYOND POWER F9 — WORLD LEGACY (section 11)
+- Term snapshot (never overwritten; old saves start a flagged partial record), 9 weighted dimensions with bounded normalisation, comparison with similar countries and the world, term averages against end-of-term sprees.
+- Bands as internal game ratings; 12 presidential achievements with criteria, prerequisites, minimum period, sustained streaks and dates.
+- Local presidential gallery (realistic vs sandbox, mode advantages flagged); single end-of-term path (TermService) that preserves the whole match.
+- Mais → Meu legado, Mandatos anteriores, Conquistas presidenciais, Comparação de governos, Relatório histórico; automatic end-of-term screen.
+- Tests: 8 new (test_legacy).
