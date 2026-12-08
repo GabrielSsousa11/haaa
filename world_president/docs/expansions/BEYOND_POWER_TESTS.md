@@ -39,3 +39,23 @@ The visual tests (`tests/smoke/screenshot.gd`) now also open the business hub, t
 | compare_and_studies | Up to 3 proposals are compared with pros/cons/cost and no winner; studies can be saved, listed and deleted, and live outside the match. |
 
 Screenshots also open the forecast hub (two saved studies), a finished result and a comparison.
+
+### WORLD CABINET and goals (`test_cabinet.gd`)
+
+| Test | What it checks |
+|---|---|
+| neutral_factors_reproduce_the_previous_formula | Regression: with neutral factors the new efficiency equals `0.7 + 0.6·competência` for every ministry. |
+| efficiency_is_bounded | Every factor stays within 0.85–1.1, the product within 0..1 and the multiplier within 0.7–1.3; 10× the budget adds less than 0.05. |
+| cabinet_never_takes_forbidden_decisions | 14 months of cabinet steps leave the world byte-identical outside the cabinet storage; proposals wait for the president. |
+| resignation_needs_a_cause_and_respects_the_cooldown | No resignation in a content cabinet; with budget cuts and low satisfaction one minister resigns for "budget_cuts", an interim takes over and the 180-day cooldown stops a second one. |
+| evaluation_rewards_results_not_spending | Same results with 50% more money score lower. |
+| proposal_lifecycle | Adjust (cost follows scale, 50–150%), postpone and return, revision (smaller version), approve through the legislative route, reject, no double decision. |
+| proposals_expire_without_immediate_recreation | Expired proposals are not raised again right away. |
+| meetings | Positions for every participant, no decision creates nothing, cooldowns, the chosen option is a pending proposal, individual meeting raises trust. |
+| progress_formulas | 10.5: unemployment 8 → 6 with target 5 = 66.67%; increase; exceeding/negative kept internally and clamped when shown; no division by zero. |
+| maintenance_goal_uses_compliant_periods | 10.6: progress = share of compliant periods; ceiling for lower-is-better indicators. |
+| plan_score_is_normalised_by_category | 10.10: five trivial goals do not outweigh one failed goal in another category (score 50). |
+| revision_keeps_the_original_and_costs_credibility | 10.9: original kept and revision recorded; an unjustified revision of a promise costs double; a justified one costs nothing. |
+| new_goal_risk_uses_feasibility_before_a_trend_exists | Without 3 months of history the risk comes from the feasibility class, not "100%". |
+
+Screenshots also open the cabinet hub, its 6 sub-pages, two minister pages, a meeting, the goal editor, a goal and a proposal.

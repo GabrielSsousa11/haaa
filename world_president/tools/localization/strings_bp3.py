@@ -910,3 +910,501 @@ forecast.adv.approval | A aprovação do governo varia {value}. | Government app
 forecast.adv.depends | O resultado muda bastante entre os cenários: depende das condições externas. | The result varies widely across scenarios: it depends on external conditions. | El resultado cambia bastante entre escenarios: depende de las condiciones externas.
 forecast.adv.not_guaranteed | Estas são projeções, não garantias. O resultado real pode ser melhor ou pior. | These are projections, not guarantees. The real outcome may be better or worse. | Son proyecciones, no garantías. El resultado real puede ser mejor o peor.
 """))
+
+# --- WORLD CABINET (section 9) ---
+S.update(parse(r"""
+nav.wcabinet | Gabinete presidencial | Presidential cabinet | Gabinete presidencial
+navdesc.wcabinet | Ministros, propostas, reuniões, metas e avaliações | Ministers, proposals, meetings, goals and evaluations | Ministros, propuestas, reuniones, metas y evaluaciones
+nav.cabinet_ministers | Ministros | Ministers | Ministros
+navdesc.cabinet_ministers | Cartões com competência, desempenho e confiança | Cards with competence, performance and trust | Tarjetas con competencia, desempeño y confianza
+nav.cabinet_proposals | Propostas pendentes | Pending proposals | Propuestas pendientes
+navdesc.cabinet_proposals | Problemas que os ministros identificaram e as medidas sugeridas | Problems ministers found and the measures they suggest | Problemas que los ministros detectaron y las medidas sugeridas
+nav.cabinet_meetings | Reuniões | Meetings | Reuniones
+navdesc.cabinet_meetings | Reuniões econômicas, fiscais, de infraestrutura, desenvolvimento, emergência e metas | Economic, fiscal, infrastructure, development, emergency and goal meetings | Reuniones económicas, fiscales, de infraestructura, desarrollo, emergencia y metas
+nav.cabinet_goals | Metas ministeriais | Ministerial goals | Metas ministeriales
+navdesc.cabinet_goals | Metas de cada ministro, com prazo, orçamento e risco | Each minister's goals, with deadline, budget and risk | Metas de cada ministro, con plazo, presupuesto y riesgo
+nav.cabinet_evaluations | Avaliações | Evaluations | Evaluaciones
+navdesc.cabinet_evaluations | Avaliação trimestral por resultados e uso de recursos | Quarterly evaluation by results and use of resources | Evaluación trimestral por resultados y uso de recursos
+nav.cabinet_appointments | Histórico de nomeações | Appointment history | Historial de nombramientos
+navdesc.cabinet_appointments | Quem ocupou cada ministério e por quê | Who held each ministry and why | Quién ocupó cada ministerio y por qué
+cab.intro | Os ministros são personagens fictícios. Eles analisam problemas e apresentam propostas; você decide. Não há piloto automático: nada muda sem a sua aprovação e o trâmite normal. | Ministers are fictional characters. They analyse problems and present proposals; you decide. There is no autopilot: nothing changes without your approval and the normal process. | Los ministros son personajes ficticios. Analizan problemas y presentan propuestas; usted decide. No hay piloto automático: nada cambia sin su aprobación y el trámite normal.
+cab.limits_note | Ministros só executam o orçamento autorizado da própria área. Impostos, leis, conflitos, dívida extraordinária, novos programas sociais, privatizações, política monetária, tratados estratégicos e megaprojetos dependem sempre de você e das instituições. | Ministers only execute their area's authorised budget. Taxes, laws, conflicts, extraordinary debt, new social programmes, privatisations, monetary policy, strategic treaties and megaprojects always depend on you and the institutions. | Los ministros solo ejecutan el presupuesto autorizado de su área. Impuestos, leyes, conflictos, deuda extraordinaria, nuevos programas sociales, privatizaciones, política monetaria, tratados estratégicos y megaproyectos dependen siempre de usted y de las instituciones.
+cab.avg_efficiency | Eficiência média | Average efficiency | Eficiencia media
+cab.avg_performance | Desempenho médio | Average performance | Desempeño medio
+cab.pending_props | Propostas pendentes | Pending proposals | Propuestas pendientes
+cab.crises | Ministros insatisfeitos | Dissatisfied ministers | Ministros insatisfechos
+cab.recent | Acontecimentos recentes no gabinete | Recent cabinet events | Hechos recientes en el gabinete
+cab.office | Ministro(a) — {area} | Minister — {area} | Ministro(a) — {area}
+cab.interim | Interino | Interim | Interino
+cab.interim_desc | Ocupa o cargo após uma renúncia, com competência reduzida, até você nomear um titular. | Holds the office after a resignation, with reduced competence, until you appoint a permanent minister. | Ocupa el cargo tras una renuncia, con competencia reducida, hasta que usted nombre a un titular.
+cab.unhappy | Insatisfeito | Dissatisfied | Insatisfecho
+cab.performance | Desempenho | Performance | Desempeño
+cab.trust | Confiança | Trust | Confianza
+cab.pending | Propostas | Proposals | Propuestas
+cab.table | Tabela de ministérios | Ministries table | Tabla de ministerios
+cab.table_desc | Visão compacta com lealdade e risco de escândalo | Compact view with loyalty and scandal risk | Vista compacta con lealtad y riesgo de escándalo
+cab.proposals_intro | Cada proposta traz o problema, as evidências e as medidas. Aprovar envia a medida ao trâmite normal (Congresso, decreto ou estudo de projeto). | Each proposal shows the problem, the evidence and the measures. Approving sends the measure through the normal process (Congress, decree or project study). | Cada propuesta muestra el problema, las evidencias y las medidas. Aprobar envía la medida al trámite normal (Congreso, decreto o estudio de proyecto).
+cab.no_proposals | Nenhuma proposta pendente. | No pending proposals. | Ninguna propuesta pendiente.
+cab.decided | Decididas recentemente | Recently decided | Decididas recientemente
+cab.cost_year | {value}/ano | {value}/year | {value}/año
+cab.no_direct_cost | sem custo direto | no direct cost | sin costo directo
+cab.priority.1 | Prioridade baixa | Low priority | Prioridad baja
+cab.priority.2 | Prioridade média | Medium priority | Prioridad media
+cab.priority.3 | Prioridade alta | High priority | Prioridad alta
+cab.pstatus.pending | Pendente | Pending | Pendiente
+cab.pstatus.postponed | Adiada | Postponed | Aplazada
+cab.pstatus.revision | Em revisão | Under revision | En revisión
+cab.pstatus.submitted | Aprovada e encaminhada | Approved and sent on | Aprobada y enviada
+cab.pstatus.rejected | Recusada | Rejected | Rechazada
+cab.pstatus.expired | Expirada sem resposta | Expired without answer | Vencida sin respuesta
+cab.meetings_intro | Cada ministro apresenta uma posição baseada nos dados. As posições podem divergir; a escolha é sua e tem consequências na confiança e na satisfação dos ministros. | Each minister presents a position based on the data. Positions may differ; the choice is yours and affects the ministers' trust and satisfaction. | Cada ministro presenta una posición basada en los datos. Las posiciones pueden diferir; la elección es suya y afecta la confianza y satisfacción de los ministros.
+cab.meet.economic | Reunião econômica | Economic meeting | Reunión económica
+cab.meet.fiscal | Reunião fiscal | Fiscal meeting | Reunión fiscal
+cab.meet.infrastructure | Reunião de infraestrutura | Infrastructure meeting | Reunión de infraestructura
+cab.meet.development | Reunião de desenvolvimento | Development meeting | Reunión de desarrollo
+cab.meet.emergency | Reunião de emergência | Emergency meeting | Reunión de emergencia
+cab.meet.goals | Reunião de avaliação de metas | Goal review meeting | Reunión de evaluación de metas
+cab.meet.individual | Reunião individual | One-to-one meeting | Reunión individual
+cab.meet.desc.economic | Fazenda, Indústria e Relações Exteriores: crescimento, preços, emprego e investimento. | Finance, Industry and Foreign Affairs: growth, prices, jobs and investment. | Hacienda, Industria y Relaciones Exteriores: crecimiento, precios, empleo e inversión.
+cab.meet.desc.fiscal | Fazenda e os ministérios que mais gastam: saldo, dívida e prioridades do orçamento. | Finance and the biggest spenders: balance, debt and budget priorities. | Hacienda y los ministerios que más gastan: saldo, deuda y prioridades del presupuesto.
+cab.meet.desc.infrastructure | Infraestrutura, Energia e Fazenda: obras, logística e energia. | Infrastructure, Energy and Finance: works, logistics and energy. | Infraestructura, Energía y Hacienda: obras, logística y energía.
+cab.meet.desc.development | Indústria, Ciência, Educação e Social: produção, pesquisa, educação e pobreza. | Industry, Science, Education and Social: output, research, education and poverty. | Industria, Ciencia, Educación y Social: producción, investigación, educación y pobreza.
+cab.meet.desc.emergency | Só pode ser convocada durante uma emergência real (energia, dívida, inflação, recessão ou epidemia). | Can only be called during a real emergency (energy, debt, inflation, recession or epidemic). | Solo puede convocarse durante una emergencia real (energía, deuda, inflación, recesión o epidemia).
+cab.meet.desc.goals | Ministros com metas em andamento apresentam a situação de cada uma. | Ministers with goals under way report on each one. | Los ministros con metas en curso presentan la situación de cada una.
+cab.meet.available | Emergência | Emergency | Emergencia
+cab.meet.no_emergency | Não há emergência no momento. | There is no emergency right now. | No hay emergencia en este momento.
+cab.meet.no_goals | Nenhum ministro tem metas em andamento. | No minister has goals under way. | Ningún ministro tiene metas en curso.
+cab.meet.recent | Reunião recente: disponível novamente em {days} dias. | Recent meeting: available again in {days} days. | Reunión reciente: disponible de nuevo en {days} días.
+cab.past_meetings | Reuniões anteriores | Past meetings | Reuniones anteriores
+cab.no_meetings | Nenhuma reunião realizada. | No meetings held. | Ninguna reunión realizada.
+cab.meet.no_choice | Nenhuma decisão. | No decision. | Ninguna decisión.
+cab.meet.chose | Seguiu a posição de {area}. | Followed {area}'s position. | Siguió la posición de {area}.
+cab.meet.follow | Seguir a proposta de {area} | Follow {area}'s proposal | Seguir la propuesta de {area}
+cab.meet.no_decision | Encerrar sem decisão | Close without a decision | Cerrar sin decisión
+cab.meet.note | A opção escolhida vira uma proposta pendente: ainda precisa ser aprovada e seguir o trâmite normal. Quem teve a posição seguida ganha confiança; quem pedia outra coisa fica um pouco menos satisfeito. | The chosen option becomes a pending proposal: it still has to be approved and go through the normal process. The minister whose position was followed gains trust; those who asked for something else become slightly less satisfied. | La opción elegida se convierte en una propuesta pendiente: aún debe aprobarse y seguir el trámite normal. Quien vio su posición seguida gana confianza; quienes pedían otra cosa quedan algo menos satisfechos.
+cab.meet.individual_intro | Uma conversa individual por ministro a cada 60 dias. | One individual conversation per minister every 60 days. | Una conversación individual por ministro cada 60 días.
+cab.meet.opt.confidence | Expressar confiança | Express confidence | Expresar confianza
+cab.meet.opt.demand_results | Cobrar resultados | Demand results | Exigir resultados
+cab.meet.opt.review_goals | Rever metas atrasadas | Review late goals | Revisar metas atrasadas
+cab.meet.opt_desc.confidence | Mais confiança e satisfação do ministro. | More trust and satisfaction for the minister. | Más confianza y satisfacción del ministro.
+cab.meet.opt_desc.demand_results | Mais alinhamento com o governo, menos satisfação. | Closer alignment with the government, less satisfaction. | Más alineación con el gobierno, menos satisfacción.
+cab.meet.opt_desc.review_goals | Marca as metas em risco do ministro para revisão. | Flags the minister's goals at risk for revision. | Marca las metas en riesgo del ministro para revisión.
+cab.briefing | Situação | Briefing | Situación
+cab.positions | Posições dos ministros | Ministers' positions | Posiciones de los ministros
+cab.decision | Sua decisão | Your decision | Su decisión
+cab.conflict | Diverge da Fazenda | Disagrees with Finance | Discrepa de Hacienda
+cab.stance.restrain | Recomenda limitar gastos e preservar as contas públicas. | Recommends limiting spending and protecting public finances. | Recomienda limitar el gasto y preservar las cuentas públicas.
+cab.stance.stimulus | Recomenda ampliar investimentos para recuperar o crescimento. | Recommends more investment to restore growth. | Recomienda ampliar las inversiones para recuperar el crecimiento.
+cab.stance.steady | Considera a área estável e não pede novas medidas agora. | Considers the area stable and asks for no new measures now. | Considera el área estable y no pide nuevas medidas ahora.
+cab.stance.expand | Pede mais recursos ou investimento para a área. | Asks for more resources or investment for the area. | Pide más recursos o inversión para el área.
+cab.stance.act | Recomenda uma ação do governo na área. | Recommends a government action in the area. | Recomienda una acción del gobierno en el área.
+cab.stance_on | Problema: {problem}. | Problem: {problem}. | Problema: {problem}.
+cab.emerg.energy | Emergência energética | Energy emergency | Emergencia energética
+cab.emerg.debt | Crise da dívida | Debt crisis | Crisis de deuda
+cab.emerg.inflation | Inflação descontrolada | Runaway inflation | Inflación descontrolada
+cab.emerg.recession | Recessão | Recession | Recesión
+cab.emerg.epidemic | Epidemia | Epidemic | Epidemia
+cab.goals_intro | Metas definidas para os ministros. O responsável é avaliado pelo progresso, e metas em risco podem gerar pedidos de recursos ou de revisão. | Goals set for ministers. The person in charge is judged by progress, and goals at risk can lead to requests for resources or revision. | Metas definidas para los ministros. El responsable es evaluado por el progreso, y las metas en riesgo pueden generar pedidos de recursos o revisión.
+cab.no_goals | Nenhuma meta ministerial. | No ministerial goals. | Ninguna meta ministerial.
+cab.no_goals_minister | Este ministro não tem metas. | This minister has no goals. | Este ministro no tiene metas.
+cab.new_goal | Nova meta | New goal | Nueva meta
+cab.choose_minister | Para qual ministro? | For which minister? | ¿Para qué ministro?
+cab.eval_intro | A cada trimestre, cada ministro é avaliado por metas, resultados por unidade de recurso, qualidade dos serviços, eficiência, capacidade de resposta e respeito às restrições. | Every quarter each minister is evaluated on goals, results per unit of resource, quality of services, efficiency, responsiveness and respect for limits. | Cada trimestre, cada ministro es evaluado por metas, resultados por unidad de recurso, calidad de los servicios, eficiencia, capacidad de respuesta y respeto a las restricciones.
+cab.no_evals | A primeira avaliação sai no fim do trimestre. | The first evaluation comes at the end of the quarter. | La primera evaluación sale al final del trimestre.
+cab.score | Nota | Score | Nota
+cab.change | Variação | Change | Variación
+cab.eval_method | Gastar todo o orçamento não aumenta a nota: o resultado é dividido pelos recursos usados. Avaliação interna do jogo. | Spending the whole budget does not raise the score: results are divided by the resources used. In-game evaluation. | Gastar todo el presupuesto no aumenta la nota: el resultado se divide por los recursos usados. Evaluación interna del juego.
+cab.part.goals | Metas | Goals | Metas
+cab.part.results | Resultados por recurso | Results per resource | Resultados por recurso
+cab.part.quality | Qualidade dos serviços | Quality of services | Calidad de los servicios
+cab.part.efficiency | Eficiência administrativa | Administrative efficiency | Eficiencia administrativa
+cab.part.response | Capacidade de resposta | Responsiveness | Capacidad de respuesta
+cab.part.constraints | Respeito às restrições | Respect for limits | Respeto a las restricciones
+cab.no_appointments | Nenhuma nomeação registrada desde o início do registro. | No appointments recorded since recording began. | Ningún nombramiento registrado desde el inicio del registro.
+cab.appointed | {name} assumiu {area} (antes: {previous}). | {name} took over {area} (before: {previous}). | {name} asumió {area} (antes: {previous}).
+cab.reason.player | Nomeação do presidente | Appointed by the president | Nombramiento del presidente
+cab.reason.ai | Nomeação do governo | Government appointment | Nombramiento del gobierno
+cab.reason.interim | Interino após renúncia | Interim after a resignation | Interino tras una renuncia
+cab.no_minister | Ministério sem titular. | Ministry without a minister. | Ministerio sin titular.
+cab.months_in_office | {n} meses no cargo | {n} months in office | {n} meses en el cargo
+cab.profile | Perfil | Profile | Perfil
+cab.attr.competence | Competência técnica | Technical competence | Competencia técnica
+cab.attr.experience | Experiência administrativa | Administrative experience | Experiencia administrativa
+cab.attr.execution | Capacidade de execução | Execution capacity | Capacidad de ejecución
+cab.attr.planning | Capacidade de planejamento | Planning capacity | Capacidad de planificación
+cab.attr.negotiation | Negociação | Negotiation | Negociación
+cab.attr.integrity | Integridade | Integrity | Integridad
+cab.attr.support | Apoio político | Political support | Apoyo político
+cab.attr.loyalty | Alinhamento com o governo | Alignment with the government | Alineación con el gobierno
+cab.attr.popularity | Popularidade | Popularity | Popularidad
+cab.attr.trust | Confiança presidencial | Presidential trust | Confianza presidencial
+cab.attr.satisfaction | Satisfação no cargo | Job satisfaction | Satisfacción en el cargo
+cab.attr.risk_tolerance | Tolerância ao risco | Risk tolerance | Tolerancia al riesgo
+cab.priorities | Prioridades: {list} | Priorities: {list} | Prioridades: {list}
+cab.pri.growth | crescimento | growth | crecimiento
+cab.pri.fiscal_stability | estabilidade fiscal | fiscal stability | estabilidad fiscal
+cab.pri.low_inflation | inflação baixa | low inflation | inflación baja
+cab.pri.energy_security | segurança energética | energy security | seguridad energética
+cab.pri.industrial_development | desenvolvimento industrial | industrial development | desarrollo industrial
+cab.pri.poverty_reduction | redução da pobreza | poverty reduction | reducción de la pobreza
+cab.pri.national_security | segurança nacional | national security | seguridad nacional
+cab.competences | Competências: {list} | Competences: {list} | Competencias: {list}
+cab.skill.fiscal_policy | política fiscal | fiscal policy | política fiscal
+cab.skill.revenue | arrecadação | revenue | recaudación
+cab.skill.debt | dívida | debt | deuda
+cab.skill.budget | orçamento | budget | presupuesto
+cab.skill.growth | crescimento econômico | economic growth | crecimiento económico
+cab.skill.hospital_coverage | cobertura hospitalar | hospital coverage | cobertura hospitalaria
+cab.skill.queues | filas | waiting lists | listas de espera
+cab.skill.medicines | medicamentos | medicines | medicamentos
+cab.skill.care | atendimento | care | atención
+cab.skill.prevention | prevenção | prevention | prevención
+cab.skill.schooling | escolaridade | schooling | escolaridad
+cab.skill.dropout | evasão | dropout | deserción
+cab.skill.training | qualificação | training | capacitación
+cab.skill.school_infrastructure | infraestrutura educacional | school infrastructure | infraestructura educativa
+cab.skill.works | obras | works | obras
+cab.skill.logistics | logística | logistics | logística
+cab.skill.maintenance | manutenção | maintenance | mantenimiento
+cab.skill.execution | capacidade de execução | execution capacity | capacidad de ejecución
+cab.skill.production | produção | production | producción
+cab.skill.private_investment | investimentos privados | private investment | inversión privada
+cab.skill.competitiveness | competitividade | competitiveness | competitividad
+cab.skill.supply_chains | cadeias produtivas | supply chains | cadenas productivas
+cab.skill.trade | comércio internacional | international trade | comercio internacional
+cab.skill.treaties | tratados | treaties | tratados
+cab.skill.relations | relações diplomáticas | diplomatic relations | relaciones diplomáticas
+cab.skill.generation | geração | generation | generación
+cab.skill.grid | rede elétrica | power grid | red eléctrica
+cab.skill.energy_security | segurança energética | energy security | seguridad energética
+cab.skill.poverty | pobreza | poverty | pobreza
+cab.skill.transfers | transferências | transfers | transferencias
+cab.skill.housing | habitação | housing | vivienda
+cab.skill.research | pesquisa | research | investigación
+cab.skill.innovation | inovação | innovation | innovación
+cab.skill.universities | universidades | universities | universidades
+cab.skill.emissions | emissões | emissions | emisiones
+cab.skill.forests | florestas | forests | bosques
+cab.skill.water | água | water | agua
+cab.skill.crime | criminalidade | crime | criminalidad
+cab.skill.courts | justiça | courts | justicia
+cab.skill.police | polícia | police | policía
+cab.skill.readiness | prontidão | readiness | preparación
+cab.skill.equipment | equipamentos | equipment | equipos
+cab.skill.borders | fronteiras | borders | fronteras
+cab.efficiency | Eficiência ministerial | Ministerial efficiency | Eficiencia ministerial
+cab.efficiency_value | Eficiência {value} (multiplicador da área: {mult}) | Efficiency {value} (area multiplier: {mult}) | Eficiencia {value} (multiplicador del área: {mult})
+cab.factor | Fator | Factor | Factor
+cab.value | Valor | Value | Valor
+cab.factor.competence | Competência | Competence | Competencia
+cab.factor.experience | Experiência | Experience | Experiencia
+cab.factor.resources | Recursos | Resources | Recursos
+cab.factor.stability | Estabilidade | Stability | Estabilidad
+cab.factor.coordination | Coordenação | Coordination | Coordinación
+cab.efficiency_note | Eficiência = competência × experiência × recursos × estabilidade × coordenação, com fatores normalizados e limitados (máximo 100%). Afeta execução, prazos, qualidade e planejamento da área. Desperdício estimado: {waste}/ano. | Efficiency = competence × experience × resources × stability × coordination, with normalised, bounded factors (100% at most). It affects the area's execution, deadlines, quality and planning. Estimated waste: {waste}/year. | Eficiencia = competencia × experiencia × recursos × estabilidad × coordinación, con factores normalizados y acotados (máximo 100%). Afecta la ejecución, los plazos, la calidad y la planificación del área. Desperdicio estimado: {waste}/año.
+cab.indicators | Indicadores da área | Area indicators | Indicadores del área
+cab.goals | Metas | Goals | Metas
+cab.proposals | Propostas | Proposals | Propuestas
+cab.history | Notas anteriores: {list} | Previous scores: {list} | Notas anteriores: {list}
+cab.actions | Ações | Actions | Acciones
+cab.call_meeting | Convocar reunião | Call a meeting | Convocar reunión
+cab.adjust_goals | Ajustar metas | Adjust goals | Ajustar metas
+cab.replace | Substituir ministro | Replace minister | Sustituir ministro
+cab.replace_note | Candidatos fictícios. Trocar um ministro popular custa um pouco de aprovação e estabilidade. | Fictional candidates. Replacing a popular minister costs some approval and stability. | Candidatos ficticios. Cambiar a un ministro popular cuesta algo de aprobación y estabilidad.
+cab.replace_confirm | Nomear {name}? | Appoint {name}? | ¿Nombrar a {name}?
+cab.done | Feito. | Done. | Hecho.
+cab.err_state | Esta ação não está disponível agora. | This action is not available now. | Esta acción no está disponible ahora.
+cab.err_revisions | Esta proposta já foi revisada o máximo de vezes. | This proposal has already been revised the maximum number of times. | Esta propuesta ya fue revisada el máximo de veces.
+cab.err_fixed | O orçamento desta proposta não pode ser ajustado. | This proposal's budget cannot be adjusted. | El presupuesto de esta propuesta no se puede ajustar.
+cab.no_proposal | Proposta não encontrada. | Proposal not found. | Propuesta no encontrada.
+cab.from_meeting | Da reunião | From a meeting | De la reunión
+cab.by | {name} — {area} | {name} — {area} | {name} — {area}
+cab.open_minister | Abrir perfil do ministro | Open the minister's profile | Abrir el perfil del ministro
+cab.problem | Problema identificado | Problem found | Problema identificado
+cab.objective | Objetivo | Objective | Objetivo
+cab.measures | Medidas sugeridas | Suggested measures | Medidas sugeridas
+cab.measure.advice | Ação diplomática: abrir {screen} para negociar acordos. O ministro não assina tratados sozinho. | Diplomatic action: open {screen} to negotiate agreements. The minister does not sign treaties alone. | Acción diplomática: abrir {screen} para negociar acuerdos. El ministro no firma tratados solo.
+cab.cost | Custo fiscal | Fiscal cost | Costo fiscal
+cab.saving_year | economia por ano | saving per year | ahorro al año
+cab.time | Prazo | Time | Plazo
+cab.time_note | até os efeitos aparecerem | until effects show | hasta que aparezcan los efectos
+cab.uncertainty | Incerteza da estimativa | Estimate uncertainty | Incertidumbre de la estimación
+cab.uncertainty_note | depende do planejamento do ministro | depends on the minister's planning | depende de la planificación del ministro
+cab.route.congress | Precisa de aprovação do Congresso. | Needs approval by Congress. | Necesita aprobación del Congreso.
+cab.route.decree | Pode ser editada por decreto neste regime. | Can be issued by decree under this regime. | Puede emitirse por decreto en este régimen.
+cab.route.project | Vira proposta de megaprojeto: ainda precisa de estudo e aprovação. | Becomes a megaproject proposal: it still needs a study and approval. | Se convierte en propuesta de megaproyecto: aún necesita estudio y aprobación.
+cab.route.screen | Ação a ser feita por você na tela correspondente. | An action you take on the matching screen. | Una acción que usted hace en la pantalla correspondiente.
+cab.impacts | Impactos esperados | Expected impacts | Impactos esperados
+cab.impacts_note | Direção esperada segundo o ministro. Use Solicitar simulação para medir com o WORLD FORECAST. | Expected direction according to the minister. Use Request simulation to measure it with WORLD FORECAST. | Dirección esperada según el ministro. Use Solicitar simulación para medirlo con WORLD FORECAST.
+cab.in_revision | O ministro devolverá uma versão revisada em {date}. | The minister will return a revised version on {date}. | El ministro devolverá una versión revisada el {date}.
+cab.postponed_until | Adiada até {date}. | Postponed until {date}. | Aplazada hasta el {date}.
+cab.adjust_budget | Ajustar orçamento | Adjust budget | Ajustar presupuesto
+cab.approve | Aprovar | Approve | Aprobar
+cab.simulate | Solicitar simulação | Request simulation | Solicitar simulación
+cab.revise | Solicitar revisão | Request revision | Solicitar revisión
+cab.postpone | Adiar decisão | Postpone decision | Aplazar decisión
+cab.reject | Recusar | Reject | Rechazar
+cab.reject_confirm | O ministro ficará menos satisfeito e só voltará ao tema daqui a alguns meses. | The minister will be less satisfied and will only raise the subject again in a few months. | El ministro quedará menos satisfecho y solo volverá al tema dentro de algunos meses.
+cab.approve_confirm.congress | A medida será enviada ao Congresso como projeto de lei. | The measure will be sent to Congress as a bill. | La medida se enviará al Congreso como proyecto de ley.
+cab.approve_confirm.decree | A medida será publicada por decreto, como permite este regime. | The measure will be issued by decree, as this regime allows. | La medida se publicará por decreto, como permite este régimen.
+cab.approve_confirm.project | O megaprojeto será proposto. Estudo e aprovação continuam necessários. | The megaproject will be proposed. A study and approval are still needed. | El megaproyecto será propuesto. Siguen siendo necesarios el estudio y la aprobación.
+cab.approve_confirm.screen | Você será levado à tela onde a ação é feita. | You will be taken to the screen where the action is taken. | Será llevado a la pantalla donde se realiza la acción.
+cab.bill_title | {problem} — proposta de {area} | {problem} — proposal from {area} | {problem} — propuesta de {area}
+cab.risk.services | Cortes podem piorar serviços públicos. | Cuts may worsen public services. | Los recortes pueden empeorar los servicios públicos.
+cab.risk.growth | Pode reduzir o crescimento no curto prazo. | May reduce growth in the short term. | Puede reducir el crecimiento a corto plazo.
+cab.risk.rigidity | Um teto de gastos reduz a margem para emergências. | A spending cap reduces room for emergencies. | Un techo de gasto reduce el margen para emergencias.
+cab.risk.overrun | Risco de sobrecusto. | Risk of cost overrun. | Riesgo de sobrecosto.
+cab.risk.delay | Risco de atraso nas obras. | Risk of construction delays. | Riesgo de retrasos en las obras.
+cab.risk.competition | Concorrência internacional pode reduzir o retorno. | International competition may reduce returns. | La competencia internacional puede reducir el retorno.
+cab.risk.prices | Preços de energia e insumos podem mudar. | Energy and input prices may change. | Los precios de la energía y los insumos pueden cambiar.
+cab.risk.cost | Aumenta o gasto público. | Raises public spending. | Aumenta el gasto público.
+cab.risk.slow | Resultados demoram a aparecer. | Results take time to show. | Los resultados tardan en aparecer.
+cab.risk.inflation | Pode pressionar a inflação. | May push up inflation. | Puede presionar la inflación.
+cab.risk.retaliation | Negociações podem falhar ou gerar retaliação. | Negotiations may fail or lead to retaliation. | Las negociaciones pueden fracasar o provocar represalias.
+cab.risk.debt | Aumenta o déficit e a dívida. | Raises the deficit and debt. | Aumenta el déficit y la deuda.
+cab.ev.transport | Índice de transporte | Transport index | Índice de transporte
+cab.ev.ports | Índice de portos e comércio | Ports and trade index | Índice de puertos y comercio
+cab.ev.industry_vs_start | Produção industrial ante o início | Industrial output vs the start | Producción industrial frente al inicio
+cab.ev.shortage | Falta de energia | Power shortage | Falta de energía
+cab.ev.dependency | Dependência energética | Energy dependency | Dependencia energética
+cab.ev.queue | Índice de filas na saúde | Health waiting-list index | Índice de listas de espera en salud
+cab.ev.coverage | Cobertura de saúde | Health coverage | Cobertura de salud
+cab.ev.dropout | Evasão escolar | School dropout | Deserción escolar
+cab.ev.edu_quality | Qualidade da educação | Education quality | Calidad de la educación
+cab.ev.eligible | Pessoas elegíveis | Eligible people | Personas elegibles
+cab.ev.rnd | Investimento em P&D | R&D spending | Inversión en I+D
+cab.ev.emissions_vs_start | Emissões ante o início | Emissions vs the start | Emisiones frente al inicio
+cab.ev.crime_vs_start | Criminalidade ante o início | Crime vs the start | Criminalidad frente al inicio
+cab.ev.power_vs_start | Poder militar ante o início | Military power vs the start | Poder militar frente al inicio
+cab.ev.market_access | Acesso a mercados | Market access | Acceso a mercados
+cab.ev.epidemic | Epidemia | Epidemic | Epidemia
+cab.prob.deficit | Déficit primário elevado | High primary deficit | Déficit primario elevado
+cab.prob.debt_high | Dívida pública alta | High public debt | Deuda pública alta
+cab.prob.infra_gap | Gargalos de logística | Logistics bottlenecks | Cuellos de botella logísticos
+cab.prob.industry_weak | Produção industrial em queda | Falling industrial output | Producción industrial en caída
+cab.prob.energy_gap | Insegurança energética | Energy insecurity | Inseguridad energética
+cab.prob.health_queue | Filas e cobertura na saúde | Health waiting lists and coverage | Listas de espera y cobertura en salud
+cab.prob.education_weak | Evasão e qualidade da educação | Dropout and education quality | Deserción y calidad de la educación
+cab.prob.poverty | Pobreza elevada | High poverty | Pobreza elevada
+cab.prob.research_low | Pouco investimento em pesquisa | Low research spending | Poca inversión en investigación
+cab.prob.emissions_up | Emissões em alta | Rising emissions | Emisiones en alza
+cab.prob.crime_up | Criminalidade em alta | Rising crime | Criminalidad en alza
+cab.prob.readiness_low | Prontidão militar em queda | Falling military readiness | Preparación militar en caída
+cab.prob.trade_access | Acesso a mercados externos | Access to foreign markets | Acceso a mercados externos
+cab.prob.stimulus | Crescimento fraco | Weak growth | Crecimiento débil
+cab.probdesc.deficit | As despesas primárias superam as receitas além do que os mercados aceitam com tranquilidade. | Primary spending exceeds revenue beyond what markets comfortably accept. | El gasto primario supera los ingresos más allá de lo que los mercados aceptan con tranquilidad.
+cab.probdesc.debt_high | A dívida se aproxima do nível que pressiona os juros do país. | Debt is nearing the level that pushes up the country's interest rates. | La deuda se acerca al nivel que presiona los tipos de interés del país.
+cab.probdesc.infra_gap | A capacidade de transporte ou de portos está abaixo do necessário. | Transport or port capacity is below what is needed. | La capacidad de transporte o de puertos está por debajo de lo necesario.
+cab.probdesc.industry_weak | A indústria produz menos do que no início do período. | Industry produces less than at the start of the period. | La industria produce menos que al inicio del período.
+cab.probdesc.energy_gap | Falta energia ou o país depende muito de importações de energia. | Power is short or the country depends heavily on energy imports. | Falta energía o el país depende mucho de importaciones de energía.
+cab.probdesc.health_queue | A demanda por atendimento supera a capacidade da rede de saúde. | Demand for care exceeds the health network's capacity. | La demanda de atención supera la capacidad de la red de salud.
+cab.probdesc.education_weak | Muitos alunos abandonam a escola ou a qualidade do ensino caiu. | Many pupils drop out or teaching quality has fallen. | Muchos alumnos abandonan la escuela o la calidad de la enseñanza bajó.
+cab.probdesc.poverty | Uma parcela grande da população vive abaixo da linha de pobreza. | A large share of the population lives below the poverty line. | Una parte grande de la población vive bajo la línea de pobreza.
+cab.probdesc.research_low | O investimento em pesquisa e desenvolvimento é baixo para o nível do país. | Research and development spending is low for the country's level. | La inversión en investigación y desarrollo es baja para el nivel del país.
+cab.probdesc.emissions_up | As emissões cresceram em relação ao início do período. | Emissions have grown since the start of the period. | Las emisiones crecieron respecto al inicio del período.
+cab.probdesc.crime_up | A criminalidade subiu em relação ao início do período. | Crime has risen since the start of the period. | La criminalidad subió respecto al inicio del período.
+cab.probdesc.readiness_low | O poder militar caiu em relação ao início do período. | Military power has fallen since the start of the period. | El poder militar cayó respecto al inicio del período.
+cab.probdesc.trade_access | Barreiras comerciais limitam as exportações do país. | Trade barriers limit the country's exports. | Las barreras comerciales limitan las exportaciones del país.
+cab.obj.deficit | Reduzir o déficit primário com cortes em administração e subsídios. | Reduce the primary deficit with cuts to administration and subsidies. | Reducir el déficit primario con recortes en administración y subsidios.
+cab.obj.debt_high | Estabilizar a dívida com um teto para as despesas primárias. | Stabilise debt with a cap on primary spending. | Estabilizar la deuda con un techo para el gasto primario.
+cab.obj.infra_gap | Ampliar a capacidade logística do país. | Expand the country's logistics capacity. | Ampliar la capacidad logística del país.
+cab.obj.industry_weak | Recuperar a produção e atrair investimento industrial. | Restore output and attract industrial investment. | Recuperar la producción y atraer inversión industrial.
+cab.obj.energy_gap | Aumentar a oferta de energia e reduzir a dependência externa. | Increase energy supply and reduce foreign dependency. | Aumentar la oferta de energía y reducir la dependencia externa.
+cab.obj.health_queue | Reduzir filas e ampliar a cobertura de saúde. | Shorten waiting lists and widen health coverage. | Reducir listas de espera y ampliar la cobertura de salud.
+cab.obj.education_weak | Reduzir a evasão e melhorar a qualidade do ensino. | Reduce dropout and improve teaching quality. | Reducir la deserción y mejorar la calidad de la enseñanza.
+cab.obj.poverty | Reduzir a pobreza com uma transferência de renda focalizada. | Reduce poverty with a targeted cash transfer. | Reducir la pobreza con una transferencia de ingresos focalizada.
+cab.obj.research_low | Elevar o investimento em ciência e tecnologia. | Raise science and technology spending. | Elevar la inversión en ciencia y tecnología.
+cab.obj.emissions_up | Conter o aumento das emissões. | Curb the rise in emissions. | Contener el aumento de las emisiones.
+cab.obj.crime_up | Reduzir a criminalidade. | Reduce crime. | Reducir la criminalidad.
+cab.obj.readiness_low | Recuperar a prontidão das forças armadas. | Restore the armed forces' readiness. | Recuperar la preparación de las fuerzas armadas.
+cab.obj.trade_access | Abrir mercados para as exportações. | Open markets for exports. | Abrir mercados para las exportaciones.
+cab.obj.stimulus | Recuperar o crescimento com investimento público. | Restore growth with public investment. | Recuperar el crecimiento con inversión pública.
+cab.cause.budget_cuts | cortes no orçamento da pasta | budget cuts to the ministry | recortes en el presupuesto de la cartera
+cab.cause.proposals_rejected | propostas recusadas | rejected proposals | propuestas rechazadas
+cab.cause.goals_failing | metas fracassando | goals failing | metas fracasando
+cab.cause.low_satisfaction | insatisfação prolongada | prolonged dissatisfaction | insatisfacción prolongada
+cab.cause.scandal | escândalo | scandal | escándalo
+cab.cause.low_support | apoio político baixo | low political support | apoyo político bajo
+cab.cause.budget_below_reference | orçamento abaixo do da nomeação | budget below the level at appointment | presupuesto por debajo del de su nombramiento
+cab.cause.goal_late | meta atrasada | late goal | meta atrasada
+cab.cause.quarter | fim do trimestre | end of quarter | fin del trimestre
+cab.cause.proposal_rejected | proposta recusada | rejected proposal | propuesta rechazada
+cab.event.support_lost | {area}: o ministro perdeu apoio político. | {area}: the minister lost political support. | {area}: el ministro perdió apoyo político.
+cab.event.resigned | {area}: {name} renunciou ({cause}). Um interino assumiu. | {area}: {name} resigned ({cause}). An interim minister took over. | {area}: {name} renunció ({cause}). Asumió un interino.
+cab.event.request_resources | {area}: o ministro pede mais recursos ({cause}). | {area}: the minister asks for more resources ({cause}). | {area}: el ministro pide más recursos ({cause}).
+cab.event.request_revision | {area}: o ministro pede revisão de uma meta atrasada. | {area}: the minister asks to revise a late goal. | {area}: el ministro pide revisar una meta atrasada.
+cab.event.evaluation | Avaliação trimestral dos ministros concluída. | Quarterly evaluation of ministers completed. | Evaluación trimestral de los ministros concluida.
+cab.event.disagreed | {area}: o ministro discordou da decisão ({cause}). | {area}: the minister disagreed with the decision ({cause}). | {area}: el ministro discrepó de la decisión ({cause}).
+cab.event.proposal_created | {area}: nova proposta apresentada. | {area}: new proposal presented. | {area}: nueva propuesta presentada.
+cab.event.proposal_revised | {area}: proposta revisada devolvida. | {area}: revised proposal returned. | {area}: propuesta revisada devuelta.
+cab.event.goal_achieved | Meta cumprida. | Goal achieved. | Meta cumplida.
+cab.event.goal_partial | Meta parcialmente cumprida. | Goal partly achieved. | Meta cumplida parcialmente.
+cab.event.goal_failed | Meta não cumprida. | Goal not achieved. | Meta no cumplida.
+cab.event.goal_at_risk | Meta em risco. | Goal at risk. | Meta en riesgo.
+news.cab_support_lost | Ministro de {area} perde apoio político. | {area} minister loses political support. | Ministro de {area} pierde apoyo político.
+news.cab_resigned | {name} renuncia ao ministério de {area}. | {name} resigns as {area} minister. | {name} renuncia al ministerio de {area}.
+news.cab_request_resources | Ministério de {area} pede mais recursos. | {area} ministry asks for more resources. | Ministerio de {area} pide más recursos.
+news.cab_request_revision | Ministério de {area} pede revisão de meta. | {area} ministry asks to revise a goal. | Ministerio de {area} pide revisión de meta.
+news.cab_evaluation | Gabinete passa por avaliação trimestral. | Cabinet goes through its quarterly evaluation. | El gabinete pasa por su evaluación trimestral.
+news.cab_proposal_created | Ministério de {area} apresenta proposta ao presidente. | {area} ministry presents a proposal to the president. | Ministerio de {area} presenta una propuesta al presidente.
+news.cab_proposal_revised | Ministério de {area} devolve proposta revisada. | {area} ministry returns a revised proposal. | Ministerio de {area} devuelve una propuesta revisada.
+news.cab_goal_achieved | Governo cumpre meta. | Government meets a goal. | El gobierno cumple una meta.
+news.cab_goal_partial | Governo cumpre meta parcialmente. | Government partly meets a goal. | El gobierno cumple parcialmente una meta.
+news.cab_goal_failed | Governo não cumpre meta. | Government misses a goal. | El gobierno no cumple una meta.
+news.cab_goal_at_risk | Meta do governo entra em risco. | A government goal is at risk. | Una meta del gobierno entra en riesgo.
+"""))
+
+# --- Goals (WORLD CABINET 9.6 and WORLD AGENDA 10.4-10.9) ---
+S.update(parse(r"""
+goal.title | Meta | Goal | Meta
+goal.new | Nova meta | New goal | Nueva meta
+goal.none | Meta não encontrada. | Goal not found. | Meta no encontrada.
+goal.owner_president | Presidência | Presidency | Presidencia
+goal.responsible | Responsável: {name} ({area}) | In charge: {name} ({area}) | Responsable: {name} ({area})
+goal.responsible_president | Responsável: Presidência | In charge: Presidency | Responsable: Presidencia
+goal.card_line | {owner} · agora {now} · meta {target} · {left} meses | {owner} · now {now} · target {target} · {left} months | {owner} · ahora {now} · meta {target} · {left} meses
+goal.card_line_maintain | {owner} · limite {bound} · {ok}/{total} meses dentro | {owner} · limit {bound} · {ok}/{total} months within | {owner} · límite {bound} · {ok}/{total} meses dentro
+goal.public_promise | Promessa pública | Public promise | Promesa pública
+goal.st.not_started | Não iniciada | Not started | No iniciada
+goal.st.in_progress | Em andamento | In progress | En curso
+goal.st.on_track | No prazo | On track | En plazo
+goal.st.at_risk | Em risco | At risk | En riesgo
+goal.st.late | Atrasada | Behind | Atrasada
+goal.st.achieved | Cumprida | Achieved | Cumplida
+goal.st.partial | Parcialmente cumprida | Partly achieved | Cumplida parcialmente
+goal.st.failed | Não cumprida | Not achieved | No cumplida
+goal.st.revised | Revisada | Revised | Revisada
+goal.diff.conservative | Conservadora | Conservative | Conservadora
+goal.diff.moderate | Moderada | Moderate | Moderada
+goal.diff.ambitious | Ambiciosa | Ambitious | Ambiciosa
+goal.diff.extreme | Extremamente ambiciosa | Extremely ambitious | Extremadamente ambiciosa
+goal.diffdesc.conservative | Mudança pequena para o prazo. Fácil de cumprir, mas pesa menos na avaliação do plano. | Small change for the time given. Easy to meet, but weighs less in the plan's evaluation. | Cambio pequeño para el plazo. Fácil de cumplir, pero pesa menos en la evaluación del plan.
+goal.diffdesc.moderate | Mudança plausível no prazo com políticas consistentes. | A plausible change in the time given with consistent policies. | Cambio plausible en el plazo con políticas consistentes.
+goal.diffdesc.ambitious | Exige mais do que a variação histórica típica: precisará de várias medidas e de condições favoráveis. | Requires more than the typical historical change: it will need several measures and favourable conditions. | Exige más que la variación histórica típica: necesitará varias medidas y condiciones favorables.
+goal.diffdesc.extreme | Muito acima do que países costumam alcançar nesse prazo. Possível, mas improvável. | Far beyond what countries usually achieve in this time. Possible, but unlikely. | Muy por encima de lo que los países suelen lograr en ese plazo. Posible, pero improbable.
+goal.prio.1 | Prioridade baixa | Low priority | Prioridad baja
+goal.prio.2 | Prioridade média | Medium priority | Prioridad media
+goal.prio.3 | Prioridade alta | High priority | Prioridad alta
+goal.kind.change | Meta de mudança | Change goal | Meta de cambio
+goal.kind.maintain | Meta de manutenção | Maintenance goal | Meta de mantenimiento
+goal.cat.economy | Economia | Economy | Economía
+goal.cat.fiscal | Responsabilidade fiscal | Fiscal responsibility | Responsabilidad fiscal
+goal.cat.society | Sociedade | Society | Sociedad
+goal.cat.industry | Indústria | Industry | Industria
+goal.cat.infrastructure | Infraestrutura | Infrastructure | Infraestructura
+goal.cat.diplomacy | Diplomacia | Diplomacy | Diplomacia
+goal.cat.technology | Tecnologia | Technology | Tecnología
+goal.cat.politics | Política e segurança | Politics and security | Política y seguridad
+goal.initial | Valor inicial | Start value | Valor inicial
+goal.target | Meta | Target | Meta
+goal.current | Atual | Current | Actual
+goal.risk | Risco de descumprimento | Risk of missing it | Riesgo de incumplimiento
+goal.progress | Progresso {value} | Progress {value} | Progreso {value}
+goal.exceeded | Meta superada: progresso interno de {value}. | Target exceeded: internal progress {value}. | Meta superada: progreso interno de {value}.
+goal.worse | O indicador está pior do que no início. | The indicator is worse than at the start. | El indicador está peor que al inicio.
+goal.level_note | Valores em índice: início = 100. | Values as an index: start = 100. | Valores en índice: inicio = 100.
+goal.deadline | Prazo: {date} ({left} meses restantes) | Deadline: {date} ({left} months left) | Plazo: {date} ({left} meses restantes)
+goal.bound_below | Manter abaixo de | Keep below | Mantener por debajo de
+goal.bound_above | Manter acima de | Keep above | Mantener por encima de
+goal.compliance | Conformidade | Compliance | Conformidad
+goal.months_ok | {ok} de {total} meses dentro do limite | {ok} of {total} months within the limit | {ok} de {total} meses dentro del límite
+goal.budget | Orçamento autorizado: {value} do PIB por ano ({usd}) | Authorised budget: {value} of GDP a year ({usd}) | Presupuesto autorizado: {value} del PIB al año ({usd})
+goal.budget_title | Orçamento autorizado (% do PIB/ano) | Authorised budget (% of GDP/year) | Presupuesto autorizado (% del PIB/año)
+goal.budget_note | O orçamento autorizado é o limite dentro do qual o ministro executa. Mudanças no orçamento ainda passam pela lei orçamentária. | The authorised budget is the limit within which the minister executes. Budget changes still go through the budget law. | El presupuesto autorizado es el límite dentro del cual el ministro ejecuta. Los cambios de presupuesto siguen pasando por la ley presupuestaria.
+goal.justification | Justificativa | Justification | Justificación
+goal.justification_ph | Justificativa (recomendada) | Justification (recommended) | Justificación (recomendada)
+goal.title_ph | Título da meta (opcional) | Goal title (optional) | Título de la meta (opcional)
+goal.revisions | Revisões | Revisions | Revisiones
+goal.original | Promessa original: {target} até {date} | Original promise: {target} by {date} | Promesa original: {target} hasta {date}
+goal.revision_line | {date}: meta {from} → {to}, prazo {deadline}. Motivo: {why} | {date}: target {from} → {to}, deadline {deadline}. Reason: {why} | {date}: meta {from} → {to}, plazo {deadline}. Motivo: {why}
+goal.no_reason | sem justificativa | no justification | sin justificación
+goal.revise | Revisar meta | Revise goal | Revisar meta
+goal.revise_note | A meta original continua registrada. Revisões frequentes ou sem justificativa reduzem a credibilidade, sobretudo em promessas públicas. | The original goal stays on record. Frequent or unjustified revisions reduce credibility, especially for public promises. | La meta original queda registrada. Las revisiones frecuentes o sin justificación reducen la credibilidad, sobre todo en promesas públicas.
+goal.revised | Meta revisada. | Goal revised. | Meta revisada.
+goal.extra_months | Alterar prazo (meses) | Change deadline (months) | Cambiar plazo (meses)
+goal.revision_requested | Revisão solicitada | Revision requested | Revisión solicitada
+goal.revision_requested_desc | O responsável pediu para rever esta meta. Revise ou mantenha. | The person in charge asked to review this goal. Revise it or keep it. | El responsable pidió revisar esta meta. Revísela o manténgala.
+goal.editor_intro_president | Escolha um indicador, a meta e o prazo. O simulador mostra se a meta é viável antes de você criá-la. | Choose an indicator, the target and the deadline. The simulator shows whether the goal is feasible before you create it. | Elija un indicador, la meta y el plazo. El simulador muestra si la meta es viable antes de crearla.
+goal.editor_intro_minister | Meta para o ministério de {area}: o ministro será avaliado por ela. | Goal for the {area} ministry: the minister will be evaluated on it. | Meta para el ministerio de {area}: el ministro será evaluado por ella.
+goal.today | Hoje: {value} | Today: {value} | Hoy: {value}
+goal.target_change | Meta: variação em relação a hoje | Target: change from today | Meta: variación respecto a hoy
+goal.months | Prazo | Deadline | Plazo
+goal.maintain_note_below | Conta a parcela de meses em que o indicador fica abaixo do limite. | Counts the share of months in which the indicator stays below the limit. | Cuenta la parte de meses en que el indicador queda por debajo del límite.
+goal.maintain_note_above | Conta a parcela de meses em que o indicador fica acima do limite. | Counts the share of months in which the indicator stays above the limit. | Cuenta la parte de meses en que el indicador queda por encima del límite.
+goal.promise_check | Marcar como promessa pública | Mark as a public promise | Marcar como promesa pública
+goal.promise_note | Promessas afetam credibilidade, aprovação e eleições. O peso depende da importância, do prazo, do progresso, de choques externos e da transparência nas revisões. | Promises affect credibility, approval and elections. The weight depends on importance, deadline, progress, external shocks and transparency in revisions. | Las promesas afectan la credibilidad, la aprobación y las elecciones. El peso depende de la importancia, el plazo, el progreso, los choques externos y la transparencia en las revisiones.
+goal.feasibility | Viabilidade | Feasibility | Viabilidad
+goal.likely | Prazo provável no ritmo histórico: cerca de {n} meses. | Likely time at the historical pace: about {n} months. | Plazo probable al ritmo histórico: cerca de {n} meses.
+goal.resources | Recursos e dependências: {levers}. | Resources and dependencies: {levers}. | Recursos y dependencias: {levers}.
+goal.baseline | WORLD FORECAST: sem novas decisões, o indicador iria para {value} em {n} meses. | WORLD FORECAST: with no new decisions, the indicator would reach {value} in {n} months. | WORLD FORECAST: sin nuevas decisiones, el indicador llegaría a {value} en {n} meses.
+goal.estimate_forecast | Estimar com o WORLD FORECAST | Estimate with WORLD FORECAST | Estimar con WORLD FORECAST
+goal.feas_note | Metas difíceis são permitidas; a classificação é só um alerta. Estimativa interna do jogo. | Difficult goals are allowed; the rating is only a warning. In-game estimate. | Se permiten metas difíciles; la clasificación es solo una alerta. Estimación interna del juego.
+goal.warn.wrong_way | A meta está na direção de piora do indicador. | The target points in the direction where the indicator gets worse. | La meta apunta en la dirección en que el indicador empeora.
+goal.warn.extreme | Meta muito acima do histórico: alto risco de não cumprimento. | Target far beyond history: high risk of missing it. | Meta muy por encima del histórico: alto riesgo de incumplimiento.
+goal.conflict.debt_social | Reduzir a dívida e ampliar serviços sociais ao mesmo tempo pode exigir mais arrecadação ou crescimento. | Cutting debt while expanding social services may require more revenue or growth. | Reducir la deuda y ampliar los servicios sociales a la vez puede exigir más recaudación o crecimiento.
+goal.conflict.inflation_growth | Derrubar a inflação rapidamente tende a frear o crescimento no curto prazo. | Bringing inflation down quickly tends to slow growth in the short term. | Bajar la inflación rápidamente tiende a frenar el crecimiento a corto plazo.
+goal.conflict.primary_investment | Melhorar o saldo primário e ampliar investimento público competem pelos mesmos recursos. | Improving the primary balance and expanding public investment compete for the same resources. | Mejorar el saldo primario y ampliar la inversión pública compiten por los mismos recursos.
+goal.conflict.emissions_industry | Reduzir emissões e ampliar a produção industrial exige mudar a matriz energética. | Cutting emissions while expanding industrial output requires changing the energy mix. | Reducir emisiones y ampliar la producción industrial exige cambiar la matriz energética.
+goal.create | Criar meta | Create goal | Crear meta
+goal.created | Meta criada. | Goal created. | Meta creada.
+goal.err_indicator | Indicador desconhecido. | Unknown indicator. | Indicador desconocido.
+goal.err_no_data | Sem dados para este indicador neste país. | No data for this indicator in this country. | Sin datos para este indicador en este país.
+goal.err_too_many | Muitas metas abertas. Conclua ou revise algumas antes. | Too many open goals. Close or revise some first. | Demasiadas metas abiertas. Concluya o revise algunas antes.
+goal.err_closed | Esta meta já foi encerrada. | This goal is already closed. | Esta meta ya fue cerrada.
+goal.lever.economy | política fiscal, orçamento e o Banco Central (autônomo) | fiscal policy, the budget and the (independent) central bank | política fiscal, presupuesto y el Banco Central (autónomo)
+goal.lever.health | orçamento da saúde, rede de hospitais e programas | the health budget, hospital network and programmes | presupuesto de salud, red de hospitales y programas
+goal.lever.education | orçamento da educação, escolas e universidades | the education budget, schools and universities | presupuesto de educación, escuelas y universidades
+goal.lever.infrastructure | investimento em infraestrutura e megaprojetos | infrastructure investment and megaprojects | inversión en infraestructura y megaproyectos
+goal.lever.industry | incentivos, investimento estrangeiro e megaprojetos industriais | incentives, foreign investment and industrial megaprojects | incentivos, inversión extranjera y megaproyectos industriales
+goal.lever.foreign | acordos comerciais e diplomacia | trade agreements and diplomacy | acuerdos comerciales y diplomacia
+goal.lever.energy | usinas, transmissão e o programa de independência energética | power plants, transmission and the energy independence programme | centrales, transmisión y el programa de independencia energética
+goal.lever.social | programas sociais e habitação | social programmes and housing | programas sociales y vivienda
+goal.lever.science | orçamento de ciência, centros de pesquisa e universidades | the science budget, research centres and universities | presupuesto de ciencia, centros de investigación y universidades
+goal.lever.environment | políticas ambientais e matriz energética | environmental policies and the energy mix | políticas ambientales y matriz energética
+goal.lever.justice | orçamento de segurança e ações de segurança pública | the security budget and public security actions | presupuesto de seguridad y acciones de seguridad pública
+goal.lever.defense | orçamento de defesa e modernização | the defence budget and modernisation | presupuesto de defensa y modernización
+goal.lever.politics | resultados gerais do governo | the government's overall results | resultados generales del gobierno
+indic.growth | Crescimento do PIB | GDP growth | Crecimiento del PIB
+indic.inflation | Inflação | Inflation | Inflación
+indic.unemployment | Desemprego | Unemployment | Desempleo
+indic.private_investment | Investimento (% do PIB) | Investment (% of GDP) | Inversión (% del PIB)
+indic.productivity | Produtividade do trabalho | Labour productivity | Productividad del trabajo
+indic.debt | Dívida pública / PIB | Public debt / GDP | Deuda pública / PIB
+indic.primary | Resultado primário / PIB | Primary balance / GDP | Resultado primario / PIB
+indic.nominal | Resultado nominal / PIB | Nominal balance / GDP | Resultado nominal / PIB
+indic.spending_efficiency | Eficiência do gasto | Spending efficiency | Eficiencia del gasto
+indic.poverty | Pobreza | Poverty | Pobreza
+indic.inequality | Desigualdade (Gini) | Inequality (Gini) | Desigualdad (Gini)
+indic.education_quality | Qualidade da educação | Education quality | Calidad de la educación
+indic.dropout | Evasão escolar | School dropout | Deserción escolar
+indic.health_coverage | Cobertura de saúde | Health coverage | Cobertura de salud
+indic.health_queue | Filas na saúde | Health waiting lists | Listas de espera en salud
+indic.housing | Qualidade da habitação | Housing quality | Calidad de la vivienda
+indic.industry_output | Produção industrial | Industrial output | Producción industrial
+indic.industry_capacity | Capacidade produtiva | Productive capacity | Capacidad productiva
+indic.exports | Exportações (volume) | Exports (volume) | Exportaciones (volumen)
+indic.fdi | Investimentos estrangeiros aceitos | Foreign investments accepted | Inversiones extranjeras aceptadas
+indic.transport | Ferrovias e transporte | Railways and transport | Ferrocarriles y transporte
+indic.energy_capacity | Capacidade de energia | Energy capacity | Capacidad de energía
+indic.hospitals | Hospitais | Hospitals | Hospitales
+indic.ports | Portos e comércio | Ports and trade | Puertos y comercio
+indic.sanitation | Saneamento | Sanitation | Saneamiento
+indic.energy_dependency | Dependência energética | Energy dependency | Dependencia energética
+indic.treaties | Acordos e tratados | Agreements and treaties | Acuerdos y tratados
+indic.market_access | Acesso a mercados | Market access | Acceso a mercados
+indic.organizations | Organizações internacionais | International organisations | Organizaciones internacionales
+indic.research | Pesquisa (P&D / PIB) | Research (R&D / GDP) | Investigación (I+D / PIB)
+indic.tech_level | Nível tecnológico | Technology level | Nivel tecnológico
+indic.science_capacity | Instituições científicas | Scientific institutions | Instituciones científicas
+indic.approval | Aprovação | Approval | Aprobación
+indic.crime | Criminalidade | Crime | Criminalidad
+indic.emissions | Emissões | Emissions | Emisiones
+indic.military_power | Poder militar | Military power | Poder militar
+indic.interest | Juros | Interest rates | Tipos de interés
+"""))
+
+S.update(parse(r"""
+cab.prio_s.1 | Baixa | Low | Baja
+cab.prio_s.2 | Média | Medium | Media
+cab.prio_s.3 | Alta | High | Alta
+"""))

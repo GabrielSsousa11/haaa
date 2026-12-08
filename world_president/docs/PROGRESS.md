@@ -227,3 +227,12 @@ The details are in `docs/expansions/BEYOND_POWER*.md`.
 - "Simular impactos" in the budget, laws, social programme, megaproject, project and state-company pages.
 - Result page with Approve (through the normal institutions), Adjust, Simulate again, Save study and Cancel. Saved studies; comparison of up to 3 proposals.
 - Tests: 7 new (test_forecast), 93/93 in total.
+
+### BEYOND POWER F7 — WORLD CABINET (section 9)
+- Full minister profiles (deterministic, fictional), competences per area and strict limits: ministers never decide taxes, laws, debt, programmes, privatisations, monetary policy, treaties or megaprojects.
+- Proposals with problem, evidence, impacts, risks, cost, deadline and route; approve (institutions), simulate (FORECAST), revise, postpone, reject, adjust budget.
+- Cabinet meetings (6 types + individual) with positions and conflicts.
+- Ministerial goals with progress, feasibility, risk and revisions (shared with AGENDA).
+- Bounded efficiency formula (documented, regression-tested), crises with verifiable causes and cooldowns, quarterly evaluation per unit of resource.
+- Government → Gabinete presidencial with the 7 sections of 9.11 and minister, proposal, meeting and goal pages.
+- Tests: 13 new (test_cabinet).

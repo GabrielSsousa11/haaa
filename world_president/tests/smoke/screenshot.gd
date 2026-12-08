@@ -337,6 +337,16 @@ func _ready() -> void:
 	ForecastPage.result = ForecastEngine.run_sync(wq, {"decision": dec_a, "horizon": 24, "level": "standard", "country": wq.player_id})
 	ForecastPage.compare_sel = [0, 1]
 	routes.append_array(ForecastPage.MODES)
+	# WORLD CABINET: hub, sub-pages, a minister, a proposal, a meeting, goals.
+	var g1 := GoalEngine.add(pc, wq.globals, {"indicator": "health_queue", "target": IndicatorCatalog.value(pc, wq.globals, "health_queue") * 0.85,
+		"months": 24, "owner": "health", "budget": 0.002, "justification": "Filas acima do normal"}, wq.day_index)
+	GoalEngine.add(pc, wq.globals, {"indicator": "inflation", "kind": "maintain", "target": 0.06, "months": 36, "owner": "economy"}, wq.day_index)
+	routes.append_array(["wcabinet"] + CabinetPage.SUBPAGES + ["minister:economy", "minister:health", "meeting:fiscal", "goal_new:health"])
+	if g1.get("ok", false):
+		routes.append("goal:" + str(g1["id"]))
+	var props := MinisterProposalEngine.proposals(pc, ["pending"])
+	if not props.is_empty():
+		routes.append("cproposal:" + str(props[0]["id"]))
 	var n := 4
 	for r in routes:
 		dash.open_screen(r)

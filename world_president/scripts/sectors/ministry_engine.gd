@@ -69,7 +69,19 @@ static func initial_cabinet(c: CountryState, rng: SimRng) -> Dictionary:
 
 
 ## 0.7 (incompetent) .. 1.3 (excellent); 1.0 when there is no cabinet data.
+## BP3 WORLD CABINET (9.8): the multiplier now comes from the normalised
+## efficiency competence × experience × resources × stability × coordination
+## (CabinetEngine.efficiency_parts). The range is unchanged and the product is
+## capped, and with neutral factors it equals the former 0.7 + 0.6 × competence.
 static func efficiency(c: CountryState, area: String) -> float:
+	var cab: Dictionary = c.sectors.get("ministers", {})
+	if not cab.has(area):
+		return 1.0
+	return CabinetEngine.efficiency_value(c, area)
+
+
+## The former formula, kept for the regression test and documentation.
+static func competence_only(c: CountryState, area: String) -> float:
 	var cab: Dictionary = c.sectors.get("ministers", {})
 	if not cab.has(area):
 		return 1.0

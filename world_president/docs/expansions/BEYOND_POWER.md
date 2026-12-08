@@ -106,6 +106,7 @@ Since F4 the step is daily: drift `mu/260`, noise `σ/√260`, factors scaled by
 | `EnergyEngine.step_month` (electricity demand) | `demand *= 1 − efficiency_gain` | Energy-efficiency components of WORLD PROJECTS (7.10) reduce demand. | `efficiency_gain` is absent (0) unless such a project operates. All tests pass. |
 | `SectorRunner.step_country` | `spending += MegaprojectEngine.step_country(...)` | Megaprojects pay through the existing primary-spending channel. | Returns 0 for countries without megaprojects (no state is created). All tests pass. |
 | `BusinessEngine._rate` (companies' borrowing rate) | `− 0.1·market_confidence_adj` | 6.8: a rising market lowers the cost of financing (at most ±0.5 p.p., lagged). Equity-raising chance `0.15·(1+4·adj)`. | Only affects companies of the expansion; 0 where there is no index. 75/75 tests pass. |
+| `MinistryEngine.efficiency` | `0.7 + 0.6·clamp(competência × f_exp × f_rec × f_estab × f_coord, 0, 1)` instead of `0.7 + 0.6·competência` | 9.8: efficiency also depends on experience, resources, stability and coordination. Each factor is bounded (0.85–1.1) and the product is capped at 1, so the 0.7–1.3 band used by the 8 sector engines is unchanged and cannot become an unlimited bonus. | With neutral factors (18 months, experience 0.5, budget = reference, stability/satisfaction/trust/loyalty 0.6, no crises) the result equals the old formula exactly (`test_neutral_factors_reproduce_the_previous_formula`). The old formula is kept as `MinistryEngine.competence_only`. 106/106 tests pass. |
 
 
 ## WORLD MARKET interface (6.10)
@@ -240,3 +241,33 @@ Every with/without pair uses the same seed, so the difference measures only the 
 **Studies.** Studies are saved in `user://forecast_studies.json`, per game seed and country, 20 at most and without paths. The simulator is free and needs no ads.
 
 **Existing code changed.** No economic formula was changed. `MarketPage.finding_text` gained two display formats (`signed_pct2`, `pp2`). `MegaprojectEngine` gained `insert_approved` and `apply_forecast_action`, which act on a copy only.
+
+## WORLD CABINET (section 9)
+
+Files: `scripts/cabinet/{cabinet_engine,minister_proposal_engine,minister_meeting_engine}.gd`, `scripts/agenda/{goal_engine,indicator_catalog}.gd`, `scripts/ui/pages/cabinet/*`, `scripts/ui/pages/agenda/{goal_page,goal_editor_page}.gd`, `tests/unit/test_cabinet.gd`.
+
+**Ministers (9.1–9.2).** The existing 12 ministries and minister records are kept (`c.sectors["ministers"]`). Missing profile fields (experience, integrity, negotiation, planning, execution, risk tolerance, political support, presidential trust, satisfaction, priorities, history) are derived deterministically from the name and area on first use — old saves gain them without RNG draws. All characters are fictional.
+
+**Competences and limits (9.3, 9.7).** Each area lists its skills, KPIs and spending category. Ministers only execute the authorised budget, set administrative priorities, monitor goals and prepare proposals. They never change taxes, pass laws, declare conflicts, take extraordinary debt, create social programmes, privatise, change monetary policy, sign treaties or approve megaprojects. A test runs the cabinet for 14 months and checks the world is byte-identical outside the cabinet storage.
+
+**Proposals (9.4).** 13 rules detect problems from the state (deficit, high debt, transport/port gap, weak industry, energy gap, health queues, education, poverty, research, emissions, crime, defence readiness, trade access). Each proposal records the problem, evidence, impacts, risks, cost, deadline, uncertainty (lower with better planning) and route. Detection lag is 0–2 months depending on the minister's planning. Responses:
+- approve: goes to Congress/decree (`LegislativeEngine.submit`), to `MegaprojectEngine.propose`, or to the relevant screen;
+- simulate: WORLD FORECAST;
+- revise (the minister returns a version 25% smaller after 30 days, at most 2 times);
+- postpone; reject (the minister's satisfaction drops; the problem is not raised again for 180 days);
+- adjust budget (50–150%).
+Unanswered proposals expire after 180 days, with the same cooldown. At most 8 are open.
+
+**Meetings (9.5).** Economic, fiscal, infrastructure, development, emergency (only with an active emergency) and goals meetings. Each participant states a position based on indicators; conflicting positions are flagged. The chosen option becomes a pending proposal (still needs approval). 30-day cooldown per type; individual meetings (confidence, demand results, review goals) every 60 days.
+
+**Goals (9.6).** Ministerial goals use the AGENDA goal engine (owner = ministry).
+
+**Efficiency (9.8).** See the formula table above. `f_exp = 0.9 + 0.1·min(meses/18,1) + 0.1·(exp−0.5)`; `f_rec = 0.85 + 0.15·(gasto/referência)` capped at 1.05; `f_estab = 1 + 0.15·(estab−0.6) + 0.06·(satisf−0.6)`; `f_coord = 1 + 0.08·(alinh−0.6) + 0.05·(confiança−0.6) − 0.02·crises`. Waste is shown as an indicator only.
+
+**Crises (9.9).** Satisfaction and support move gradually towards targets built from budget vs. reference, rejected proposals, goals at risk, trust and approval. A resignation requires 3 months of low satisfaction plus a verifiable cause (budget cuts, rejected proposals, failing goals, low satisfaction) or a scandal profile, at least 4 months in office, and at most one resignation per 180 days in the cabinet. An interim takes over (competence ×0.85); AI governments replace interims through the same `minister.appoint` action. Ministers of the player also request resources or goal revisions, each with a cause.
+
+**Evaluation (9.10).** Quarterly score 0–100: goals 25%, results 20%, quality 20%, efficiency 15%, response 10%, limits 10%. Results are KPI changes per unit of resource (divided by √(budget/reference)), so spending more for the same result scores lower.
+
+**Interface (9.11).** Government → Gabinete presidencial: summary, recent events, Ministros (large cards: name, office, competence, performance, trust, pending proposals), Propostas pendentes, Reuniões, Metas ministeriais, Avaliações, Histórico de nomeações. Minister page with profile, efficiency factors, KPIs, goals, proposals, evaluations, individual meeting, adjust goals and replace. There is no autopilot and no button that automates the country.
+
+**Performance.** `CabinetEngine.step_world` takes about 57 ms per month for 195 countries (desktop); proposals and meetings run only for the player.

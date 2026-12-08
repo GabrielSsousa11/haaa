@@ -184,6 +184,6 @@ static func _dispatch(w: WorldState, c: CountryState, action: String, p: Diction
 			var area := str(p.get("area", ""))
 			if not area in MinistryEngine.MINISTRIES:
 				return {"ok": false, "error": "min.err_area"}
-			MinistryEngine.appoint(c, area, p.get("person", {}))
+			CabinetEngine.appoint(c, area, p.get("person", {}), w.day_index, "player" if not c.ai_controlled else "ai")
 			return {"ok": true}
 	return {"ok": false, "error": "act.err_unknown"}

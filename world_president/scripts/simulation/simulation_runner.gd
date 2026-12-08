@@ -262,6 +262,9 @@ func _monthly(w: WorldState) -> Array:
 	# feedback reaches the macro model next month through its own channels).
 	out.append_array(BusinessEngine.step_month(w))
 	out.append_array(MarketEngine.step_month(w))
+	# BP3 WORLD CABINET / AGENDA: ministers, proposals and goals (after the
+	# macro month, companies and markets, so they read the month's results).
+	out.append_array(CabinetEngine.step_world(w))
 	_update_world_aggregates(w, true)
 	return out
 

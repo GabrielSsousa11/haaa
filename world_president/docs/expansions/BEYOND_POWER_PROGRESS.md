@@ -25,8 +25,10 @@
 - [x] F4 — 6.10 Interface of WORLD MARKET
 - [x] F5 — WORLD PROJECTS (section 7)
 - [x] F6 — WORLD FORECAST (section 8)
-- [ ] F7 — WORLD CABINET (9.1–9.8 received; 9.8 is cut off)
-- [ ] AGENDA / LEGACY — waiting for the specification
+- [x] F7 — WORLD CABINET (section 9)
+- [ ] F8 — WORLD AGENDA (section 10)
+- [ ] F9 — WORLD LEGACY (section 11)
+- [ ] F10 — integration (sections 12–20)
 
 ## Result of F1–F3
 

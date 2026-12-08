@@ -6,11 +6,15 @@ extends Control
 var reference: Array = []
 var policy: Array = []
 var title_text := ""
-var unit := "pct"   # "pct" values are shares (0.05 = 5%); "index" values are relative to the first point
+var unit := "pct"   # "pct" shares (0.05 = 5%); "index" relative to the first point; "num" plain numbers
+var legend_ref := ""
+var legend_pol := ""
 
 
-func setup(title_t: String, ref: Array, pol: Array, unit_t: String = "pct") -> CompareChart:
+func setup(title_t: String, ref: Array, pol: Array, unit_t: String = "pct", leg_ref: String = "", leg_pol: String = "") -> CompareChart:
 	title_text = title_t
+	legend_ref = leg_ref
+	legend_pol = leg_pol
 	reference = ref
 	policy = pol
 	unit = unit_t
@@ -23,6 +27,8 @@ func setup(title_t: String, ref: Array, pol: Array, unit_t: String = "pct") -> C
 func _fmt(v: float) -> String:
 	if unit == "index":
 		return Loc.num(v, 1)
+	if unit == "num":
+		return Loc.num(v, 2)
 	return Loc.pct(v, 1)
 
 
@@ -47,7 +53,7 @@ func _draw() -> void:
 	for v in ref + pol:
 		lo = minf(lo, float(v))
 		hi = maxf(hi, float(v))
-	var span := maxf(hi - lo, 0.002 if unit == "pct" else 0.2)
+	var span := maxf(hi - lo, 0.002 if unit == "pct" else (0.02 if unit == "num" else 0.2))
 	hi = lo + span
 	lo -= span * 0.1
 	hi += span * 0.1
@@ -72,6 +78,6 @@ func _draw() -> void:
 	# Legend.
 	var ly := size.y - 14
 	draw_dashed_line(Vector2(12, ly - 4), Vector2(30, ly - 4), UiKit.MUTED, 2.0, 4.0)
-	draw_string(font, Vector2(34, ly), Loc.t("forecast.without"), HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.45, small, UiKit.MUTED)
+	draw_string(font, Vector2(34, ly), legend_ref if legend_ref != "" else Loc.t("forecast.without"), HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.45, small, UiKit.MUTED)
 	draw_line(Vector2(size.x * 0.5, ly - 4), Vector2(size.x * 0.5 + 18, ly - 4), UiKit.ACCENT, 2.5)
-	draw_string(font, Vector2(size.x * 0.5 + 22, ly), Loc.t("forecast.with"), HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.45, small, UiKit.TEXT)
+	draw_string(font, Vector2(size.x * 0.5 + 22, ly), legend_pol if legend_pol != "" else Loc.t("forecast.with"), HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.45, small, UiKit.TEXT)
