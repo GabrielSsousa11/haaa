@@ -168,3 +168,75 @@ Files: `data/projects/megaprojects.json` (30 templates in 5 categories), `script
 **Energy independence (7.10).** This is a configurable programme with six components: refining, generation by a chosen source, storage, transmission, efficiency, and domestic fuels.
 - The indicators page shows: electricity imports, oil and gas dependency, capacity, refining, demand, stock days, average and new-build cost.
 - It also compares the imported oil price with the domestic cost, because self-sufficiency is not assumed to be cheaper.
+
+## WORLD FORECAST (section 8)
+
+Files: `scripts/forecast/forecast_{scenario,snapshot,result,engine,job_manager}.gd` (autoload `Forecast`), `scripts/ui/pages/forecast/forecast_page.gd`, `scripts/ui/components/compare_chart.gd`, `tests/unit/test_forecast.gd`.
+
+**Isolation (8.1).** `ForecastSnapshot.capture` copies the player country (`to_dict`), the world (deep copy) and the global market state. Every run builds fresh copies from that snapshot, so the real resources, stocks, date, approval, database, AI, history, main RNG and saves are never touched. A test compares the live game's hash before and after a simulation. The snapshot is reused by all the scenarios of one request.
+
+**Flow.** copy → apply the decision → simulate month by month with `SimulationRunner.step_country_month` (and the yearly steps on 1 January) → run the same months without the decision (reference) → compare → report → discard the copies.
+
+**Decisions (8.2).** Supported decision kinds:
+- `changes`: everything `PolicyService.apply_changes` takes — taxes, spending by category, spending cap, government programmes, social programmes, central-bank autonomy.
+- `megaproject`: an approved project inserted at stage 2.
+- `megaproject_action`: suspend, resume, cancel, expand or revise.
+- `investment`: an infrastructure project.
+- `state_share`: privatisation or nationalisation. The sale value goes to debt and the dividends to revenue.
+- `package`: a list of decisions applied together.
+
+**Horizons and levels (8.3–8.5).** Horizons are 3, 6, 12, 24 and 48 months; 10 years is available only at the advanced level.
+- Quick: the central scenario and the two shock scenarios.
+- Standard: adds 8 random paths.
+- Advanced: adds 24 random paths.
+
+Scenarios:
+- Reference: no decision, same seed.
+- Central: no shock.
+- Favourable / unfavourable: shocks to world demand, oil, risk premium and confidence.
+
+Every with/without pair uses the same seed, so the difference measures only the decision. Percentiles 10/50/90 are shown only with at least 20 paths. Otherwise the page says "cenários ilustrativos" and shows the min–max band of the scenarios.
+
+**Metrics (8.6).** The 14 metrics are GDP, inflation, unemployment, interest rate, debt, primary balance, nominal balance, revenue, private investment, poverty, approval, exchange rate, industrial output and energy dependency. Levels are compared in %; rates and ratios in p.p. A table note explains the difference.
+
+**Social programmes (8.8).**
+- `custo_direto = beneficiários × valor mensal × meses` and `custo_total = direto + administrativo`, taken from `SocietyEngine.annual_cost_lcu`.
+- The cost is limited to the programme's duration within the horizon and is added to the direct fiscal impact.
+- Effects on poverty, consumption, prices, indirect revenue, deficit, debt and approval come from the existing model. Transfers are not counted as production.
+
+**Comparison (8.9).** Up to 3 saved studies are shown side by side. For each one the page lists advantages, drawbacks, cumulative fiscal cost and the risks flagged. The simulator never chooses; the page says so.
+
+**Performance (8.10).**
+- `ForecastJobManager` (autoload) runs at most 1 job at a time, with up to 4 queued. Each frame gets a 6 ms budget, one country-month per step.
+- Progress is real: months done over months planned. Jobs can be cancelled.
+- Results are cached by (day, decision, horizon, level, salt).
+- No threads and no scene-tree access from the simulation, so the UI never blocks.
+- Measured on desktop: quick/24 months ≈ 0.17 s, standard/48 ≈ 1.2 s, advanced/48 ≈ 3.2 s, advanced/10 years ≈ 8.7 s, all spread over frames.
+
+**Interface (8.11).**
+- "Simular impactos" buttons appear in:
+  - the budget editor;
+  - the laws / programmes editor;
+  - the social programme editor;
+  - each megaproject template;
+  - each project page (suspend / resume / cancel);
+  - state-company pages (privatise / nationalise).
+- The result page shows:
+  - the decision;
+  - horizon and level selectors;
+  - progress with cancellation;
+  - the fiscal cost: direct annual, total dynamic effect, and the social cost block;
+  - the institutional route and the chance of approval;
+  - a 14-metric table by scenario with a range;
+  - a with/without chart (`CompareChart`);
+  - risks and the WORLD ADVISOR explanation.
+- The page's buttons are Aprovar decisão, Ajustar proposta, Simular novamente (new seed salt), Salvar estudo and Cancelar.
+
+**Institutions.** "Aprovar decisão" never bypasses institutions:
+- Budget and programme changes go to `GameManager.submit_package`, so they go to Congress, or are issued by decree where the regime allows it.
+- A megaproject is only proposed; it still needs a study and approval.
+- Project and company actions return to their own pages, which apply the usual rules.
+
+**Studies.** Studies are saved in `user://forecast_studies.json`, per game seed and country, 20 at most and without paths. The simulator is free and needs no ads.
+
+**Existing code changed.** No economic formula was changed. `MarketPage.finding_text` gained two display formats (`signed_pct2`, `pp2`). `MegaprojectEngine` gained `insert_approved` and `apply_forecast_action`, which act on a copy only.

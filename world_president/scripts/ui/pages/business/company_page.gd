@@ -159,9 +159,19 @@ func _state_actions(co: Dictionary) -> void:
 		var to := maxf(st - 0.25, 0.0) if st > 0.5 else 0.0
 		_action(Loc.t("biz.privatize", {"value": Loc.pct(to, 0)}), Loc.t("biz.privatize_desc", {"amount": Loc.usd_bn((st - to) * value)}), func() -> Dictionary:
 			return BusinessEngine.set_state_share(w(), company_id, to), true)
+		_simulate(Loc.t("biz.privatize", {"value": Loc.pct(to, 0)}), str(co["name"]), to)
 	if st < 0.51:
 		_action(Loc.t("biz.nationalize"), Loc.t("biz.nationalize_desc", {"amount": Loc.usd_bn((0.51 - st) * value * 1.15)}), func() -> Dictionary:
 			return BusinessEngine.set_state_share(w(), company_id, 0.51), true)
+		_simulate(Loc.t("biz.nationalize"), str(co["name"]), 0.51)
+
+
+## WORLD FORECAST: simulates a change of the state's stake before deciding it here.
+func _simulate(action_title: String, co_name: String, share: float) -> void:
+	var b := UiKit.ghost_button(Loc.t("forecast.simulate") + " · " + action_title, func() -> void:
+		go(ForecastPage.open({"kind": "state_share", "company": company_id, "share": share, "name": co_name}, action_title + " · " + co_name, "company:" + company_id)))
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(b)
 
 
 func _action(title: String, desc: String, cb: Callable, danger: bool = false) -> void:

@@ -325,6 +325,18 @@ func _ready() -> void:
 		MegaprojectEngine.approve(wq, pc, str(first[0]["id"]))
 		for i in 30:
 			MegaprojectEngine.step_country(pc, wq.globals, SimRng.new(100 + i))
+	# WORLD FORECAST: two saved studies, a finished result and the comparison.
+	ForecastEngine.studies_path = "user://forecast_studies_shot.json"
+	var dec_a := {"kind": "changes", "changes": {"tax": {"consumption": maxf(float(pc.tax_rates["consumption"]) - 0.02, 0.0)}}}
+	var dec_b := {"kind": "changes", "changes": {"spending": {"infrastructure": float(pc.spending.get("infrastructure", 0.02)) + 0.005}}}
+	for d in [dec_a, dec_b]:
+		var fr := ForecastEngine.run_sync(wq, {"decision": d, "horizon": 24, "level": "standard", "country": wq.player_id})
+		ForecastEngine.save_study(wq, "Estudo %d" % (ForecastEngine.studies(wq).size() + 1), fr)
+	ForecastPage.open(dec_a, "Corte de imposto sobre consumo", "budget")
+	ForecastPage.request["level"] = "standard"
+	ForecastPage.result = ForecastEngine.run_sync(wq, {"decision": dec_a, "horizon": 24, "level": "standard", "country": wq.player_id})
+	ForecastPage.compare_sel = [0, 1]
+	routes.append_array(ForecastPage.MODES)
 	var n := 4
 	for r in routes:
 		dash.open_screen(r)

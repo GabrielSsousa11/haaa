@@ -61,6 +61,7 @@ func _build() -> void:
 	var actions := UiKit.flow()
 	actions.add_child(UiKit.button(Loc.t("budget.reset"), _on_reset))
 	actions.add_child(UiKit.button(Loc.t("budget.project"), _on_project))
+	actions.add_child(UiKit.button(Loc.t("forecast.simulate"), _on_forecast))
 	body.add_child(actions)
 	var submit_text := Loc.t("budget.decree") if LegislativeEngine.uses_decree(p()) else Loc.t("budget.submit")
 	var submit := UiKit.primary_button(submit_text, func() -> void:
@@ -157,6 +158,16 @@ func _on_project() -> void:
 		_projection.add_child(UiKit.muted(Loc.t("budget.no_changes")))
 		return
 	ProjectionView.render(_projection, GameManager.project(ch, 24))
+
+
+## WORLD FORECAST: full simulation of the draft against the reference scenario.
+func _on_forecast() -> void:
+	var ch := _changes()
+	if ch.is_empty():
+		UiKit.clear(_projection)
+		_projection.add_child(UiKit.muted(Loc.t("budget.no_changes")))
+		return
+	navigate_to.emit(ForecastPage.open({"kind": "changes", "changes": ch}, Loc.t("budget.bill_title", {"date": Loc.date_text(GameManager.world.day_index)}), "budget"))
 
 
 func _on_submit() -> void:

@@ -1039,3 +1039,48 @@ static func energy_indicators(c: CountryState, g: Dictionary) -> Dictionary:
 		"oil_import_price": oil_price, "oil_domestic_cost": oil_cost, "efficiency_gain": float(e.get("efficiency_gain", 0.0)),
 		"reserve_margin": float(e.get("reserve_margin", 0.0)),
 	}
+
+
+# --- WORLD FORECAST helpers (run on isolated copies only) --------------------------------------
+## A project as it would be after study and approval, for projections.
+static func insert_approved(c: CountryState, g: Dictionary, tid: String, cfg: Dictionary) -> String:
+	if template(tid).is_empty() or c.sectors.is_empty():
+		return ""
+	var st := state(c, true)
+	var p := _new_project(c, tid, cfg)
+	p["id"] = "F%d" % int(st["next"])
+	st["next"] = int(st["next"]) + 1
+	p["inp0"] = input_price_factor(g)
+	p["stage"] = 1
+	p["stage_prog"][0] = 1.0
+	p["revealed"] = true
+	p["status"] = "approved"
+	p["eval"] = evaluate(c, p)
+	st["projects"][p["id"]] = p
+	st["order"].append(p["id"])
+	return str(p["id"])
+
+
+## Suspend, resume, cancel or expand an existing project inside a projection.
+static func apply_forecast_action(c: CountryState, g: Dictionary, id: String, action: String, d: Dictionary) -> void:
+	var p := project(c, id)
+	if p.is_empty():
+		return
+	match action:
+		"suspend":
+			if p["status"] in ["study", "approved", "planning", "construction", "partial"]:
+				p["prev_status"] = p["status"]
+				p["status"] = "suspended"
+		"resume":
+			if p["status"] == "suspended":
+				p["status"] = str(p["prev_status"])
+		"cancel":
+			if not p["status"] in ["done", "cancelled"]:
+				p["pending_penalty"] = cancel_penalty(c, p)
+				p["status"] = "cancelled"
+				p["built"] = float(p["op"])
+		"expand":
+			if p["status"] in ["approved", "planning", "construction", "partial", "suspended"]:
+				_expand_fields(c, p, float(d.get("extra", 0.5)))
+		"revise":
+			_revise_fields(c, p, d.get("cfg", {}))

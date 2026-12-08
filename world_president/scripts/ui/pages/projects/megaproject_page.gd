@@ -143,6 +143,17 @@ func _actions(pr: Dictionary) -> void:
 		"cancelled":
 			if float(pr["built"]) > 0.0:
 				_btn(row, "mega.act.maintenance", _revise_sheet)
+	# WORLD FORECAST: simulate the action before deciding (8.2).
+	var sims: Array = []
+	match st:
+		"study", "approved", "planning", "construction", "partial":
+			sims = ["suspend", "cancel"]
+		"suspended":
+			sims = ["resume", "cancel"]
+	for a in sims:
+		_btn(row, "forecast.sim." + str(a), func() -> void:
+			go(ForecastPage.open({"kind": "megaproject_action", "id": project_id, "action": a, "name": ProjectsPage.project_name(pr)},
+				Loc.t("mega.act." + str(a)) + " · " + ProjectsPage.project_name(pr), "mproject:" + project_id, 48)))
 
 
 func _btn(parent: Control, key: String, cb: Callable, primary := false) -> void:

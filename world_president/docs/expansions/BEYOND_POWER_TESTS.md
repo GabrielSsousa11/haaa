@@ -25,3 +25,17 @@ After F1–F3: **73/73**. The new tests are in `tests/unit/test_business.gd`.
 | fictional_companies_carry_no_real_names | Fictional companies do not reuse a real name and are classified `simulada`. |
 
 The visual tests (`tests/smoke/screenshot.gd`) now also open the business hub, the 5 sub-pages, the market, two companies and one proposal.
+
+### WORLD FORECAST (`test_forecast.gd`)
+
+| Test | What it checks |
+|---|---|
+| live_match_is_never_modified | After simulating a tax change and a megaproject, the whole world state and the main RNG are identical, and the projected megaproject does not exist in the match. |
+| no_decision_means_zero_impact | Without a decision, every metric's difference to the reference is zero in every scenario (same seeds). With 8 paths the spread is illustrative and has no percentiles. |
+| corporate_tax_cut_uses_the_engine | 8.7: a corporate tax cut has a fiscal cost and raises debt in the central case. All values are finite, there are monthly paths, it goes through Congress or decree, and the advisor's last line says the result is not guaranteed. |
+| social_program_cost_formula | 8.8: direct = beneficiaries × monthly value × months; total = direct + admin; the annual fiscal impact includes it; the cost is limited by duration; transfers lower poverty and, when debt-funded, raise debt. |
+| horizons_levels_and_percentiles | 10 years only at the advanced level; percentiles only with ≥ 20 paths, otherwise "illustrative". |
+| jobs_progress_cancel_and_cache | Progress never goes back; a job run step by step gives the same result as at once; a repeated request uses the cache; cancellation drops the copies. |
+| compare_and_studies | Up to 3 proposals are compared with pros/cons/cost and no winner; studies can be saved, listed and deleted, and live outside the match. |
+
+Screenshots also open the forecast hub (two saved studies), a finished result and a comparison.

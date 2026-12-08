@@ -122,6 +122,14 @@ func refresh() -> void:
 	var prev := UiKit.button(Loc.t("editor.preview_impact"), _project)
 	prev.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_impact.add_child(prev)
+	var sim := UiKit.button(Loc.t("forecast.simulate"), func() -> void:
+		var d: Dictionary = _collect.call()
+		if not GameManager.preview_social_program(d)["ok"]:
+			return
+		var title: String = d["name"] if str(d["name"]) != "" else Loc.t("social.type." + str(d["type"]))
+		navigate_to.emit(ForecastPage.open({"kind": "changes", "changes": {"social_program": d}}, title, "social_editor")))
+	sim.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_impact.add_child(sim)
 	var submit := UiKit.primary_button(Loc.t("society.submit"), func() -> void:
 		confirm(Loc.t("society.submit"), Loc.t("editor.confirm_text"), Loc.t("society.submit"), _submit))
 	submit.size_flags_horizontal = Control.SIZE_EXPAND_FILL

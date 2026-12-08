@@ -17,6 +17,7 @@ boot_splash/bg_color=Color(0.039, 0.063, 0.11, 1)
 EventBus="*res://scripts/core/event_bus.gd"
 Loc="*res://scripts/localization/localization_manager.gd"
 GameManager="*res://scripts/core/game_manager.gd"
+Forecast="*res://scripts/forecast/forecast_job_manager.gd"
 
 [display]
 

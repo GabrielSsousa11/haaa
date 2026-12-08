@@ -11,6 +11,7 @@ extends RefCounted
 ##   history, achievements, store, themes, save, search
 ##   business, business_*, market, company:<id>, proposal:<id>   (BP3)
 ##   projects, projects_*, ptemplate:<type>, mproject:<id>          (BP3 WORLD PROJECTS)
+##   forecast, forecast_result, forecast_compare                    (BP3 WORLD FORECAST)
 
 const TABS := ["home", "map", "news", "advisor", "more"]
 ## Screen ids used by services that open a page of another name.
@@ -19,7 +20,7 @@ const ALIASES := {"elections": "politics", "monetary": "central_bank", "events":
 const BUSINESS_PAGES := ["business_companies", "business_proposals", "business_soe", "business_sectors", "business_history"]
 
 const DEPARTMENTS := {
-	"economy": {"icon": "economy", "items": ["economy", "budget", "central_bank", "market", "metric:inflation", "metric:gdp", "metric:debt", "metric:balance", "reports"]},
+	"economy": {"icon": "economy", "items": ["economy", "budget", "central_bank", "market", "forecast", "metric:inflation", "metric:gdp", "metric:debt", "metric:balance", "reports"]},
 	"government": {"icon": "government", "items": ["cabinet", "politics", "ministries", "laws", "metric:approval"]},
 	"society": {"icon": "society", "items": ["society", "social_editor", "health", "education", "metric:unemployment"]},
 	"industry": {"icon": "industry", "items": ["business", "industry", "trade", "resources"]},
@@ -60,7 +61,7 @@ const PANELS := ["cabinet", "politics", "ministries", "laws", "economy", "budget
 static func department_of(route: String) -> String:
 	if route in BUSINESS_PAGES or route.begins_with("company:") or route.begins_with("proposal:"):
 		return "industry"
-	if route in MarketPage.SUBPAGES:
+	if route in MarketPage.SUBPAGES or route in ForecastPage.MODES:
 		return "economy"
 	if route in ProjectsPage.SUBPAGES or route.begins_with("mproject:") or route.begins_with("ptemplate:"):
 		return "infra"

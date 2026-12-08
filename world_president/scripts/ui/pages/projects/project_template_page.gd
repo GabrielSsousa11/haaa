@@ -66,6 +66,11 @@ func build() -> void:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.disabled = not av["ok"]
 	body.add_child(b)
+	var sim := UiKit.button(Loc.t("forecast.simulate"), func() -> void:
+		go(ForecastPage.open({"kind": "megaproject", "template": tid, "cfg": _cfg.duplicate(true)}, Loc.t("mega.t." + tid), "ptemplate:" + tid, 48)))
+	sim.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sim.disabled = not av["ok"]
+	body.add_child(sim)
 	body.add_child(UiKit.paragraph(Loc.t("mega.propose_note"), UiTokens.MIN_TEXT, UiKit.MUTED))
 
 

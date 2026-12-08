@@ -274,6 +274,8 @@ func _make_page(id: String) -> ShellPage:
 		return MegaprojectPage.new().setup(id.substr(9))
 	if id.begins_with("ptemplate:"):
 		return ProjectTemplatePage.new().setup(id.substr(10))
+	if id in ForecastPage.MODES:
+		return ForecastPage.new().setup_mode(id)
 	if id == "projects" or id in ProjectsPage.SUBPAGES:
 		return ProjectsPage.new().setup_mode(id)
 	match id:

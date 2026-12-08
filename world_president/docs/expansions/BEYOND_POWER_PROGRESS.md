@@ -22,8 +22,11 @@
 - [x] F1 — WORLD BUSINESS (data, financial engine, labour, BusinessDecisionEngine, attractiveness, FDI, state-owned companies, distress)
 - [x] F2 — WORLD MARKET (shares, indices, fundamental value, events, macro effects)
 - [x] F3 — interface, tests, persistence, APK
-- [ ] 6.10 Interface of WORLD MARKET — a first page exists; it will be adjusted when the specification arrives
-- [ ] WORLD PROJECTS / FORECAST / CABINET / AGENDA / LEGACY — waiting for the rest of the specification
+- [x] F4 — 6.10 Interface of WORLD MARKET
+- [x] F5 — WORLD PROJECTS (section 7)
+- [x] F6 — WORLD FORECAST (section 8)
+- [ ] F7 — WORLD CABINET (9.1–9.8 received; 9.8 is cut off)
+- [ ] AGENDA / LEGACY — waiting for the specification
 
 ## Result of F1–F3
 

@@ -87,6 +87,11 @@ func _build() -> void:
 	var proj := UiKit.button(Loc.t("editor.preview_impact"), _on_project)
 	proj.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(proj)
+	var sim := UiKit.button(Loc.t("forecast.simulate"), func() -> void:
+		var params := _params()
+		navigate_to.emit(ForecastPage.open({"kind": "changes", "changes": {"program": GameManager.new_program(params)}}, str(params["name"]), "laws")))
+	sim.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(sim)
 	var submit := UiKit.primary_button(Loc.t("laws.propose"), func() -> void:
 		confirm(Loc.t("laws.propose"), Loc.t("editor.confirm_text"), Loc.t("laws.propose"), _on_submit))
 	submit.size_flags_horizontal = Control.SIZE_EXPAND_FILL

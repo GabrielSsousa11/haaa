@@ -126,6 +126,8 @@ static func finding_text(f: Array) -> String:
 			var x := float(v[1])
 			match str(v[0]):
 				"signed_pct": args[k] = Loc.signed_pct(x)
+				"signed_pct2": args[k] = Loc.signed_pct(x, 2)
+				"pp2": args[k] = Loc.pp(x, 2)
 				"num2": args[k] = Loc.num(x, 2)
 				"pp": args[k] = Loc.pp(x)
 				"pct0": args[k] = Loc.pct(x, 0)

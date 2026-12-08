@@ -783,3 +783,130 @@ mega.d.housing_program | Construção de moradias populares em larga escala. | L
 mega.t.technical_education | Modernização da educação técnica | Technical education modernisation | Modernización de la educación técnica
 mega.d.technical_education | Institutos técnicos ligados às necessidades da indústria. | Technical institutes linked to industry needs. | Institutos técnicos vinculados a las necesidades de la industria.
 """))
+
+# --- WORLD FORECAST (section 8) ---
+S.update(parse(r"""
+nav.forecast | Simulador de impactos | Impact simulator | Simulador de impactos
+navdesc.forecast | Teste decisões antes de aprovar: estudos salvos e comparações | Test decisions before approving: saved studies and comparisons | Pruebe decisiones antes de aprobar: estudios guardados y comparaciones
+nav.forecast_result | Resultado da simulação | Simulation result | Resultado de la simulación
+nav.forecast_compare | Comparar propostas | Compare proposals | Comparar propuestas
+forecast.simulate | Simular impactos | Simulate impacts | Simular impactos
+forecast.sim.suspend | Simular suspensão | Simulate suspension | Simular suspensión
+forecast.sim.cancel | Simular cancelamento | Simulate cancellation | Simular cancelación
+forecast.sim.resume | Simular retomada | Simulate resumption | Simular reanudación
+forecast.intro | O simulador projeta a economia numa cópia do mundo, com e sem a sua decisão, e mostra a diferença. Nada no jogo real muda: recursos, data, aprovação e saves ficam intactos. | The simulator projects the economy on a copy of the world, with and without your decision, and shows the difference. Nothing in the real game changes: resources, date, approval and saves stay intact. | El simulador proyecta la economía en una copia del mundo, con y sin su decisión, y muestra la diferencia. Nada cambia en el juego real: recursos, fecha, aprobación y partidas quedan intactos.
+forecast.where | Onde simular | Where to simulate | Dónde simular
+forecast.where.budget | Impostos, gastos e teto de gastos | Taxes, spending and spending cap | Impuestos, gastos y techo de gasto
+forecast.where.social_editor | Programas sociais: custo, pobreza e consumo | Social programmes: cost, poverty and consumption | Programas sociales: costo, pobreza y consumo
+forecast.where.laws | Programas e reformas do governo | Government programmes and reforms | Programas y reformas del gobierno
+forecast.where.projects_available | Megaprojetos e investimento público | Megaprojects and public investment | Megaproyectos e inversión pública
+forecast.studies | Estudos salvos | Saved studies | Estudios guardados
+forecast.no_studies | Nenhum estudo salvo. Simule uma decisão e toque em Salvar estudo. | No saved studies. Simulate a decision and tap Save study. | Ningún estudio guardado. Simule una decisión y toque Guardar estudio.
+forecast.study_line | {date} · {months} meses · PIB {gdp} · dívida {debt} | {date} · {months} months · GDP {gdp} · debt {debt} | {date} · {months} meses · PIB {gdp} · deuda {debt}
+forecast.delete | Excluir estudo | Delete study | Eliminar estudio
+forecast.select | Comparar | Compare | Comparar
+forecast.compare_n | Comparar {n} estudos | Compare {n} studies | Comparar {n} estudios
+forecast.compare_hint | Marque de 2 a 3 estudos para compará-los lado a lado. | Tick 2 to 3 studies to compare them side by side. | Marque de 2 a 3 estudios para compararlos lado a lado.
+forecast.free_note | O simulador é gratuito, funciona offline e não exige anúncios. | The simulator is free, works offline and requires no ads. | El simulador es gratuito, funciona sin conexión y no exige anuncios.
+forecast.no_request | Abra um editor (orçamento, programas sociais, leis ou projetos) e toque em Simular impactos. | Open an editor (budget, social programmes, laws or projects) and tap Simulate impacts. | Abra un editor (presupuesto, programas sociales, leyes o proyectos) y toque Simular impactos.
+forecast.decision | Decisão proposta | Proposed decision | Decisión propuesta
+forecast.d.tax | {name}: {from} → {to} | {name}: {from} → {to} | {name}: {from} → {to}
+forecast.d.spending | {name}: {from} → {to} do PIB | {name}: {from} → {to} of GDP | {name}: {from} → {to} del PIB
+forecast.d.cap | Teto de gastos: {value} do PIB | Spending cap: {value} of GDP | Techo de gasto: {value} del PIB
+forecast.d.program | Programa: {name} | Programme: {name} | Programa: {name}
+forecast.d.social | {name}: {ben} beneficiários, {value} por mês (moeda local) | {name}: {ben} beneficiaries, {value} per month (local currency) | {name}: {ben} beneficiarios, {value} al mes (moneda local)
+forecast.d.cb | Autonomia do Banco Central: {value} | Central bank autonomy: {value} | Autonomía del Banco Central: {value}
+forecast.d.megaproject | {name} · escala {scale} · financiamento: {funding} | {name} · scale {scale} · funding: {funding} | {name} · escala {scale} · financiamiento: {funding}
+forecast.d.mega_action | {action}: {name} | {action}: {name} | {action}: {name}
+forecast.d.state_share | Participação do Estado em {name}: {value} | State stake in {name}: {value} | Participación del Estado en {name}: {value}
+forecast.d.none | Nenhuma mudança: o resultado deve ser igual ao cenário de referência. | No change: the result should equal the reference scenario. | Ningún cambio: el resultado debe ser igual al escenario de referencia.
+forecast.h | {n} meses | {n} months | {n} meses
+forecast.h10 | 10 anos | 10 years | 10 años
+forecast.level.quick | Rápida | Quick | Rápida
+forecast.level.standard | Padrão (8 trajetórias) | Standard (8 paths) | Estándar (8 trayectorias)
+forecast.level.advanced | Avançada (24 trajetórias) | Advanced (24 paths) | Avanzada (24 trayectorias)
+forecast.running | Simulando… | Simulating… | Simulando…
+forecast.running_note | A simulação roda em partes para não travar o jogo. Você pode cancelar a qualquer momento. | The simulation runs in parts so the game does not freeze. You can cancel at any time. | La simulación se ejecuta por partes para no bloquear el juego. Puede cancelarla en cualquier momento.
+forecast.cancel_run | Cancelar simulação | Cancel simulation | Cancelar simulación
+forecast.illustrative | Cenários ilustrativos (poucas amostras para percentis) | Illustrative scenarios (too few samples for percentiles) | Escenarios ilustrativos (pocas muestras para percentiles)
+forecast.percentiles | Faixa de percentis 10–90 com {n} trajetórias | 10–90 percentile range from {n} paths | Rango de percentiles 10–90 con {n} trayectorias
+forecast.saved_note | Estudo salvo, simulado com os dados de {date}. Simule novamente para atualizar. | Saved study, simulated with data from {date}. Simulate again to update. | Estudio guardado, simulado con datos de {date}. Simule de nuevo para actualizar.
+forecast.fiscal | Custo fiscal | Fiscal cost | Costo fiscal
+forecast.annual_cost | Impacto fiscal anual direto | Direct annual fiscal impact | Impacto fiscal anual directo
+forecast.cost_dir.cost | custo | cost | costo
+forecast.cost_dir.saving | economia | saving | ahorro
+forecast.dynamic | Efeito total no saldo nominal | Total effect on the nominal balance | Efecto total en el saldo nominal
+forecast.in_months | acumulado em {n} meses, já com efeitos indiretos | cumulative over {n} months, including indirect effects | acumulado en {n} meses, ya con efectos indirectos
+forecast.beneficiaries | Beneficiários | Beneficiaries | Beneficiarios
+forecast.direct_cost | Custo direto | Direct cost | Costo directo
+forecast.admin_cost | Custo administrativo | Administrative cost | Costo administrativo
+forecast.total_cost | Custo total | Total cost | Costo total
+forecast.over_months | em {n} meses | over {n} months | en {n} meses
+forecast.social_formula | Custo direto = beneficiários × valor mensal × meses. Custo total = direto + administrativo. Transferências não contam como produção: o efeito no PIB vem do consumo. | Direct cost = beneficiaries × monthly value × months. Total cost = direct + administrative. Transfers are not counted as production: the GDP effect comes from consumption. | Costo directo = beneficiarios × valor mensual × meses. Costo total = directo + administrativo. Las transferencias no cuentan como producción: el efecto en el PIB viene del consumo.
+forecast.one_off | Valor da operação | Transaction value | Valor de la operación
+forecast.debt_effect | efeito único na dívida | one-off effect on debt | efecto único en la deuda
+forecast.route.congress | Precisa do Congresso. Chance estimada de aprovação: {value} | Needs Congress. Estimated approval chance: {value} | Necesita el Congreso. Probabilidad estimada de aprobación: {value}
+forecast.route.decree | Pode ser aplicada por decreto neste regime. | Can be applied by decree under this regime. | Puede aplicarse por decreto en este régimen.
+forecast.route.project | Segue o rito do projeto: proposta, estudo e aprovação. | Follows the project process: proposal, study and approval. | Sigue el trámite del proyecto: propuesta, estudio y aprobación.
+forecast.route.executive | Decisão do Executivo, sujeita às regras de gestão existentes. | Executive decision, subject to existing management rules. | Decisión del Ejecutivo, sujeta a las reglas de gestión existentes.
+forecast.vs_reference | Diferença em relação ao cenário de referência após {n} meses | Difference from the reference scenario after {n} months | Diferencia respecto al escenario de referencia tras {n} meses
+forecast.metric | Indicador | Indicator | Indicador
+forecast.sc.central | Central | Central | Central
+forecast.sc.favorable | Favorável | Favourable | Favorable
+forecast.sc.unfavorable | Desfavorável | Unfavourable | Desfavorable
+forecast.range_col | Faixa | Range | Rango
+forecast.units_note | % = variação percentual do nível; p.p. = diferença em pontos percentuais. Referência = mesma economia, mesmas condições, sem a decisão. | % = percentage change in the level; p.p. = difference in percentage points. Reference = same economy, same conditions, without the decision. | % = variación porcentual del nivel; p.p. = diferencia en puntos porcentuales. Referencia = misma economía, mismas condiciones, sin la decisión.
+forecast.charts | Trajetória mês a mês | Month-by-month path | Trayectoria mes a mes
+forecast.index100 | índice, hoje = 100 | index, today = 100 | índice, hoy = 100
+forecast.without | Sem a decisão | Without the decision | Sin la decisión
+forecast.with | Com a decisão | With the decision | Con la decisión
+forecast.risks | Riscos | Risks | Riesgos
+forecast.advisor | Análise do WORLD ADVISOR | WORLD ADVISOR analysis | Análisis de WORLD ADVISOR
+forecast.method | Projeção do próprio modelo do jogo, em cenário central e choques favorável/desfavorável (demanda, petróleo, risco e confiança). Não é uma previsão garantida. | Projection by the game's own model, in a central scenario and favourable/unfavourable shocks (demand, oil, risk and confidence). It is not a guaranteed forecast. | Proyección del propio modelo del juego, en un escenario central y choques favorable/desfavorable (demanda, petróleo, riesgo y confianza). No es una previsión garantizada.
+forecast.approve | Aprovar decisão | Approve decision | Aprobar decisión
+forecast.adjust | Ajustar proposta | Adjust proposal | Ajustar propuesta
+forecast.again | Simular novamente | Simulate again | Simular de nuevo
+forecast.save | Salvar estudo | Save study | Guardar estudio
+forecast.saved | Estudo salvo no simulador. | Study saved in the simulator. | Estudio guardado en el simulador.
+forecast.confirm_bill | A proposta será enviada ao Congresso pelo trâmite normal. Pode ser rejeitada ou demorar. | The proposal will be sent to Congress through the normal process. It may be rejected or delayed. | La propuesta se enviará al Congreso por el trámite normal. Puede ser rechazada o demorar.
+forecast.confirm_bill_decree | A medida será publicada pelo trâmite normal deste regime (decreto). | The measure will be issued through this regime's normal process (decree). | La medida se publicará por el trámite normal de este régimen (decreto).
+forecast.confirm_project | O megaprojeto será proposto. Ainda precisa de estudo e aprovação antes da obra. | The megaproject will be proposed. It still needs a study and approval before construction. | El megaproyecto será propuesto. Aún necesita estudio y aprobación antes de la obra.
+forecast.compare_intro | Diferenças de cada proposta em relação ao próprio cenário de referência, no cenário central. | Each proposal's difference from its own reference scenario, in the central scenario. | Diferencias de cada propuesta respecto a su propio escenario de referencia, en el escenario central.
+forecast.pros | Vantagens: {list} | Advantages: {list} | Ventajas: {list}
+forecast.cons | Desvantagens: {list} | Drawbacks: {list} | Desventajas: {list}
+forecast.cost_line | Custo fiscal acumulado: {value} · riscos apontados: {risks} | Cumulative fiscal cost: {value} · risks flagged: {risks} | Costo fiscal acumulado: {value} · riesgos señalados: {risks}
+forecast.your_choice | O simulador não escolhe por você: cada opção troca benefícios por custos e riscos diferentes. | The simulator does not choose for you: each option trades benefits for different costs and risks. | El simulador no elige por usted: cada opción cambia beneficios por costos y riesgos distintos.
+forecast.m.gdp | PIB | GDP | PIB
+forecast.m.inflation | Inflação | Inflation | Inflación
+forecast.m.unemployment | Desemprego | Unemployment | Desempleo
+forecast.m.interest | Juros | Interest rate | Tipos de interés
+forecast.m.debt | Dívida / PIB | Debt / GDP | Deuda / PIB
+forecast.m.primary | Saldo primário / PIB | Primary balance / GDP | Saldo primario / PIB
+forecast.m.nominal | Saldo nominal / PIB | Nominal balance / GDP | Saldo nominal / PIB
+forecast.m.revenue | Arrecadação | Tax revenue | Recaudación
+forecast.m.private_investment | Investimento privado | Private investment | Inversión privada
+forecast.m.poverty | Pobreza | Poverty | Pobreza
+forecast.m.approval | Aprovação | Approval | Aprobación
+forecast.m.fx | Câmbio (moeda local por US$) | Exchange rate (local per US$) | Tipo de cambio (moneda local por US$)
+forecast.m.industry | Produção industrial | Industrial output | Producción industrial
+forecast.m.energy_dependency | Dependência energética | Energy dependency | Dependencia energética
+forecast.risk.debt | A dívida sobe {value} no cenário central. | Debt rises {value} in the central scenario. | La deuda sube {value} en el escenario central.
+forecast.risk.deficit | O saldo primário piora {value}. | The primary balance worsens by {value}. | El saldo primario empeora {value}.
+forecast.risk.inflation | A inflação sobe {value}. | Inflation rises {value}. | La inflación sube {value}.
+forecast.risk.approval | A aprovação cai {value}. | Approval falls {value}. | La aprobación cae {value}.
+forecast.risk.downside | No cenário desfavorável o PIB fica {value} em relação à referência. | In the unfavourable scenario GDP ends {value} against the reference. | En el escenario desfavorable el PIB queda {value} respecto a la referencia.
+forecast.risk.energy | A dependência energética aumenta {value}. | Energy dependency increases {value}. | La dependencia energética aumenta {value}.
+forecast.risk.congress | Chance de aprovação no Congresso de apenas {value}. | Only a {value} chance of passing Congress. | Probabilidad de aprobación en el Congreso de solo {value}.
+forecast.risk.long | Horizonte longo: a incerteza cresce muito com o tempo. | Long horizon: uncertainty grows a lot over time. | Horizonte largo: la incertidumbre crece mucho con el tiempo.
+forecast.adv.cost | Impacto fiscal direto de {value} do PIB por ano ({dir}). | Direct fiscal impact of {value} of GDP a year ({dir}). | Impacto fiscal directo de {value} del PIB al año ({dir}).
+forecast.adv.gdp | No cenário central o PIB fica {value} em relação à referência após {months} meses. | In the central scenario GDP ends {value} against the reference after {months} months. | En el escenario central el PIB queda {value} respecto a la referencia tras {months} meses.
+forecast.adv.investment | O investimento privado varia {value}. | Private investment changes {value}. | La inversión privada varía {value}.
+forecast.adv.revenue | A arrecadação varia {value}, já considerando o efeito na atividade. | Revenue changes {value}, already counting the effect on activity. | La recaudación varía {value}, ya considerando el efecto en la actividad.
+forecast.adv.interest | Os juros variam {value}. | Interest rates change {value}. | Los tipos de interés varían {value}.
+forecast.adv.unemployment | O desemprego varia {value}. | Unemployment changes {value}. | El desempleo varía {value}.
+forecast.adv.debt | A dívida pública varia {value} do PIB. | Public debt changes {value} of GDP. | La deuda pública varía {value} del PIB.
+forecast.adv.poverty | A pobreza varia {value}. | Poverty changes {value}. | La pobreza varía {value}.
+forecast.adv.approval | A aprovação do governo varia {value}. | Government approval changes {value}. | La aprobación del gobierno varía {value}.
+forecast.adv.depends | O resultado muda bastante entre os cenários: depende das condições externas. | The result varies widely across scenarios: it depends on external conditions. | El resultado cambia bastante entre escenarios: depende de las condiciones externas.
+forecast.adv.not_guaranteed | Estas são projeções, não garantias. O resultado real pode ser melhor ou pior. | These are projections, not guarantees. The real outcome may be better or worse. | Son proyecciones, no garantías. El resultado real puede ser mejor o peor.
+"""))

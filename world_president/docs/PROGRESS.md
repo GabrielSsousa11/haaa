@@ -217,3 +217,13 @@ The details are in `docs/expansions/BEYOND_POWER*.md`.
 - Infrastructure department pages: available, under way, done, suspended, committed budget, schedule, benefits, energy independence.
 - Template editor with a quote, and a project page with approve, revise, expand, suspend, resume and cancel. Consequences are shown before confirming.
 - Tests: 11 new (test_projects).
+
+### BEYOND POWER F6 — WORLD FORECAST (section 8)
+- Impact simulator that runs on a copy of the world: the real game is never changed.
+- With/without pairs on the same seeds in central, favourable and unfavourable scenarios. Percentiles are shown only with ≥ 20 paths, otherwise the scenarios are labelled illustrative.
+- Horizons 3–48 months, plus 10 years at the advanced level; 14 metrics in % or p.p.
+- Fiscal cost (direct, dynamic, social block 8.8), institutional route, risks, and the WORLD ADVISOR explanation.
+- Background jobs with real progress, cancellation, a queue limit and a cache. The UI never blocks.
+- "Simular impactos" in the budget, laws, social programme, megaproject, project and state-company pages.
+- Result page with Approve (through the normal institutions), Adjust, Simulate again, Save study and Cancel. Saved studies; comparison of up to 3 proposals.
+- Tests: 7 new (test_forecast), 93/93 in total.
