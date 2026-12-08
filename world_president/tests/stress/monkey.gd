@@ -101,7 +101,7 @@ func _run() -> void:
 			_controls(dash, list)
 			if not list.is_empty():
 				var c: Node = list[rng.randi() % list.size()]
-				if c is BaseButton and str((c as BaseButton).text) in SKIP:
+				if c is BaseButton and (str((c as BaseButton).text) in SKIP or str((c as BaseButton).text) == Loc.t("menu.quit")):
 					continue
 				_poke(c)
 		await tree.process_frame

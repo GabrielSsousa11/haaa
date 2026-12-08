@@ -20,7 +20,7 @@ static func status_badge(co: Dictionary) -> StatusBadge:
 
 
 static func kind_text(co: Dictionary) -> String:
-	return Loc.t("biz.kind_real") if co["kind"] == "real" else Loc.t("biz.kind_fictional")
+	return Loc.t("biz.kind_real") if str(co.get("kind", "")) == "real" else Loc.t("biz.kind_fictional")
 
 
 static func sector_name(sid: String) -> String:

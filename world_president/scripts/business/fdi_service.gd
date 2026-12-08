@@ -162,6 +162,8 @@ static func acceptance(w: WorldState, p: Dictionary) -> float:
 	var co := BusinessEngine.company(w, p["company"])
 	if co.is_empty() or co["status"] == "bankrupt":
 		return 0.0
+	if str(p.get("kind", "fdi")) != "fdi":
+		return clampf(0.95 - 0.5 * float(co.get("distress", 0.0)), 0.03, 0.97)
 	var c := w.country(p["country"])
 	var hq := w.country(co["country"])
 	var n := _project_numbers(w, p)
@@ -214,7 +216,13 @@ static func respond(w: WorldState, id: String, action: String, terms: Dictionary
 			# The company offered these terms; it only withdraws if its own
 			# situation changed (small chance, higher when in distress).
 			var co := BusinessEngine.company(w, p["company"])
-			var keep := 0.95 - 0.5 * float(co.get("distress", 0.0)) if p["kind"] == "fdi" and int(p["round"]) == 0 else acceptance(w, p)
+			if co.is_empty() or str(co.get("status", "")) == "bankrupt":
+				# The company failed while the proposal was open: nothing to sign.
+				p["status"] = "withdrawn"
+				return {"ok": true, "result": "withdrawn"}
+			# Incentive and rescue requests come from the company itself and
+			# carry no project terms to value (no cap_add, months or obligations).
+			var keep := 0.95 - 0.5 * float(co.get("distress", 0.0)) if p["kind"] != "fdi" or int(p["round"]) == 0 else acceptance(w, p)
 			if rng.chance(keep):
 				return _execute(w, p)
 			p["status"] = "withdrawn"

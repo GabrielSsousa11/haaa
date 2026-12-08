@@ -346,3 +346,34 @@ func test_firm_entry_replaces_failed_fictional_companies() -> void:
 	check_near(float(MarketEngine.index_of(w, "BRA")["value"]), ix_before, 1e-9, "the listing does not move the index")
 	BusinessEngine.step_month(w)
 	check(cos.size() == n0 + 1, "no second entrant for the same failure")
+
+
+func test_accepting_rescue_and_incentive_requests_does_not_fail() -> void:
+	# Regression: accept on a rescue or incentive request valued it as a
+	# foreign plant (cap_add, months) and crashed the Android release build.
+	var w := biz_world()
+	var biz := BusinessEngine.ensure(w)
+	biz["proposals"] = []
+	var mine: Array = BusinessEngine.companies(w).values().filter(func(x: Dictionary) -> bool:
+		return str(x["country"]) == w.player_id and FdiService.industry_for(str(x["sector"])) != "")
+	check(mine.size() >= 2, "the player's country has companies")
+	if mine.size() < 2:
+		return
+	FdiService.add_rescue_request(w, mine[0])
+	FdiService.add_incentive_request(w, mine[1])
+	var open := FdiService.proposals(w, true)
+	check(open.size() == 2, "both requests are open (%d)" % open.size())
+	for pr in open:
+		check(FdiService.acceptance(w, pr) > 0.0, "%s has an acceptance probability" % pr["kind"])
+		var r := FdiService.respond(w, str(pr["id"]), "accept")
+		check(r.get("ok", false) and str(r["result"]) in ["accepted", "withdrawn", "rejected"], "%s answered (%s)" % [pr["kind"], r.get("result", "")])
+
+
+func test_accepting_after_the_company_failed_withdraws() -> void:
+	var w := biz_world()
+	var pr := _proposal(w)
+	if pr.is_empty():
+		return
+	BusinessEngine.company(w, pr["company"])["status"] = "bankrupt"
+	var r := FdiService.respond(w, str(pr["id"]), "accept")
+	check(r.get("ok", false) and r["result"] == "withdrawn", "a failed company withdraws its proposal (%s)" % r.get("result", ""))
