@@ -10,6 +10,7 @@ extends RefCounted
 ##   <panel id> (budget, laws, ...)            an existing GamePanel
 ##   history, achievements, store, themes, save, search
 ##   business, business_*, market, company:<id>, proposal:<id>   (BP3)
+##   projects, projects_*, ptemplate:<type>, mproject:<id>          (BP3 WORLD PROJECTS)
 
 const TABS := ["home", "map", "news", "advisor", "more"]
 ## Screen ids used by services that open a page of another name.
@@ -24,7 +25,7 @@ const DEPARTMENTS := {
 	"industry": {"icon": "industry", "items": ["business", "industry", "trade", "resources"]},
 	"diplomacy": {"icon": "diplomacy", "items": ["diplomacy", "world", "rankings"]},
 	"defense": {"icon": "defense", "items": ["defense", "security", "intelligence"]},
-	"infra": {"icon": "infra", "items": ["infrastructure", "energy"]},
+	"infra": {"icon": "infra", "items": ["projects", "infrastructure", "energy"]},
 	"tech": {"icon": "tech", "items": ["technology", "environment"]},
 }
 const DEPT_ORDER := ["economy", "government", "society", "industry", "diplomacy", "defense", "infra", "tech"]
@@ -61,6 +62,8 @@ static func department_of(route: String) -> String:
 		return "industry"
 	if route in MarketPage.SUBPAGES:
 		return "economy"
+	if route in ProjectsPage.SUBPAGES or route.begins_with("mproject:") or route.begins_with("ptemplate:"):
+		return "infra"
 	for d in DEPARTMENTS:
 		if route in DEPARTMENTS[d]["items"]:
 			return d
@@ -87,6 +90,11 @@ static func title(route: String) -> String:
 		return str(BusinessEngine.company(GameManager.world, route.substr(8)).get("name", Loc.t("biz.company")))
 	if route.begins_with("proposal:"):
 		return Loc.t("biz.proposal_title")
+	if route.begins_with("mproject:"):
+		var mp := MegaprojectEngine.find(GameManager.world, route.substr(9))
+		return ProjectsPage.project_name(mp) if not mp.is_empty() else Loc.t("nav.projects")
+	if route.begins_with("ptemplate:"):
+		return Loc.t("mega.t." + route.substr(10))
 	match route:
 		"home":
 			return Loc.t("home.title")
@@ -131,7 +139,7 @@ static func search(query: String) -> Array:
 	for m in METRICS:
 		if not ("metric:" + m) in all:
 			all.append("metric:" + m)
-	for r in BUSINESS_PAGES + MarketPage.SUBPAGES + ["map", "news", "advisor"] + MORE:
+	for r in BUSINESS_PAGES + MarketPage.SUBPAGES + ProjectsPage.SUBPAGES + ["map", "news", "advisor"] + MORE:
 		if not r in all:
 			all.append(r)
 	if q == "":

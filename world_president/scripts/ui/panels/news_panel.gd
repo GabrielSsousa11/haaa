@@ -20,6 +20,12 @@ static func text_for(n: Dictionary) -> String:
 		args["resource"] = Loc.t("resource." + str(args["resource"]))
 	if args.has("type"):
 		args["type"] = Loc.t("infra." + str(args["type"]))
+	if args.has("megaproject"):
+		args["megaproject"] = Loc.t("mega.t." + str(args["megaproject"]))
+	if args.has("why"):
+		args["why"] = Loc.t("mega.risk." + str(args["why"]))
+	if args.has("mstage"):
+		args["mstage"] = Loc.t("mega.stage." + str(args["mstage"]))
 	if args.has("tech"):
 		args["tech"] = Loc.t("tech." + str(args["tech"]))
 	if args.has("area"):

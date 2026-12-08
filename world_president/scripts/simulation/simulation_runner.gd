@@ -290,6 +290,19 @@ static func sector_note(ev: String, cid: String, is_player: bool, c: CountryStat
 		"tech_done":
 			if is_player or big:
 				return note("tech", "news.tech_done", cid, "good" if is_player else "info", {"tech": parts[1]})
+		"mega_started", "mega_study_done", "mega_partial", "mega_done", "mega_stage", "mega_overrun", "mega_delay":
+			# WORLD PROJECTS: only the player's projects make news.
+			if is_player and parts.size() >= 2:
+				var mp := MegaprojectEngine.project(c, parts[1])
+				if mp.is_empty():
+					return {}
+				var a := {"megaproject": str(mp["template"]), "id": parts[1]}
+				if kind == "mega_stage":
+					a["mstage"] = parts[2]
+				elif kind in ["mega_overrun", "mega_delay"]:
+					a["why"] = parts[2]
+				var sev := "good" if kind in ["mega_done", "mega_partial", "mega_study_done"] else ("warn" if kind in ["mega_overrun", "mega_delay"] else "info")
+				return note("infra", "news." + kind, cid, sev, a)
 		"minister_scandal", "minister_crisis":
 			if is_player:
 				return note("politics", "news." + kind, cid, "bad", {"area": parts[1]})

@@ -270,6 +270,12 @@ func _make_page(id: String) -> ShellPage:
 		return CompanyPage.new().setup(id.substr(8))
 	if id.begins_with("proposal:"):
 		return ProposalPage.new().setup(id.substr(9))
+	if id.begins_with("mproject:"):
+		return MegaprojectPage.new().setup(id.substr(9))
+	if id.begins_with("ptemplate:"):
+		return ProjectTemplatePage.new().setup(id.substr(10))
+	if id == "projects" or id in ProjectsPage.SUBPAGES:
+		return ProjectsPage.new().setup_mode(id)
 	match id:
 		"business":
 			return BusinessPage.new()

@@ -103,6 +103,8 @@ Since F4 the step is daily: drift `mu/260`, noise `σ/√260`, factors scaled by
 |---|---|---|---|
 | `FiscalEngine.revenue_ratio` | `+ c.business_revenue_ratio` | New channel for incentives, extra state-company dividends and penalties. | Defaults to 0, so states without incentives keep the same revenue. 73/73 tests pass. |
 | `EconomyEngine.step_confidence` | `tb += adj; tc += 0.3·adj` | Lagged, bounded market effect (6.8). | 0 where there is no index. 73/73 tests pass. |
+| `EnergyEngine.step_month` (electricity demand) | `demand *= 1 − efficiency_gain` | Energy-efficiency components of WORLD PROJECTS (7.10) reduce demand. | `efficiency_gain` is absent (0) unless such a project operates. All tests pass. |
+| `SectorRunner.step_country` | `spending += MegaprojectEngine.step_country(...)` | Megaprojects pay through the existing primary-spending channel. | Returns 0 for countries without megaprojects (no state is created). All tests pass. |
 | `BusinessEngine._rate` (companies' borrowing rate) | `− 0.1·market_confidence_adj` | 6.8: a rising market lowers the cost of financing (at most ±0.5 p.p., lagged). Equity-raising chance `0.15·(1+4·adj)`. | Only affects companies of the expansion; 0 where there is no index. 75/75 tests pass. |
 
 
@@ -114,3 +116,55 @@ Economy department → Stock market, with sub-pages: overview, international mar
 - WORLD ADVISOR analysis (`MarketAnalysis.findings`): trend, valuation vs fundamentals, country risk, real rates, debt, confidence, instability, flows and the size of the market→confidence channel. It explains; it never moves prices.
 - Events (6.7): rally, correction, sharp fall, bubble, crash, confidence crisis, recovery, capital flight, inflows, currency shock and sector crisis. They are detected from prices, never forced.
 - Capital flows: `portfolio = GDP·clamp(0.05·(country return − world return) − 0.8·Δrisk, ±5%)`, annualised, plus foreign investment under construction. It is an **indicator** only: the balance of payments is still computed by the existing trade engine, so no money is created.
+
+## WORLD PROJECTS (section 7)
+
+Files: `data/projects/megaprojects.json` (30 templates in 5 categories), `scripts/projects/megaproject_engine.gd`, `scripts/ui/pages/projects/*` (Infrastructure department), `tests/unit/test_projects.gd`.
+
+**Reuse.** Megaprojects sit on top of `InfrastructureEngine`. They use its unit costs and price levels and its infrastructure-stock formula. They deliver into the same systems a finished facility feeds: energy GW, storage and interconnection, industry capacity, hospitals, universities, research institutions, and infrastructure components. There are no tenders and no new fund or bank.
+
+**Life cycle.** proposed → study (feasibility, stage 1) → awaiting approval → approved → planning → construction → partially operational (networks only) → done. There are also suspended and cancelled states. The study reveals hidden site conditions (a ± cost revision, deterministic per project).
+
+**Stages.** feasibility 2% / 6%, planning 3% / 8%, preparation 5% / 8%, initial construction 20% / 20%, main construction 45% / 32%, systems 15% / 12%, testing 5% / 7%, operation 5% / 7% (cost share / time share). Each stage has input and import weights, risks and prerequisites:
+- funding for stage 4 and later;
+- inputs for stages 4–5;
+- energy for testing industrial plants;
+- an environmental licence for high-impact works.
+
+**Progress (7.5).** `progress = planned_pace × admin_efficiency × financial_availability × input_availability × execution_capacity`, limited to the current stage. There is no completion by date.
+- `admin_efficiency` = admin × (1 − 0.3·corruption) × minister / 0.55, clamped to 0.35–1.15.
+- `financial_availability` depends on the funding source:
+  - budget: room under debt tolerance;
+  - debt: country risk;
+  - private: business confidence and financial return;
+  - mixed: the average of budget and private;
+  - international: an FX crisis lowers it;
+  - SOE reinvestment: state-company profit available.
+- `input_availability`: energy shortage, FX crisis on imported inputs, and steel or cement plants above 97% use.
+- `execution_capacity` falls when yearly megaproject workload passes about 1.5% of GDP.
+
+**Cost (7.6).** `cost = base × f_inflation × f_inputs × f_fx × f_complexity × f_delay × f_pace`, with base in local currency at approval.
+- With imported share m: `f_inflation = (1−m)·P/P0 + m` and `f_fx = ((1−m)·P/P0 + m·FX/FX0) / f_inflation`. Their product is `(1−m)·P/P0 + m·FX/FX0`: CPI applies only to the domestic part and FX only to the imported part.
+- `f_inputs` uses the relative price of iron ore, copper and coal, so general inflation is never counted twice.
+- The excess over base is recorded by cause (log decomposition), plus random overruns with a recorded reason.
+
+**Funding (7.7).** Public share by source: budget 1, debt 1, private 0, mixed 0.5, international 1, SOE 1.
+- International funding raises `debt_fx_share` by the amount spent.
+- Private and mixed funding are offered only if the financial NPV (or the NPV with a 50% public subsidy) is positive.
+- Commitments by year are reported, but only work actually done enters `sector_spending_ratio`.
+- Suspension costs 0.2% of the remaining base cost per month. Cancellation costs 4% of the remaining work.
+
+**Benefits (7.8).** `effective_benefit = potential × operational × utilisation × efficiency`.
+- Utilisation comes from the country's state, with diminishing returns: reserve margin, existing component levels, industry utilisation, coverage gaps, human capital.
+- The economic NPV over 30 years at 6% social discount is a welfare measure. The GDP effect comes only from the systems that received the capacity, so nothing is counted twice.
+- The financial NPV uses project revenues at a cost of capital equal to risk premium + 7%.
+- The fiscal NPV uses public flows plus 35% of benefits taxed at the revenue ratio, discounted at the average debt rate.
+- Benefit-to-cost ratios range from about 0.2 (space, nuclear or high-speed rail in poor countries) to about 3 (solar, ports in rich countries). These are calibration assumptions.
+
+**Maintenance (7.9).** `op = op × (1 − dep/12) + replacement`, with replacement = dep/12 × op × min(level, 1). A level above 100% recovers capacity up to what was built.
+- Changes of `op` are applied to, or withdrawn from, the receiving systems, so a lack of maintenance removes capacity.
+- Finished projects stay in `sectors["mega"]`, which is saved with the country and copied by projections.
+
+**Energy independence (7.10).** This is a configurable programme with six components: refining, generation by a chosen source, storage, transmission, efficiency, and domestic fuels.
+- The indicators page shows: electricity imports, oil and gas dependency, capacity, refining, demand, stock days, average and new-build cost.
+- It also compares the imported oil price with the domestic cost, because self-sufficiency is not assumed to be cheaper.

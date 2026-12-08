@@ -309,6 +309,22 @@ func _ready() -> void:
 	if not prop.is_empty():
 		BusinessEngine.ensure(GameManager.world)["proposals"].append(prop)
 		routes.append("proposal:" + str(prop["id"]))
+	# WORLD PROJECTS: one project under way (with history) and one awaiting approval.
+	var wq := GameManager.world
+	var pc := wq.player()
+	routes.append_array(["projects"] + ProjectsPage.SUBPAGES + ["ptemplate:energy_independence", "ptemplate:rail_network"])
+	for tid in ["rail_network", "solar_parks"]:
+		var pr := MegaprojectEngine.propose(wq, pc, tid, MegaprojectEngine.default_cfg(pc, tid))
+		if pr["ok"]:
+			MegaprojectEngine.start_study(wq, pc, str(pr["id"]))
+			routes.append("mproject:" + str(pr["id"]))
+	for i in 10:
+		MegaprojectEngine.step_country(pc, wq.globals, SimRng.new(i))
+	var first := MegaprojectEngine.projects(pc)
+	if not first.is_empty() and first[0]["status"] == "awaiting":
+		MegaprojectEngine.approve(wq, pc, str(first[0]["id"]))
+		for i in 30:
+			MegaprojectEngine.step_country(pc, wq.globals, SimRng.new(100 + i))
 	var n := 4
 	for r in routes:
 		dash.open_screen(r)

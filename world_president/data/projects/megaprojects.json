@@ -1,0 +1,1062 @@
+{
+ "_doc": "WORLD PROJECTS megaproject templates. Costs in USD bn for a reference economy of USD 2,000 bn GDP at price level 1.0; the engine scales them by country size and price level. Rates are yearly shares of the capital cost. Benefit and revenue rates are calibration assumptions, not data. Benefit rates were calibrated so that typical benefit-cost ratios range from about 0.3 (high-speed rail, space) to 2+ (solar, sanitation, ports) in a middle-income country, in line with ex-post appraisal literature; they remain game assumptions.",
+ "templates": {
+  "rail_network": {
+   "cat": "transport",
+   "cost": 25,
+   "months": 96,
+   "imp": 0.2,
+   "cx": 0.5,
+   "inp": 0.7,
+   "maint": 0.02,
+   "dep": 0.025,
+   "ben": 0.208,
+   "rev": 0.054,
+   "util": "transport",
+   "bk": "logistics",
+   "deliver": [
+    {
+     "type": "rail",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.25,
+   "jobs": 7,
+   "prereq": [],
+   "risks": [
+    "licensing",
+    "land",
+    "geology",
+    "inputs"
+   ],
+   "energy": 0.0
+  },
+  "high_speed_rail": {
+   "cat": "transport",
+   "cost": 40,
+   "months": 108,
+   "imp": 0.35,
+   "cx": 0.8,
+   "inp": 0.6,
+   "maint": 0.025,
+   "dep": 0.03,
+   "ben": 0.13,
+   "rev": 0.072,
+   "util": "transport",
+   "bk": "logistics",
+   "deliver": [
+    {
+     "type": "rail",
+     "share": 1.0
+    }
+   ],
+   "phased": false,
+   "env": 0.2,
+   "jobs": 7,
+   "prereq": [
+    {
+     "k": "component",
+     "id": "transport",
+     "min": 0.85
+    },
+    {
+     "k": "tech",
+     "min": 0.45
+    }
+   ],
+   "risks": [
+    "geology",
+    "equipment",
+    "fx",
+    "demand"
+   ],
+   "energy": 0.0
+  },
+  "port_modernization": {
+   "cat": "transport",
+   "cost": 6,
+   "months": 48,
+   "imp": 0.3,
+   "cx": 0.4,
+   "inp": 0.5,
+   "maint": 0.02,
+   "dep": 0.025,
+   "ben": 0.312,
+   "rev": 0.144,
+   "util": "trade",
+   "bk": "logistics",
+   "deliver": [
+    {
+     "type": "port",
+     "share": 1.0
+    }
+   ],
+   "phased": false,
+   "env": 0.3,
+   "jobs": 6,
+   "prereq": [
+    {
+     "k": "coast"
+    }
+   ],
+   "risks": [
+    "licensing",
+    "equipment",
+    "demand"
+   ],
+   "energy": 0.0
+  },
+  "logistics_corridors": {
+   "cat": "transport",
+   "cost": 12,
+   "months": 72,
+   "imp": 0.15,
+   "cx": 0.4,
+   "inp": 0.6,
+   "maint": 0.03,
+   "dep": 0.03,
+   "ben": 0.26,
+   "rev": 0.036,
+   "util": "transport",
+   "bk": "logistics",
+   "deliver": [
+    {
+     "type": "road",
+     "share": 0.5
+    },
+    {
+     "type": "rail",
+     "share": 0.3
+    },
+    {
+     "type": "logistics_hub",
+     "share": 0.2
+    }
+   ],
+   "phased": true,
+   "env": 0.35,
+   "jobs": 8,
+   "prereq": [],
+   "risks": [
+    "land",
+    "licensing",
+    "inputs"
+   ],
+   "energy": 0.0
+  },
+  "airport_expansion": {
+   "cat": "transport",
+   "cost": 5,
+   "months": 48,
+   "imp": 0.3,
+   "cx": 0.4,
+   "inp": 0.4,
+   "maint": 0.03,
+   "dep": 0.03,
+   "ben": 0.182,
+   "rev": 0.126,
+   "util": "trade",
+   "bk": "logistics",
+   "deliver": [
+    {
+     "type": "airport",
+     "share": 1.0
+    }
+   ],
+   "phased": false,
+   "env": 0.3,
+   "jobs": 6,
+   "prereq": [],
+   "risks": [
+    "licensing",
+    "demand"
+   ],
+   "energy": 0.0
+  },
+  "waterway_integration": {
+   "cat": "transport",
+   "cost": 6,
+   "months": 60,
+   "imp": 0.1,
+   "cx": 0.4,
+   "inp": 0.5,
+   "maint": 0.02,
+   "dep": 0.02,
+   "ben": 0.234,
+   "rev": 0.036,
+   "util": "transport",
+   "bk": "logistics",
+   "deliver": [
+    {
+     "type": "waterway",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.35,
+   "jobs": 5,
+   "prereq": [],
+   "risks": [
+    "licensing",
+    "environment",
+    "drought"
+   ],
+   "energy": 0.0
+  },
+  "nuclear_program": {
+   "cat": "energy",
+   "cost": 30,
+   "months": 144,
+   "imp": 0.5,
+   "cx": 0.9,
+   "inp": 0.6,
+   "maint": 0.02,
+   "dep": 0.02,
+   "ben": 0.234,
+   "rev": 0.144,
+   "util": "energy",
+   "bk": "energy",
+   "deliver": [
+    {
+     "type": "power_plant",
+     "share": 1.0,
+     "source": "nuclear"
+    }
+   ],
+   "phased": false,
+   "env": 0.05,
+   "jobs": 4,
+   "prereq": [
+    {
+     "k": "tech",
+     "min": 0.6
+    },
+    {
+     "k": "inst",
+     "id": "research_centers",
+     "min": 2
+    }
+   ],
+   "risks": [
+    "regulation",
+    "equipment",
+    "fx",
+    "technical",
+    "opposition"
+   ],
+   "energy": 0.0
+  },
+  "hydro_complex": {
+   "cat": "energy",
+   "cost": 20,
+   "months": 96,
+   "imp": 0.2,
+   "cx": 0.6,
+   "inp": 0.7,
+   "maint": 0.015,
+   "dep": 0.015,
+   "ben": 0.26,
+   "rev": 0.144,
+   "util": "energy",
+   "bk": "energy",
+   "deliver": [
+    {
+     "type": "power_plant",
+     "share": 1.0,
+     "source": "hydro"
+    }
+   ],
+   "phased": false,
+   "env": 0.6,
+   "jobs": 6,
+   "prereq": [],
+   "risks": [
+    "licensing",
+    "environment",
+    "drought",
+    "geology"
+   ],
+   "energy": 0.0
+  },
+  "solar_parks": {
+   "cat": "energy",
+   "cost": 8,
+   "months": 36,
+   "imp": 0.6,
+   "cx": 0.2,
+   "inp": 0.3,
+   "maint": 0.015,
+   "dep": 0.04,
+   "ben": 0.26,
+   "rev": 0.162,
+   "util": "energy",
+   "bk": "energy",
+   "deliver": [
+    {
+     "type": "power_plant",
+     "share": 1.0,
+     "source": "solar"
+    }
+   ],
+   "phased": true,
+   "env": 0.1,
+   "jobs": 4,
+   "prereq": [],
+   "risks": [
+    "fx",
+    "equipment",
+    "grid"
+   ],
+   "energy": 0.0
+  },
+  "wind_parks": {
+   "cat": "energy",
+   "cost": 9,
+   "months": 42,
+   "imp": 0.5,
+   "cx": 0.3,
+   "inp": 0.4,
+   "maint": 0.025,
+   "dep": 0.04,
+   "ben": 0.26,
+   "rev": 0.162,
+   "util": "energy",
+   "bk": "energy",
+   "deliver": [
+    {
+     "type": "power_plant",
+     "share": 1.0,
+     "source": "wind"
+    }
+   ],
+   "phased": true,
+   "env": 0.1,
+   "jobs": 4,
+   "prereq": [],
+   "risks": [
+    "fx",
+    "equipment",
+    "grid"
+   ],
+   "energy": 0.0
+  },
+  "transmission_expansion": {
+   "cat": "energy",
+   "cost": 10,
+   "months": 60,
+   "imp": 0.3,
+   "cx": 0.4,
+   "inp": 0.6,
+   "maint": 0.02,
+   "dep": 0.025,
+   "ben": 0.208,
+   "rev": 0.09,
+   "util": "energy",
+   "bk": "energy",
+   "deliver": [
+    {
+     "type": "power_grid",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.15,
+   "jobs": 5,
+   "prereq": [],
+   "risks": [
+    "land",
+    "licensing",
+    "inputs"
+   ],
+   "energy": 0.0
+  },
+  "energy_storage": {
+   "cat": "energy",
+   "cost": 6,
+   "months": 30,
+   "imp": 0.7,
+   "cx": 0.4,
+   "inp": 0.3,
+   "maint": 0.02,
+   "dep": 0.05,
+   "ben": 0.208,
+   "rev": 0.126,
+   "util": "energy",
+   "bk": "energy",
+   "deliver": [
+    {
+     "type": "energy_storage",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.05,
+   "jobs": 3,
+   "prereq": [],
+   "risks": [
+    "fx",
+    "equipment",
+    "technical"
+   ],
+   "energy": 0.0
+  },
+  "energy_independence": {
+   "cat": "energy",
+   "cost": 20,
+   "months": 84,
+   "imp": 0.35,
+   "cx": 0.6,
+   "inp": 0.5,
+   "maint": 0.02,
+   "dep": 0.03,
+   "ben": 0.182,
+   "rev": 0.108,
+   "util": "energy",
+   "bk": "dependency",
+   "deliver": [],
+   "phased": false,
+   "env": 0.3,
+   "jobs": 5,
+   "prereq": [],
+   "risks": [
+    "fx",
+    "equipment",
+    "demand",
+    "inputs"
+   ],
+   "energy": 0.0
+  },
+  "petrochemical_complex": {
+   "cat": "industry",
+   "cost": 15,
+   "months": 72,
+   "imp": 0.4,
+   "cx": 0.6,
+   "inp": 0.6,
+   "maint": 0.025,
+   "dep": 0.04,
+   "ben": 0.156,
+   "rev": 0.18,
+   "util": "industry",
+   "bk": "industry",
+   "deliver": [
+    {
+     "type": "factory",
+     "share": 1.0,
+     "industry": "petrochemicals"
+    }
+   ],
+   "phased": false,
+   "env": 0.5,
+   "jobs": 5,
+   "prereq": [
+    {
+     "k": "industry",
+     "id": "refinery"
+    }
+   ],
+   "risks": [
+    "demand",
+    "fx",
+    "environment"
+   ],
+   "energy": 0.12
+  },
+  "refinery_network": {
+   "cat": "industry",
+   "cost": 18,
+   "months": 72,
+   "imp": 0.4,
+   "cx": 0.6,
+   "inp": 0.6,
+   "maint": 0.025,
+   "dep": 0.035,
+   "ben": 0.13,
+   "rev": 0.162,
+   "util": "industry",
+   "bk": "dependency",
+   "deliver": [
+    {
+     "type": "factory",
+     "share": 1.0,
+     "industry": "refinery"
+    }
+   ],
+   "phased": true,
+   "env": 0.5,
+   "jobs": 5,
+   "prereq": [],
+   "risks": [
+    "demand",
+    "fx",
+    "environment",
+    "feedstock"
+   ],
+   "energy": 0.05
+  },
+  "automotive_hub": {
+   "cat": "industry",
+   "cost": 10,
+   "months": 48,
+   "imp": 0.4,
+   "cx": 0.5,
+   "inp": 0.5,
+   "maint": 0.03,
+   "dep": 0.05,
+   "ben": 0.182,
+   "rev": 0.18,
+   "util": "industry",
+   "bk": "industry",
+   "deliver": [
+    {
+     "type": "factory",
+     "share": 0.6,
+     "industry": "automotive"
+    },
+    {
+     "type": "factory",
+     "share": 0.4,
+     "industry": "auto_parts"
+    }
+   ],
+   "phased": false,
+   "env": 0.3,
+   "jobs": 6,
+   "prereq": [],
+   "risks": [
+    "demand",
+    "fx",
+    "competition"
+   ],
+   "energy": 0.04
+  },
+  "semiconductor_hub": {
+   "cat": "industry",
+   "cost": 25,
+   "months": 72,
+   "imp": 0.7,
+   "cx": 0.95,
+   "inp": 0.3,
+   "maint": 0.04,
+   "dep": 0.12,
+   "ben": 0.156,
+   "rev": 0.198,
+   "util": "industry",
+   "bk": "industry",
+   "deliver": [
+    {
+     "type": "factory",
+     "share": 1.0,
+     "industry": "semiconductors"
+    }
+   ],
+   "phased": false,
+   "env": 0.2,
+   "jobs": 4,
+   "prereq": [
+    {
+     "k": "tech",
+     "min": 0.75
+    },
+    {
+     "k": "industry",
+     "id": "electronics"
+    }
+   ],
+   "risks": [
+    "technical",
+    "fx",
+    "skills",
+    "competition"
+   ],
+   "energy": 0.1
+  },
+  "steel_complex": {
+   "cat": "industry",
+   "cost": 12,
+   "months": 60,
+   "imp": 0.3,
+   "cx": 0.5,
+   "inp": 0.8,
+   "maint": 0.03,
+   "dep": 0.04,
+   "ben": 0.13,
+   "rev": 0.144,
+   "util": "industry",
+   "bk": "industry",
+   "deliver": [
+    {
+     "type": "factory",
+     "share": 1.0,
+     "industry": "steel"
+    }
+   ],
+   "phased": false,
+   "env": 0.6,
+   "jobs": 6,
+   "prereq": [],
+   "risks": [
+    "demand",
+    "feedstock",
+    "environment"
+   ],
+   "energy": 0.35
+  },
+  "pharma_industry": {
+   "cat": "industry",
+   "cost": 6,
+   "months": 48,
+   "imp": 0.4,
+   "cx": 0.6,
+   "inp": 0.2,
+   "maint": 0.03,
+   "dep": 0.06,
+   "ben": 0.208,
+   "rev": 0.18,
+   "util": "industry",
+   "bk": "industry",
+   "deliver": [
+    {
+     "type": "factory",
+     "share": 0.8,
+     "industry": "pharmaceuticals"
+    },
+    {
+     "type": "research_center",
+     "share": 0.2
+    }
+   ],
+   "phased": false,
+   "env": 0.1,
+   "jobs": 5,
+   "prereq": [
+    {
+     "k": "tech",
+     "min": 0.45
+    }
+   ],
+   "risks": [
+    "regulation",
+    "skills",
+    "competition"
+   ],
+   "energy": 0.03
+  },
+  "industrial_modernization": {
+   "cat": "industry",
+   "cost": 10,
+   "months": 48,
+   "imp": 0.5,
+   "cx": 0.5,
+   "inp": 0.3,
+   "maint": 0.03,
+   "dep": 0.08,
+   "ben": 0.234,
+   "rev": 0.0,
+   "util": "industry",
+   "bk": "productivity",
+   "deliver": [
+    {
+     "type": "factory",
+     "share": 0.3,
+     "industry": "machine_tools"
+    },
+    {
+     "type": "factory",
+     "share": 0.3,
+     "industry": "industrial_equipment"
+    },
+    {
+     "type": "telecom_network",
+     "share": 0.2
+    },
+    {
+     "type": "technical_institute",
+     "share": 0.2
+    }
+   ],
+   "phased": true,
+   "env": 0.1,
+   "jobs": 5,
+   "prereq": [],
+   "risks": [
+    "adoption",
+    "fx",
+    "skills"
+   ],
+   "energy": 0.03
+  },
+  "space_program": {
+   "cat": "science",
+   "cost": 8,
+   "months": 96,
+   "imp": 0.5,
+   "cx": 0.9,
+   "inp": 0.3,
+   "maint": 0.06,
+   "dep": 0.06,
+   "ben": 0.104,
+   "rev": 0.018,
+   "util": "science",
+   "bk": "science",
+   "deliver": [
+    {
+     "type": "space_agency",
+     "share": 0.6
+    },
+    {
+     "type": "research_center",
+     "share": 0.4
+    }
+   ],
+   "phased": false,
+   "env": 0.05,
+   "jobs": 3,
+   "prereq": [
+    {
+     "k": "tech",
+     "min": 0.6
+    }
+   ],
+   "risks": [
+    "technical",
+    "skills",
+    "budget"
+   ],
+   "energy": 0.0
+  },
+  "research_network": {
+   "cat": "science",
+   "cost": 4,
+   "months": 48,
+   "imp": 0.2,
+   "cx": 0.4,
+   "inp": 0.2,
+   "maint": 0.07,
+   "dep": 0.05,
+   "ben": 0.26,
+   "rev": 0.0,
+   "util": "science",
+   "bk": "science",
+   "deliver": [
+    {
+     "type": "research_center",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.0,
+   "jobs": 4,
+   "prereq": [],
+   "risks": [
+    "skills",
+    "budget"
+   ],
+   "energy": 0.0
+  },
+  "computing_infrastructure": {
+   "cat": "science",
+   "cost": 6,
+   "months": 36,
+   "imp": 0.7,
+   "cx": 0.6,
+   "inp": 0.2,
+   "maint": 0.05,
+   "dep": 0.15,
+   "ben": 0.234,
+   "rev": 0.09,
+   "util": "digital",
+   "bk": "productivity",
+   "deliver": [
+    {
+     "type": "factory",
+     "share": 0.6,
+     "industry": "data_centers"
+    },
+    {
+     "type": "telecom_network",
+     "share": 0.4
+    }
+   ],
+   "phased": true,
+   "env": 0.05,
+   "jobs": 3,
+   "prereq": [],
+   "risks": [
+    "fx",
+    "equipment",
+    "energy"
+   ],
+   "energy": 0.15
+  },
+  "ai_development": {
+   "cat": "science",
+   "cost": 8,
+   "months": 48,
+   "imp": 0.6,
+   "cx": 0.8,
+   "inp": 0.1,
+   "maint": 0.06,
+   "dep": 0.15,
+   "ben": 0.208,
+   "rev": 0.054,
+   "util": "science",
+   "bk": "productivity",
+   "deliver": [
+    {
+     "type": "factory",
+     "share": 0.3,
+     "industry": "software_services"
+    },
+    {
+     "type": "factory",
+     "share": 0.3,
+     "industry": "data_centers"
+    },
+    {
+     "type": "research_center",
+     "share": 0.2
+    },
+    {
+     "type": "tech_park",
+     "share": 0.2
+    }
+   ],
+   "phased": false,
+   "env": 0.05,
+   "jobs": 3,
+   "prereq": [
+    {
+     "k": "tech",
+     "min": 0.6
+    }
+   ],
+   "risks": [
+    "skills",
+    "fx",
+    "adoption",
+    "energy"
+   ],
+   "energy": 0.1
+  },
+  "digital_modernization": {
+   "cat": "science",
+   "cost": 5,
+   "months": 36,
+   "imp": 0.4,
+   "cx": 0.4,
+   "inp": 0.2,
+   "maint": 0.05,
+   "dep": 0.1,
+   "ben": 0.312,
+   "rev": 0.054,
+   "util": "digital",
+   "bk": "productivity",
+   "deliver": [
+    {
+     "type": "telecom_network",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.05,
+   "jobs": 4,
+   "prereq": [],
+   "risks": [
+    "adoption",
+    "equipment"
+   ],
+   "energy": 0.0
+  },
+  "hospital_network": {
+   "cat": "social",
+   "cost": 8,
+   "months": 60,
+   "imp": 0.25,
+   "cx": 0.5,
+   "inp": 0.4,
+   "maint": 0.08,
+   "dep": 0.03,
+   "ben": 0.312,
+   "rev": 0.0,
+   "util": "health",
+   "bk": "service",
+   "deliver": [
+    {
+     "type": "hospital",
+     "share": 0.85
+    },
+    {
+     "type": "clinic",
+     "share": 0.15
+    }
+   ],
+   "phased": true,
+   "env": 0.0,
+   "jobs": 8,
+   "prereq": [],
+   "risks": [
+    "staff",
+    "equipment",
+    "budget"
+   ],
+   "energy": 0.0
+  },
+  "university_expansion": {
+   "cat": "social",
+   "cost": 6,
+   "months": 48,
+   "imp": 0.1,
+   "cx": 0.3,
+   "inp": 0.4,
+   "maint": 0.06,
+   "dep": 0.025,
+   "ben": 0.26,
+   "rev": 0.0,
+   "util": "education",
+   "bk": "skills",
+   "deliver": [
+    {
+     "type": "university",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.0,
+   "jobs": 6,
+   "prereq": [],
+   "risks": [
+    "staff",
+    "budget"
+   ],
+   "energy": 0.0
+  },
+  "sanitation_universal": {
+   "cat": "social",
+   "cost": 10,
+   "months": 72,
+   "imp": 0.1,
+   "cx": 0.4,
+   "inp": 0.6,
+   "maint": 0.03,
+   "dep": 0.025,
+   "ben": 0.364,
+   "rev": 0.054,
+   "util": "water",
+   "bk": "service",
+   "deliver": [
+    {
+     "type": "sanitation",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.0,
+   "jobs": 8,
+   "prereq": [],
+   "risks": [
+    "land",
+    "licensing",
+    "inputs"
+   ],
+   "energy": 0.0
+  },
+  "housing_program": {
+   "cat": "social",
+   "cost": 10,
+   "months": 48,
+   "imp": 0.05,
+   "cx": 0.2,
+   "inp": 0.7,
+   "maint": 0.01,
+   "dep": 0.02,
+   "ben": 0.208,
+   "rev": 0.036,
+   "util": "housing",
+   "bk": "service",
+   "deliver": [
+    {
+     "type": "housing",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.1,
+   "jobs": 10,
+   "prereq": [],
+   "risks": [
+    "land",
+    "inputs",
+    "demand"
+   ],
+   "energy": 0.0
+  },
+  "technical_education": {
+   "cat": "social",
+   "cost": 3,
+   "months": 36,
+   "imp": 0.1,
+   "cx": 0.3,
+   "inp": 0.3,
+   "maint": 0.06,
+   "dep": 0.03,
+   "ben": 0.286,
+   "rev": 0.0,
+   "util": "education",
+   "bk": "skills",
+   "deliver": [
+    {
+     "type": "technical_institute",
+     "share": 1.0
+    }
+   ],
+   "phased": true,
+   "env": 0.0,
+   "jobs": 6,
+   "prereq": [],
+   "risks": [
+    "staff",
+    "budget"
+   ],
+   "energy": 0.0
+  }
+ },
+ "ei_components": {
+  "refinery": {
+   "type": "factory",
+   "share": 1.0,
+   "industry": "refinery"
+  },
+  "generation": {
+   "type": "power_plant",
+   "share": 1.0,
+   "source": "solar"
+  },
+  "storage": {
+   "type": "energy_storage",
+   "share": 1.0
+  },
+  "transmission": {
+   "type": "power_grid",
+   "share": 1.0
+  },
+  "efficiency": {
+   "type": "efficiency",
+   "share": 1.0
+  },
+  "fuels": {
+   "type": "factory",
+   "share": 1.0,
+   "industry": "biofuels"
+  }
+ },
+ "ei_default": {
+  "refinery": 0.25,
+  "generation": 0.3,
+  "storage": 0.1,
+  "transmission": 0.15,
+  "efficiency": 0.15,
+  "fuels": 0.05
+ }
+}

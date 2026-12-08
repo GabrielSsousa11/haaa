@@ -426,3 +426,360 @@ market.inflows | Investidores estrangeiros voltam ao {index}. | Foreign investor
 market.confidence_crisis | Crise de confiança derruba o {index}. | A confidence crisis drags the {index} down. | Una crisis de confianza hunde el {index}.
 market.sector_crisis | Crise no setor de {sector} pesa sobre o {index}. | A crisis in {sector} weighs on the {index}. | Una crisis en el sector de {sector} pesa sobre el {index}.
 """))
+
+# --- WORLD PROJECTS (section 7) ---
+S.update(parse(r"""
+nav.projects | Megaprojetos nacionais | National megaprojects | Megaproyectos nacionales
+navdesc.projects | Projetos estruturais de vários anos: etapas, custos, riscos e benefícios | Multi-year structural projects: stages, costs, risks and benefits | Proyectos estructurales plurianuales: etapas, costos, riesgos y beneficios
+nav.projects_available | Projetos disponíveis | Available projects | Proyectos disponibles
+navdesc.projects_available | Megaprojetos que o país pode propor | Megaprojects the country can propose | Megaproyectos que el país puede proponer
+nav.projects_active | Projetos em execução | Projects under way | Proyectos en ejecución
+navdesc.projects_active | Propostos, em estudo, aguardando aprovação e em obras | Proposed, in study, awaiting approval and under construction | Propuestos, en estudio, a la espera de aprobación y en obras
+nav.projects_done | Projetos concluídos | Completed projects | Proyectos concluidos
+navdesc.projects_done | Em operação, com manutenção | In operation, with maintenance | En operación, con mantenimiento
+nav.projects_suspended | Suspensos e cancelados | Suspended and cancelled | Suspendidos y cancelados
+navdesc.projects_suspended | Obras paradas ou encerradas | Works on hold or terminated | Obras paradas o terminadas
+nav.projects_budget | Orçamento comprometido | Committed budget | Presupuesto comprometido
+navdesc.projects_budget | Compromissos plurianuais ainda não gastos | Multi-year commitments not yet spent | Compromisos plurianuales aún no gastados
+nav.projects_timeline | Cronograma | Schedule | Cronograma
+navdesc.projects_timeline | Início, etapa atual e conclusão prevista | Start, current stage and expected completion | Inicio, etapa actual y conclusión prevista
+nav.projects_benefits | Benefícios | Benefits | Beneficios
+navdesc.projects_benefits | Benefícios atuais e futuros de cada projeto | Current and future benefits of each project | Beneficios actuales y futuros de cada proyecto
+nav.projects_energy | Independência energética | Energy independence | Independencia energética
+navdesc.projects_energy | Dependência de importações, capacidade, refino e custos | Import dependency, capacity, refining and costs | Dependencia de importaciones, capacidad, refinación y costos
+mega.intro | Megaprojetos levam anos: passam por estudo, aprovação e oito etapas. O progresso depende da administração, do dinheiro, dos insumos e da capacidade de execução. | Megaprojects take years: they go through study, approval and eight stages. Progress depends on administration, money, inputs and execution capacity. | Los megaproyectos llevan años: pasan por estudio, aprobación y ocho etapas. El avance depende de la administración, el dinero, los insumos y la capacidad de ejecución.
+mega.running | Em execução | Under way | En ejecución
+mega.of_total | de {n} no total | of {n} in total | de {n} en total
+mega.committed_year | Comprometido neste ano | Committed this year | Comprometido este año
+mega.not_spent | compromisso, ainda não gasto | commitment, not spent yet | compromiso, aún no gastado
+mega.spent_total | Já gasto | Spent so far | Gastado hasta ahora
+mega.benefit_now | Benefício atual | Current benefit | Beneficio actual
+mega.awaiting_n | {n} projeto(s) aguardando sua aprovação | {n} project(s) awaiting your approval | {n} proyecto(s) a la espera de su aprobación
+mega.see | Ver | View | Ver
+mega.blocked_title | Obra parada nesta etapa | Works stopped at this stage | Obra parada en esta etapa
+mega.blocked.funding | Falta financiamento para iniciar a etapa. Revise a fonte de recursos ou melhore a situação fiscal. | Not enough funding to start the stage. Review the source of funds or improve the fiscal position. | Falta financiamiento para iniciar la etapa. Revise la fuente de recursos o mejore la situación fiscal.
+mega.blocked.inputs | Falta de insumos (aço, cimento, equipamentos ou energia). | Shortage of inputs (steel, cement, equipment or energy). | Falta de insumos (acero, cemento, equipos o energía).
+mega.blocked.energy | O país não tem energia suficiente para os testes da planta. | The country lacks the energy to test the plant. | El país no tiene energía suficiente para las pruebas de la planta.
+mega.blocked.licence | Licença ambiental retida: a qualidade ambiental do país está muito baixa. | Environmental licence withheld: the country's environmental quality is too low. | Licencia ambiental retenida: la calidad ambiental del país es muy baja.
+mega.recent | Projetos recentes | Recent projects | Proyectos recientes
+mega.note | Projetos usam a contratação existente de obras públicas; não há leilões novos. Os benefícios chegam à economia pelos sistemas de energia, indústria, saúde, educação e infraestrutura já existentes. | Projects use the existing public-works contracting; there are no new tenders. Benefits reach the economy through the existing energy, industry, health, education and infrastructure systems. | Los proyectos usan la contratación existente de obras públicas; no hay licitaciones nuevas. Los beneficios llegan a la economía por los sistemas de energía, industria, salud, educación e infraestructura ya existentes.
+mega.available_intro | Custos estimados para a escala padrão no seu país. Toque para configurar, ver o orçamento e propor. | Estimated costs at the standard scale in your country. Tap to configure, see the quote and propose. | Costos estimados a escala estándar en su país. Toque para configurar, ver el presupuesto y proponer.
+mega.cat.transport | Transporte e logística | Transport and logistics | Transporte y logística
+mega.cat.energy | Energia | Energy | Energía
+mega.cat.industry | Indústria | Industry | Industria
+mega.cat.science | Ciência e tecnologia | Science and technology | Ciencia y tecnología
+mega.cat.social | Desenvolvimento social | Social development | Desarrollo social
+mega.unavailable | Indisponível | Unavailable | No disponible
+mega.none_active | Nenhum projeto em execução. | No projects under way. | Ningún proyecto en ejecución.
+mega.none_done | Nenhum projeto concluído ainda. | No completed projects yet. | Ningún proyecto concluido aún.
+mega.none_suspended | Nenhum projeto suspenso ou cancelado. | No suspended or cancelled projects. | Ningún proyecto suspendido o cancelado.
+mega.budget_intro | Valores públicos que os projetos aprovados devem consumir nos próximos anos. Só entram nas contas quando a obra é feita. | Public amounts the approved projects should use in the coming years. They enter the accounts only when the work is done. | Montos públicos que los proyectos aprobados deberían consumir en los próximos años. Solo entran en las cuentas cuando se hace la obra.
+mega.no_commitments | Nenhum compromisso plurianual. | No multi-year commitments. | Ningún compromiso plurianual.
+mega.year | Ano | Year | Año
+mega.committed | Comprometido | Committed | Comprometido
+mega.pct_gdp | % do PIB | % of GDP | % del PIB
+mega.by_project | Por projeto | By project | Por proyecto
+mega.committed_line | {total} em {years} ano(s) · {funding} | {total} over {years} year(s) · {funding} | {total} en {years} año(s) · {funding}
+mega.commit_note | Compromissos são estimativas a preços de hoje: inflação, câmbio, atrasos e sobrecustos podem mudá-los. | Commitments are estimates at today's prices: inflation, exchange rate, delays and overruns can change them. | Los compromisos son estimaciones a precios de hoy: la inflación, el tipo de cambio, los retrasos y los sobrecostos pueden cambiarlos.
+mega.funding.budget | Recursos orçamentários | Budget resources | Recursos presupuestarios
+mega.funding.debt | Emissão de dívida | Debt issuance | Emisión de deuda
+mega.funding.private | Investimento privado | Private investment | Inversión privada
+mega.funding.mixed | Capital misto (50/50) | Mixed capital (50/50) | Capital mixto (50/50)
+mega.funding.international | Financiamento internacional | International financing | Financiamiento internacional
+mega.funding.soe | Reinvestimento de estatais | State-company reinvestment | Reinversión de empresas estatales
+mega.funding_why.budget | — | — | —
+mega.funding_why.debt | — | — | —
+mega.funding_why.private | Investidores privados só entram se a receita do projeto pagar o capital (VPL financeiro positivo). | Private investors only join if the project's revenue pays for the capital (positive financial NPV). | Los inversores privados solo entran si los ingresos del proyecto pagan el capital (VPN financiero positivo).
+mega.funding_why.mixed | Mesmo com metade do custo pago pelo governo, a receita não cobre a parte privada. | Even with half the cost paid by the government, revenue does not cover the private part. | Aun con la mitad del costo pagada por el gobierno, los ingresos no cubren la parte privada.
+mega.funding_why.international | Exige participação no FMI ou no Banco Mundial. | Requires membership of the IMF or the World Bank. | Exige pertenecer al FMI o al Banco Mundial.
+mega.funding_why.soe | As estatais do país não têm lucro disponível para reinvestir. | The country's state companies have no profit available to reinvest. | Las empresas estatales del país no tienen beneficios disponibles para reinvertir.
+mega.timeline_line | Início: {start} · Conclusão prevista: {end} · Etapa: {stage} | Start: {start} · Expected completion: {end} · Stage: {stage} | Inicio: {start} · Conclusión prevista: {end} · Etapa: {stage}
+mega.status.proposed | Proposto | Proposed | Propuesto
+mega.status.study | Em estudo | In study | En estudio
+mega.status.awaiting | Aguardando aprovação | Awaiting approval | A la espera de aprobación
+mega.status.approved | Aprovado | Approved | Aprobado
+mega.status.planning | Em planejamento | In planning | En planificación
+mega.status.construction | Em construção | Under construction | En construcción
+mega.status.suspended | Temporariamente suspenso | Temporarily suspended | Suspendido temporalmente
+mega.status.partial | Parcialmente operacional | Partially operational | Parcialmente operativo
+mega.status.done | Concluído | Completed | Concluido
+mega.status.cancelled | Cancelado | Cancelled | Cancelado
+mega.stage.feasibility | Estudo de viabilidade | Feasibility study | Estudio de viabilidad
+mega.stage.planning | Planejamento técnico | Technical planning | Planificación técnica
+mega.stage.preparation | Preparação da execução | Preparation | Preparación de la ejecución
+mega.stage.initial | Construção inicial | Initial construction | Construcción inicial
+mega.stage.main | Construção principal | Main construction | Construcción principal
+mega.stage.systems | Instalação de sistemas | Systems installation | Instalación de sistemas
+mega.stage.testing | Testes | Testing | Pruebas
+mega.stage.operation | Entrada em operação | Entry into operation | Entrada en operación
+mega.benefit_intro | Benefício atual: o que já opera. Benefício pleno: o esperado com o projeto completo, no uso e na eficiência de hoje. | Current benefit: what already operates. Full benefit: what is expected with the complete project, at today's use and efficiency. | Beneficio actual: lo que ya opera. Beneficio pleno: lo esperado con el proyecto completo, con el uso y la eficiencia de hoy.
+mega.project | Projeto | Project | Proyecto
+mega.benefit_full | Benefício pleno | Full benefit | Beneficio pleno
+mega.npv_econ | VPL econômico | Economic NPV | VPN económico
+mega.benefit_formula | benefício efetivo = potencial × capacidade operacional × taxa de utilização × eficiência. É uma medida de bem-estar: o efeito no PIB vem dos sistemas que recebem a capacidade, sem contar duas vezes. | effective benefit = potential × operational capacity × utilisation × efficiency. It is a welfare measure: the GDP effect comes from the systems that receive the capacity, without counting twice. | beneficio efectivo = potencial × capacidad operativa × tasa de utilización × eficiencia. Es una medida de bienestar: el efecto en el PIB viene de los sistemas que reciben la capacidad, sin contar dos veces.
+mega.no_energy | Sem dados de energia para este país. | No energy data for this country. | Sin datos de energía para este país.
+mega.ei_intro | Indicadores de dependência energética. Autossuficiência nem sempre é a opção mais barata: compare o custo de produzir com o de importar. | Energy dependency indicators. Self-sufficiency is not always the cheapest option: compare the cost of producing with the cost of importing. | Indicadores de dependencia energética. La autosuficiencia no siempre es la opción más barata: compare el costo de producir con el de importar.
+mega.ei.elec_import | Eletricidade importada | Imported electricity | Electricidad importada
+mega.ei.oil_dependency | Dependência de petróleo | Oil dependency | Dependencia de petróleo
+mega.ei.gas_dependency | Dependência de gás | Gas dependency | Dependencia de gas
+mega.ei.capacity | Capacidade de geração | Generation capacity | Capacidad de generación
+mega.ei.refining | Capacidade de refino | Refining capacity | Capacidad de refinación
+mega.ei.util | uso de {value} | {value} used | uso de {value}
+mega.ei.demand | Consumo de eletricidade | Electricity consumption | Consumo de electricidad
+mega.ei.stocks | Estoques de petróleo | Oil stocks | Existencias de petróleo
+mega.ei.days | {n} dias de consumo | {n} days of use | {n} días de consumo
+mega.ei.cost | Custo médio da energia | Average energy cost | Costo medio de la energía
+mega.ei.new_cost | nova geração mais barata: {value} US$/MWh | cheapest new generation: {value} US$/MWh | nueva generación más barata: {value} US$/MWh
+mega.ei.tradeoff_title | Produzir ou importar? | Produce or import? | ¿Producir o importar?
+mega.ei.tradeoff_oil | Petróleo importado: US$ {import}/barril · custo típico de produção nacional: US$ {domestic}/barril. | Imported oil: US$ {import}/barrel · typical domestic production cost: US$ {domestic}/barrel. | Petróleo importado: US$ {import}/barril · costo típico de producción nacional: US$ {domestic}/barril.
+mega.ei.tradeoff_note | Reduzir importações dá segurança contra choques, mas custa capital, manutenção e pode sair mais caro que comprar de fora. | Cutting imports protects against shocks, but costs capital and maintenance and can be dearer than buying abroad. | Reducir importaciones protege ante choques, pero cuesta capital y mantenimiento y puede salir más caro que comprar fuera.
+mega.ei.configure | Configurar um programa de independência energética | Configure an energy-independence programme | Configurar un programa de independencia energética
+mega.ei.components | Componentes do programa (pesos) | Programme components (weights) | Componentes del programa (pesos)
+mega.ei.source | Fonte da nova geração | Source of new generation | Fuente de la nueva generación
+mega.eic.refinery | Refinarias | Refineries | Refinerías
+mega.eic.generation | Geração elétrica | Power generation | Generación eléctrica
+mega.eic.storage | Armazenamento | Storage | Almacenamiento
+mega.eic.transmission | Transmissão | Transmission | Transmisión
+mega.eic.efficiency | Eficiência energética | Energy efficiency | Eficiencia energética
+mega.eic.fuels | Produção nacional de combustíveis | Domestic fuel production | Producción nacional de combustibles
+mega.expansion | ampliação | expansion | ampliación
+mega.unknown | Projeto não encontrado. | Project not found. | Proyecto no encontrado.
+mega.objective | Objetivo | Objective | Objetivo
+mega.bk.logistics | reduzir custos logísticos | cut logistics costs | reducir costos logísticos
+mega.bk.energy | aumentar a capacidade energética | raise energy capacity | aumentar la capacidad energética
+mega.bk.dependency | reduzir a dependência externa | reduce external dependency | reducir la dependencia externa
+mega.bk.industry | expandir a indústria | expand industry | expandir la industria
+mega.bk.productivity | aumentar a produtividade | raise productivity | aumentar la productividad
+mega.bk.science | desenvolvimento científico | scientific development | desarrollo científico
+mega.bk.service | ampliar a capacidade de atendimento | expand service capacity | ampliar la capacidad de atención
+mega.bk.skills | qualificação profissional | professional skills | cualificación profesional
+mega.prereqs | Pré-requisitos | Prerequisites | Requisitos previos
+mega.configure | Configuração | Configuration | Configuración
+mega.scale | Escala | Scale | Escala
+mega.scale_x | {value}× a escala padrão | {value}× standard scale | {value}× la escala estándar
+mega.funding | Fonte de financiamento | Source of funding | Fuente de financiamiento
+mega.pace | Ritmo | Pace | Ritmo
+mega.pace.slow | Lento (mais barato) | Slow (cheaper) | Lento (más barato)
+mega.pace.normal | Normal | Normal | Normal
+mega.pace.fast | Acelerado (mais caro) | Fast (dearer) | Acelerado (más caro)
+mega.maintenance | Nível de manutenção | Maintenance level | Nivel de mantenimiento
+mega.propose | Propor projeto | Propose project | Proponer proyecto
+mega.propose_note | Propor não gasta nada. O próximo passo é o estudo de viabilidade, que revela as condições reais da obra antes da aprovação. | Proposing costs nothing. The next step is the feasibility study, which reveals the real site conditions before approval. | Proponer no cuesta nada. El siguiente paso es el estudio de viabilidad, que revela las condiciones reales de la obra antes de la aprobación.
+mega.pr.tech | Nível tecnológico de pelo menos {value} | Technology level of at least {value} | Nivel tecnológico de al menos {value}
+mega.pr.component | Infraestrutura de {name} já desenvolvida | Developed {name} infrastructure | Infraestructura de {name} ya desarrollada
+mega.pr.inst | Pelo menos {n} centros de pesquisa | At least {n} research centres | Al menos {n} centros de investigación
+mega.pr.industry | Indústria de {name} existente | Existing {name} industry | Industria de {name} existente
+mega.pr.coast | Acesso ao mar | Sea access | Acceso al mar
+mega.why.unknown | Projeto desconhecido. | Unknown project. | Proyecto desconocido.
+mega.why.tech | Nível tecnológico insuficiente. | Technology level too low. | Nivel tecnológico insuficiente.
+mega.why.component | Falta infraestrutura de base. | Basic infrastructure missing. | Falta infraestructura de base.
+mega.why.inst | Faltam centros de pesquisa. | Research centres missing. | Faltan centros de investigación.
+mega.why.industry | Falta a indústria de base. | The base industry is missing. | Falta la industria de base.
+mega.why.coast | O país não tem acesso ao mar. | The country has no sea access. | El país no tiene acceso al mar.
+mega.why.too_many | Limite de megaprojetos simultâneos atingido. | Limit of simultaneous megaprojects reached. | Límite de megaproyectos simultáneos alcanzado.
+mega.why.funding | Essa fonte de financiamento não está disponível para este projeto. | This source of funding is not available for this project. | Esta fuente de financiamiento no está disponible para este proyecto.
+mega.quote | Estimativa | Estimate | Estimación
+mega.cost_expected | Custo esperado | Expected cost | Costo esperado
+mega.base | base: {value} | base: {value} | base: {value}
+mega.public_cost | Custo público | Public cost | Costo público
+mega.duration | Duração esperada | Expected duration | Duración esperada
+mega.planned | planejado: {n} meses | planned: {n} months | planificado: {n} meses
+mega.annual_public | Gasto público anual | Yearly public spending | Gasto público anual
+mega.of_gdp_year | do PIB por ano, durante a obra | of GDP a year, during the works | del PIB por año, durante la obra
+mega.construction | na construção | during construction | en la construcción
+mega.maint_year | Manutenção | Maintenance | Mantenimiento
+mega.delivers | O que entrega | What it delivers | Qué entrega
+mega.energy_need | Precisa de cerca de {value} TWh/ano de energia para operar. | Needs about {value} TWh/year of energy to operate. | Necesita unos {value} TWh/año de energía para operar.
+mega.risks | Principais riscos | Main risks | Principales riesgos
+mega.delay_risk | Risco de atraso: {value} | Delay risk: {value} | Riesgo de retraso: {value}
+mega.overrun_risk | Risco de sobrecusto: {value} | Overrun risk: {value} | Riesgo de sobrecosto: {value}
+mega.env_impact.high | Impacto ambiental alto | High environmental impact | Impacto ambiental alto
+mega.env_impact.medium | Impacto ambiental moderado | Moderate environmental impact | Impacto ambiental moderado
+mega.env_impact.low | Impacto ambiental baixo | Low environmental impact | Impacto ambiental bajo
+mega.evaluation | Avaliação de longo prazo | Long-term evaluation | Evaluación de largo plazo
+mega.bcr | benefício/custo {value} | benefit/cost {value} | beneficio/costo {value}
+mega.npv_fin | VPL financeiro (receitas do projeto) | Financial NPV (project revenues) | VPN financiero (ingresos del proyecto)
+mega.npv_fiscal | VPL fiscal (Tesouro) | Fiscal NPV (Treasury) | VPN fiscal (Tesoro)
+mega.payback | Retorno social em cerca de {n} anos | Social payback in about {n} years | Retorno social en unos {n} años
+mega.util_eff | Utilização esperada {util} · eficiência {eff} | Expected utilisation {util} · efficiency {eff} | Utilización esperada {util} · eficiencia {eff}
+mega.npv_note | VPL = soma dos benefícios líquidos descontados em {years} anos. Taxas: social {social}, financeira {fin}, do Tesouro {gov}. Nem todo projeto é lucrativo: muitos se justificam só pelo retorno econômico. | NPV = sum of discounted net benefits over {years} years. Rates: social {social}, financial {fin}, Treasury {gov}. Not every project is profitable: many are justified only by their economic return. | VPN = suma de los beneficios netos descontados en {years} años. Tasas: social {social}, financiera {fin}, del Tesoro {gov}. No todo proyecto es rentable: muchos se justifican solo por su retorno económico.
+mega.fx.gw | +{value} GW de capacidade ({source}) | +{value} GW of capacity ({source}) | +{value} GW de capacidad ({source})
+mega.fx.storage | +{value} GWh de armazenamento | +{value} GWh of storage | +{value} GWh de almacenamiento
+mega.fx.interconnect | +{value} TWh/ano de interconexão | +{value} TWh/year of interconnection | +{value} TWh/año de interconexión
+mega.fx.eff | −{value} no consumo de eletricidade | −{value} in electricity use | −{value} en el consumo de electricidad
+mega.fx.comp | +{value} no estoque de infraestrutura de {name} | +{value} in the {name} infrastructure stock | +{value} en el stock de infraestructura de {name}
+mega.fx.housing | {value} na qualidade da moradia | {value} in housing quality | {value} en la calidad de la vivienda
+mega.fx.coverage | {value} na cobertura de saúde | {value} in health coverage | {value} en la cobertura de salud
+mega.fx.facility | +{value} {name} | +{value} {name} | +{value} {name}
+mega.fx.ind | +{value}/ano de capacidade em {name} | +{value}/year of capacity in {name} | +{value}/año de capacidad en {name}
+mega.fac.hospital | hospitais | hospitals | hospitales
+mega.fac.clinic | unidades básicas de saúde | primary care units | unidades básicas de salud
+mega.fac.school | escolas | schools | escuelas
+mega.fac.daycare | creches | day-care centres | guarderías
+mega.fac.university | campi universitários | university campuses | campus universitarios
+mega.fac.technical_institute | institutos técnicos | technical institutes | institutos técnicos
+mega.fac.research_center | centros de pesquisa | research centres | centros de investigación
+mega.fac.tech_park | parques tecnológicos | technology parks | parques tecnológicos
+mega.fac.space_agency | capacidade da agência espacial | space agency capacity | capacidad de la agencia espacial
+mega.confirm_propose | Custo esperado {cost} ({public} públicos), cerca de {months} meses e {gdp} do PIB por ano durante a obra. Nada é gasto até o estudo e a aprovação. | Expected cost {cost} ({public} public), about {months} months and {gdp} of GDP a year during the works. Nothing is spent until the study and the approval. | Costo esperado {cost} ({public} públicos), unos {months} meses y {gdp} del PIB por año durante la obra. No se gasta nada hasta el estudio y la aprobación.
+mega.err.state | Ação não disponível no estado atual do projeto. | Action not available in the project's current state. | Acción no disponible en el estado actual del proyecto.
+mega.err.max_scale | O projeto já está na escala máxima. | The project is already at maximum scale. | El proyecto ya está en la escala máxima.
+mega.physical | Progresso físico: {value} | Physical progress: {value} | Avance físico: {value}
+mega.financial | Progresso financeiro: {value} | Financial progress: {value} | Avance financiero: {value}
+mega.spent | Custo realizado | Cost incurred | Costo realizado
+mega.public_part | {value} públicos | {value} public | {value} públicos
+mega.remaining | Custo restante | Remaining cost | Costo restante
+mega.at_today_prices | a preços de hoje | at today's prices | a precios de hoy
+mega.expected_end | Conclusão prevista | Expected completion | Conclusión prevista
+mega.late_n | {n} meses de atraso | {n} months late | {n} meses de retraso
+mega.on_time | no prazo | on schedule | en plazo
+mega.current_stage | Etapa atual | Current stage | Etapa actual
+mega.stage_n | etapa {n} de {of} | stage {n} of {of} | etapa {n} de {of}
+mega.operational | Capacidade operacional | Operational capacity | Capacidad operativa
+mega.quality | qualidade {value} | quality {value} | calidad {value}
+mega.not_operating | ainda não opera | not operating yet | aún no opera
+mega.stages | Etapas | Stages | Etapas
+mega.benefits | Benefícios | Benefits | Beneficios
+mega.when_complete | com o projeto completo | with the complete project | con el proyecto completo
+mega.benefit_acc | Benefício acumulado | Accumulated benefit | Beneficio acumulado
+mega.maint_level | nível {value} | level {value} | nivel {value}
+mega.study_revealed | O estudo de viabilidade revisou o custo em {value}. | The feasibility study revised the cost by {value}. | El estudio de viabilidad revisó el costo en {value}.
+mega.history | Histórico | History | Historial
+mega.log.proposed | Proposto | Proposed | Propuesto
+mega.log.study | Estudo de viabilidade encomendado | Feasibility study commissioned | Estudio de viabilidad encargado
+mega.log.approved | Aprovado | Approved | Aprobado
+mega.log.revised | Revisado | Revised | Revisado
+mega.log.expanded | Ampliado | Expanded | Ampliado
+mega.log.suspended | Suspenso | Suspended | Suspendido
+mega.log.resumed | Retomado | Resumed | Reanudado
+mega.log.cancelled | Cancelado | Cancelled | Cancelado
+mega.overruns | Sobrecustos e atrasos registrados | Recorded overruns and delays | Sobrecostos y retrasos registrados
+mega.cause.inflation | Inflação doméstica | Domestic inflation | Inflación doméstica
+mega.cause.fx | Câmbio (parte importada) | Exchange rate (imported part) | Tipo de cambio (parte importada)
+mega.cause.inputs | Preço relativo dos insumos | Relative input prices | Precio relativo de los insumos
+mega.cause.complexity | Complexidade e gestão | Complexity and management | Complejidad y gestión
+mega.cause.delay | Custos do atraso | Costs of delay | Costos del retraso
+mega.cause.pace | Ritmo escolhido | Chosen pace | Ritmo elegido
+mega.cause.events | Imprevistos | Unforeseen events | Imprevistos
+mega.overrun_line | Mês {month}, {stage}: +{value} — {why} | Month {month}, {stage}: +{value} — {why} | Mes {month}, {stage}: +{value} — {why}
+mega.delay_line | Mês {month}, {stage}: atraso — {why} | Month {month}, {stage}: delay — {why} | Mes {month}, {stage}: retraso — {why}
+mega.act.study | Encomendar estudo de viabilidade | Commission feasibility study | Encargar estudio de viabilidad
+mega.act.revise | Revisar | Revise | Revisar
+mega.act.cancel | Cancelar projeto | Cancel project | Cancelar proyecto
+mega.act.approve | Aprovar | Approve | Aprobar
+mega.act.expand | Ampliar | Expand | Ampliar
+mega.act.suspend | Suspender | Suspend | Suspender
+mega.act.resume | Retomar | Resume | Reanudar
+mega.act.maintenance | Ajustar manutenção | Adjust maintenance | Ajustar mantenimiento
+mega.confirm_study | O estudo custa cerca de {cost} e leva cerca de {months} meses. Ele revela as condições reais da obra e atualiza o orçamento. | The study costs about {cost} and takes about {months} months. It reveals the real site conditions and updates the budget. | El estudio cuesta unos {cost} y lleva unos {months} meses. Revela las condiciones reales de la obra y actualiza el presupuesto.
+mega.confirm_approve | Custo esperado {cost}, compromissos por {years} ano(s), cerca de {first} no primeiro ano. VPL econômico {npv}; VPL fiscal {fiscal}. Só a obra feita entra como despesa. | Expected cost {cost}, commitments over {years} year(s), about {first} in the first year. Economic NPV {npv}; fiscal NPV {fiscal}. Only work done is booked as spending. | Costo esperado {cost}, compromisos durante {years} año(s), unos {first} el primer año. VPN económico {npv}; VPN fiscal {fiscal}. Solo la obra hecha se registra como gasto.
+mega.cq.cost | Custo total: {value} | Total cost: {value} | Costo total: {value}
+mega.cq.public | Custo público: {value} | Public cost: {value} | Costo público: {value}
+mega.cq.months | Prazo: {n} meses | Schedule: {n} months | Plazo: {n} meses
+mega.cq.npv | VPL econômico: {value} | Economic NPV: {value} | VPN económico: {value}
+mega.cq.fiscal | VPL fiscal: {value} | Fiscal NPV: {value} | VPN fiscal: {value}
+mega.cq.penalty | Multa de desmobilização e rescisão: {value} | Demobilisation and termination penalty: {value} | Multa de desmovilización y rescisión: {value}
+mega.cq.sunk | Já gasto (não volta): {value} | Already spent (not recovered): {value} | Ya gastado (no se recupera): {value}
+mega.cq.new_project | Novo projeto de ampliação: cerca de {cost} e {months} meses. Passa por estudo e aprovação. | New expansion project: about {cost} and {months} months. It goes through study and approval. | Nuevo proyecto de ampliación: unos {cost} y {months} meses. Pasa por estudio y aprobación.
+mega.cq_intro.cancel | Cancelar encerra a obra. O que já opera continua e precisa de manutenção. | Cancelling ends the works. What already operates stays and needs maintenance. | Cancelar termina la obra. Lo que ya opera sigue y necesita mantenimiento.
+mega.cq_intro.suspend | Suspender para a obra. O canteiro tem custo mensal de guarda e espera; o que já opera continua. | Suspending stops the works. The site has a monthly cost for security and standby; what already operates continues. | Suspender detiene la obra. El sitio tiene un costo mensual de vigilancia y espera; lo que ya opera continúa.
+mega.maint_note | Manutenção abaixo de 100% economiza agora, mas a capacidade se deprecia e os benefícios caem. Acima de 100% recupera capacidade perdida. | Maintenance below 100% saves money now, but capacity depreciates and benefits fall. Above 100% it recovers lost capacity. | Mantenimiento por debajo del 100% ahorra ahora, pero la capacidad se deprecia y los beneficios caen. Por encima del 100% recupera capacidad perdida.
+mega.confirm_changes | Confirmar alterações | Confirm changes | Confirmar cambios
+mega.expand_done_note | O projeto está concluído: ampliar cria um novo projeto de ampliação. | The project is complete: expanding creates a new expansion project. | El proyecto está concluido: ampliar crea un nuevo proyecto de ampliación.
+mega.extra_scale | Ampliação | Expansion | Ampliación
+news.mega_started | Começam as obras do projeto {megaproject}. | Works begin on the {megaproject} project. | Comienzan las obras del proyecto {megaproject}.
+news.mega_study_done | Estudo de viabilidade de {megaproject} concluído: o projeto aguarda aprovação. | Feasibility study for {megaproject} completed: the project awaits approval. | Estudio de viabilidad de {megaproject} concluido: el proyecto espera aprobación.
+news.mega_partial | {megaproject} começa a operar parcialmente. | {megaproject} starts partial operation. | {megaproject} empieza a operar parcialmente.
+news.mega_done | {megaproject} concluído e em operação. | {megaproject} completed and in operation. | {megaproject} concluido y en operación.
+news.mega_stage | {megaproject} entra na etapa: {mstage}. | {megaproject} enters the stage: {mstage}. | {megaproject} entra en la etapa: {mstage}.
+news.mega_overrun | Sobrecusto em {megaproject}: {why}. | Cost overrun on {megaproject}: {why}. | Sobrecosto en {megaproject}: {why}.
+news.mega_delay | Atraso em {megaproject}: {why}. | Delay on {megaproject}: {why}. | Retraso en {megaproject}: {why}.
+mega.risk.licensing | Licenciamento ambiental | Environmental licensing | Licencia ambiental
+mega.risk.land | Desapropriações | Land acquisition | Expropiaciones
+mega.risk.geology | Condições geológicas | Geological conditions | Condiciones geológicas
+mega.risk.inputs | Falta de insumos | Input shortages | Falta de insumos
+mega.risk.equipment | Fornecimento de equipamentos | Equipment supply | Suministro de equipos
+mega.risk.fx | Variação cambial | Exchange-rate swings | Variación cambiaria
+mega.risk.demand | Demanda abaixo do previsto | Lower demand than expected | Demanda inferior a la prevista
+mega.risk.regulation | Exigências regulatórias | Regulatory requirements | Exigencias regulatorias
+mega.risk.technical | Complexidade técnica | Technical complexity | Complejidad técnica
+mega.risk.opposition | Oposição pública | Public opposition | Oposición pública
+mega.risk.environment | Impacto ambiental | Environmental impact | Impacto ambiental
+mega.risk.drought | Secas | Droughts | Sequías
+mega.risk.grid | Conexão à rede | Grid connection | Conexión a la red
+mega.risk.feedstock | Matéria-prima | Feedstock | Materia prima
+mega.risk.competition | Concorrência internacional | International competition | Competencia internacional
+mega.risk.skills | Falta de mão de obra qualificada | Lack of skilled workers | Falta de mano de obra cualificada
+mega.risk.adoption | Adoção pelas empresas | Adoption by companies | Adopción por las empresas
+mega.risk.energy | Demanda de energia | Energy demand | Demanda de energía
+mega.risk.budget | Pressão orçamentária | Budget pressure | Presión presupuestaria
+mega.risk.staff | Contratação de profissionais | Hiring professionals | Contratación de profesionales
+mega.risk.study_revision | Revisão do estudo | Study revision | Revisión del estudio
+mega.risk.design_changes | Mudanças de projeto | Design changes | Cambios de diseño
+mega.risk.weather | Chuvas e clima | Rain and weather | Lluvias y clima
+mega.risk.labour | Greves e mão de obra | Strikes and labour | Huelgas y mano de obra
+mega.risk.contractor | Problemas da construtora | Contractor problems | Problemas de la constructora
+mega.risk.equipment_delivery | Atraso na entrega de equipamentos | Late equipment delivery | Retraso en la entrega de equipos
+mega.risk.technical_failure | Falhas nos testes | Test failures | Fallas en las pruebas
+mega.risk.ramp_up | Partida da operação | Operational ramp-up | Arranque de la operación
+mega.t.rail_network | Rede ferroviária nacional | National railway network | Red ferroviaria nacional
+mega.d.rail_network | Ferrovias de carga e passageiros ligando regiões produtoras a portos e cidades. Abre por trechos. | Freight and passenger railways linking producing regions to ports and cities. Opens section by section. | Ferrocarriles de carga y pasajeros que unen regiones productoras con puertos y ciudades. Se abre por tramos.
+mega.t.high_speed_rail | Ferrovia de alta velocidade | High-speed railway | Ferrocarril de alta velocidad
+mega.d.high_speed_rail | Linha de alta velocidade entre grandes cidades. Cara e complexa; só opera ao final. | High-speed line between large cities. Expensive and complex; operates only at the end. | Línea de alta velocidad entre grandes ciudades. Cara y compleja; solo opera al final.
+mega.t.port_modernization | Modernização portuária | Port modernisation | Modernización portuaria
+mega.d.port_modernization | Novos terminais, dragagem e automação para reduzir o custo de exportar. | New terminals, dredging and automation to cut the cost of exporting. | Nuevas terminales, dragado y automatización para reducir el costo de exportar.
+mega.t.logistics_corridors | Corredores logísticos | Logistics corridors | Corredores logísticos
+mega.d.logistics_corridors | Rodovias, trechos ferroviários e centros logísticos integrados. | Integrated roads, rail sections and logistics hubs. | Carreteras, tramos ferroviarios y centros logísticos integrados.
+mega.t.airport_expansion | Expansão aeroportuária | Airport expansion | Expansión aeroportuaria
+mega.d.airport_expansion | Novos terminais e pistas para carga e passageiros. | New terminals and runways for cargo and passengers. | Nuevas terminales y pistas para carga y pasajeros.
+mega.t.waterway_integration | Integração hidroviária | Waterway integration | Integración fluvial
+mega.d.waterway_integration | Eclusas, dragagem e terminais fluviais para transporte barato de cargas. | Locks, dredging and river terminals for cheap freight transport. | Esclusas, dragado y terminales fluviales para transporte barato de carga.
+mega.t.nuclear_program | Programa nuclear energético civil | Civil nuclear energy programme | Programa nuclear energético civil
+mega.d.nuclear_program | Usinas nucleares para geração firme e sem emissões. Longo, caro e exigente em regulação. | Nuclear plants for firm, emission-free generation. Long, expensive and demanding in regulation. | Centrales nucleares para generación firme y sin emisiones. Largo, caro y exigente en regulación.
+mega.t.hydro_complex | Complexo hidrelétrico | Hydroelectric complex | Complejo hidroeléctrico
+mega.d.hydro_complex | Grandes usinas hidrelétricas: energia barata por décadas, com impacto ambiental alto e risco de seca. | Large hydro plants: cheap power for decades, with high environmental impact and drought risk. | Grandes centrales hidroeléctricas: energía barata por décadas, con alto impacto ambiental y riesgo de sequía.
+mega.t.solar_parks | Parques solares | Solar parks | Parques solares
+mega.d.solar_parks | Usinas solares modulares que entram em operação aos poucos. | Modular solar plants that come into operation gradually. | Plantas solares modulares que entran en operación poco a poco.
+mega.t.wind_parks | Parques eólicos | Wind parks | Parques eólicos
+mega.d.wind_parks | Parques eólicos em terra e no mar, operando por etapas. | Onshore and offshore wind parks, operating in phases. | Parques eólicos en tierra y mar, operando por etapas.
+mega.t.transmission_expansion | Expansão da transmissão elétrica | Power transmission expansion | Expansión de la transmisión eléctrica
+mega.d.transmission_expansion | Linhas de alta tensão para levar energia de onde é gerada até onde é consumida. | High-voltage lines to carry power from where it is generated to where it is used. | Líneas de alta tensión para llevar energía de donde se genera a donde se consume.
+mega.t.energy_storage | Armazenamento energético | Energy storage | Almacenamiento energético
+mega.d.energy_storage | Baterias em larga escala para estabilizar a rede e aproveitar fontes renováveis. | Large-scale batteries to stabilise the grid and make the most of renewables. | Baterías a gran escala para estabilizar la red y aprovechar las renovables.
+mega.t.energy_independence | Programa de independência energética | Energy-independence programme | Programa de independencia energética
+mega.d.energy_independence | Programa configurável: refino, geração, armazenamento, transmissão, eficiência e combustíveis nacionais. | Configurable programme: refining, generation, storage, transmission, efficiency and domestic fuels. | Programa configurable: refinación, generación, almacenamiento, transmisión, eficiencia y combustibles nacionales.
+mega.t.petrochemical_complex | Complexo petroquímico | Petrochemical complex | Complejo petroquímico
+mega.d.petrochemical_complex | Plantas que transformam derivados de petróleo e gás em plásticos e químicos. | Plants that turn oil and gas products into plastics and chemicals. | Plantas que transforman derivados de petróleo y gas en plásticos y químicos.
+mega.t.refinery_network | Rede nacional de refinarias | National refinery network | Red nacional de refinerías
+mega.d.refinery_network | Refinarias para reduzir a importação de combustíveis. Rentabilidade depende das margens de refino. | Refineries to cut fuel imports. Profitability depends on refining margins. | Refinerías para reducir la importación de combustibles. La rentabilidad depende de los márgenes de refinación.
+mega.t.automotive_hub | Polo automobilístico | Automotive hub | Polo automotriz
+mega.d.automotive_hub | Montadoras e fornecedores de autopeças. | Car assembly plants and parts suppliers. | Ensambladoras y proveedores de autopartes.
+mega.t.semiconductor_hub | Polo de semicondutores | Semiconductor hub | Polo de semiconductores
+mega.d.semiconductor_hub | Fábricas de chips: muito caras, de alta tecnologia e com concorrência global intensa. | Chip plants: very expensive, high-tech and facing intense global competition. | Fábricas de chips: muy caras, de alta tecnología y con intensa competencia global.
+mega.t.steel_complex | Complexo siderúrgico | Steel complex | Complejo siderúrgico
+mega.d.steel_complex | Usinas de aço integradas. Muito intensivas em energia e minério. | Integrated steel mills. Very energy- and ore-intensive. | Acerías integradas. Muy intensivas en energía y mineral.
+mega.t.pharma_industry | Indústria farmacêutica | Pharmaceutical industry | Industria farmacéutica
+mega.d.pharma_industry | Fábricas de medicamentos e centros de pesquisa associados. | Medicine factories and associated research centres. | Fábricas de medicamentos y centros de investigación asociados.
+mega.t.industrial_modernization | Modernização industrial | Industrial modernisation | Modernización industrial
+mega.d.industrial_modernization | Máquinas, automação, conectividade e formação técnica para a indústria existente. | Machinery, automation, connectivity and technical training for existing industry. | Maquinaria, automatización, conectividad y formación técnica para la industria existente.
+mega.t.space_program | Programa espacial civil | Civil space programme | Programa espacial civil
+mega.d.space_program | Agência, satélites e centros de pesquisa. Retorno econômico baixo e de longo prazo. | Agency, satellites and research centres. Low, long-term economic return. | Agencia, satélites y centros de investigación. Retorno económico bajo y de largo plazo.
+mega.t.research_network | Rede de centros de pesquisa | Research centre network | Red de centros de investigación
+mega.d.research_network | Laboratórios e centros de pesquisa espalhados pelo país. | Laboratories and research centres across the country. | Laboratorios y centros de investigación en todo el país.
+mega.t.computing_infrastructure | Infraestrutura nacional de computação | National computing infrastructure | Infraestructura nacional de computación
+mega.d.computing_infrastructure | Data centers e redes de alta capacidade. Consomem muita energia. | Data centres and high-capacity networks. They use a lot of energy. | Centros de datos y redes de alta capacidad. Consumen mucha energía.
+mega.t.ai_development | Desenvolvimento de inteligência artificial | Artificial intelligence development | Desarrollo de inteligencia artificial
+mega.d.ai_development | Capacidade de computação, software e pesquisa em IA. | Computing capacity, software and AI research. | Capacidad de computación, software e investigación en IA.
+mega.t.digital_modernization | Modernização digital | Digital modernisation | Modernización digital
+mega.d.digital_modernization | Banda larga e redes móveis em todas as regiões. | Broadband and mobile networks in every region. | Banda ancha y redes móviles en todas las regiones.
+mega.t.hospital_network | Rede nacional de hospitais | National hospital network | Red nacional de hospitales
+mega.d.hospital_network | Hospitais regionais e unidades básicas. Manutenção e pessoal custam caro todos os anos. | Regional hospitals and primary care units. Upkeep and staff are costly every year. | Hospitales regionales y unidades básicas. El mantenimiento y el personal cuestan caro cada año.
+mega.t.university_expansion | Expansão universitária | University expansion | Expansión universitaria
+mega.d.university_expansion | Novos campi e vagas no ensino superior. | New campuses and university places. | Nuevos campus y plazas en la educación superior.
+mega.t.sanitation_universal | Universalização do saneamento | Universal sanitation | Universalización del saneamiento
+mega.d.sanitation_universal | Água tratada e esgoto para quem ainda não tem. Grande retorno em saúde. | Treated water and sewage for those without it. Large health returns. | Agua potable y alcantarillado para quienes aún no tienen. Gran retorno en salud.
+mega.t.housing_program | Programa nacional de habitação | National housing programme | Programa nacional de vivienda
+mega.d.housing_program | Construção de moradias populares em larga escala. | Large-scale construction of affordable homes. | Construcción de viviendas populares a gran escala.
+mega.t.technical_education | Modernização da educação técnica | Technical education modernisation | Modernización de la educación técnica
+mega.d.technical_education | Institutos técnicos ligados às necessidades da indústria. | Technical institutes linked to industry needs. | Institutos técnicos vinculados a las necesidades de la industria.
+"""))

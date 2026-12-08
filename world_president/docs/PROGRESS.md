@@ -207,3 +207,13 @@ The details are in `docs/expansions/BEYOND_POWER*.md`.
 - New events: rally, inflows, confidence crisis, sector crisis.
 - Market lowers or raises companies' financing cost (bounded, lagged).
 - Tests: 75/75.
+
+### BEYOND POWER F5 — WORLD PROJECTS (section 7)
+- 30 megaprojects in 5 categories; life cycle with study, approval and 8 stages.
+- Progress and cost formulas of 7.5 and 7.6, six funding sources, and multi-year commitments that are not booked as spending.
+- Benefits go through the existing energy, industry, health, education and infrastructure channels, in proportion to operational capital.
+- Maintenance and depreciation; economic, financial and fiscal NPV.
+- Configurable energy-independence programme with indicators.
+- Infrastructure department pages: available, under way, done, suspended, committed budget, schedule, benefits, energy independence.
+- Template editor with a quote, and a project page with approve, revise, expand, suspend, resume and cancel. Consequences are shown before confirming.
+- Tests: 11 new (test_projects).

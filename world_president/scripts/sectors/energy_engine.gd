@@ -51,6 +51,8 @@ static func step_month(c: CountryState, g: Dictionary, rng: SimRng) -> Dictionar
 	var tariff_eff := pow(maxf(float(e["tariff_index"]), 0.2), -0.15)
 	var demand := float(e["base_demand"]) * (0.6 * pow(maxf(gdp_factor, 0.1), 0.7) + 0.4 * ind_factor) * tariff_eff * (1.0 + electrification)
 	demand *= 1.0 - float(e["rationing"])
+	# Efficiency programmes of WORLD PROJECTS (0 unless one is operating).
+	demand *= 1.0 - float(e.get("efficiency_gain", 0.0))
 	e["demand"] = demand
 	var hydro_factor := clampf(1.0 - 0.5 * float(c.sectors["environment"].get("drought", 0.0)), 0.3, 1.0)
 	# Available generation by source.

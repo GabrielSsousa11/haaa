@@ -58,6 +58,10 @@ static func step_country(c: CountryState, g: Dictionary, rng: SimRng, month_of_y
 	spending += float(inf["spending"])
 	for p in inf["done"]:
 		events.append("project_done:" + str(p["type"]) + ":" + str(p["id"]))
+	# WORLD PROJECTS: megaprojects (only countries that started one).
+	var mega := MegaprojectEngine.step_country(c, g, rng)
+	spending += float(mega["spending"])
+	events.append_array(mega["events"])
 
 	var mil := MilitaryEngine.step_month(c, g)
 	spending += float(mil["spending"])
