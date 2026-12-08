@@ -26,7 +26,13 @@ static func title_of(i: Dictionary) -> String:
 		for prefix in ["industry.", "resource.", "segment."]:
 			if Loc.has_key(prefix + item):
 				item_name = Loc.t(prefix + item)
-	return Loc.t(str(i["key"]), {"value": Loc.pct(float(i.get("value", 0.0)), 1), "item": item_name})
+	var args := {"value": Loc.pct(float(i.get("value", 0.0)), 1), "item": item_name}
+	var extra: Dictionary = i.get("args", {})
+	if extra.has("indicator"):
+		args["goal"] = str(extra.get("goal", "")) if str(extra.get("goal", "")) != "" else Loc.t("indic." + str(extra["indicator"]))
+	if extra.has("area"):
+		args["area"] = Loc.t("ministry." + str(extra["area"]))
+	return Loc.t(str(i["key"]), args)
 
 
 static func causes_of(i: Dictionary) -> Array:

@@ -236,3 +236,11 @@ The details are in `docs/expansions/BEYOND_POWER*.md`.
 - Bounded efficiency formula (documented, regression-tested), crises with verifiable causes and cooldowns, quarterly evaluation per unit of resource.
 - Government → Gabinete presidencial with the 7 sections of 9.11 and minister, proposal, meeting and goal pages.
 - Tests: 13 new (test_cabinet).
+
+### BEYOND POWER F8 — WORLD AGENDA (section 10)
+- Optional government plan at a new game and at each term, from 7 editable templates (moderate targets), or skip.
+- Increase, decrease and maintenance goals with the 10.5/10.6 formulas, feasibility classes, incompatibility warnings, revisions that keep the original.
+- Public promises move credibility (reduced by verifiable shocks and effort) and a bounded approval factor (documented formula change).
+- Term evaluation weighted by category; terms closed by elections are recorded and never rewritten.
+- Government → Plano de governo with the 7 sections of 10.11; ADVISOR alerts for goals, promises, revision requests and urgent proposals.
+- Tests: 7 new (test_agenda).

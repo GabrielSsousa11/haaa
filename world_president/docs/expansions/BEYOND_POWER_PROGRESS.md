@@ -26,7 +26,7 @@
 - [x] F5 — WORLD PROJECTS (section 7)
 - [x] F6 — WORLD FORECAST (section 8)
 - [x] F7 — WORLD CABINET (section 9)
-- [ ] F8 — WORLD AGENDA (section 10)
+- [x] F8 — WORLD AGENDA (section 10)
 - [ ] F9 — WORLD LEGACY (section 11)
 - [ ] F10 — integration (sections 12–20)
 

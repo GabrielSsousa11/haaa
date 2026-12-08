@@ -13,6 +13,7 @@ extends RefCounted
 ##   projects, projects_*, ptemplate:<type>, mproject:<id>          (BP3 WORLD PROJECTS)
 ##   forecast, forecast_result, forecast_compare                    (BP3 WORLD FORECAST)
 ##   wcabinet, cabinet_*, minister:<area>, cproposal:<id>, meeting:<type> (BP3 WORLD CABINET)
+##   agenda, agenda_* (BP3 WORLD AGENDA)
 ##   goal:<id>, goal_new:<owner>                                    (goals: CABINET and AGENDA)
 
 const TABS := ["home", "map", "news", "advisor", "more"]
@@ -23,7 +24,7 @@ const BUSINESS_PAGES := ["business_companies", "business_proposals", "business_s
 
 const DEPARTMENTS := {
 	"economy": {"icon": "economy", "items": ["economy", "budget", "central_bank", "market", "forecast", "metric:inflation", "metric:gdp", "metric:debt", "metric:balance", "reports"]},
-	"government": {"icon": "government", "items": ["wcabinet", "cabinet", "politics", "ministries", "laws", "metric:approval"]},
+	"government": {"icon": "government", "items": ["wcabinet", "agenda", "cabinet", "politics", "ministries", "laws", "metric:approval"]},
 	"society": {"icon": "society", "items": ["society", "social_editor", "health", "education", "metric:unemployment"]},
 	"industry": {"icon": "industry", "items": ["business", "industry", "trade", "resources"]},
 	"diplomacy": {"icon": "diplomacy", "items": ["diplomacy", "world", "rankings"]},
@@ -67,7 +68,7 @@ static func department_of(route: String) -> String:
 		return "economy"
 	if route in ProjectsPage.SUBPAGES or route.begins_with("mproject:") or route.begins_with("ptemplate:"):
 		return "infra"
-	if route in CabinetPage.SUBPAGES or route.begins_with("minister:") or route.begins_with("cproposal:") or route.begins_with("meeting:") \
+	if route in CabinetPage.SUBPAGES or route in AgendaPage.MODES or route.begins_with("minister:") or route.begins_with("cproposal:") or route.begins_with("meeting:") \
 			or route.begins_with("goal:") or route.begins_with("goal_new:"):
 		return "government"
 	for d in DEPARTMENTS:

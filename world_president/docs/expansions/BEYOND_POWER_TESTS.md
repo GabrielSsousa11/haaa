@@ -59,3 +59,17 @@ Screenshots also open the forecast hub (two saved studies), a finished result an
 | new_goal_risk_uses_feasibility_before_a_trend_exists | Without 3 months of history the risk comes from the feasibility class, not "100%". |
 
 Screenshots also open the cabinet hub, its 6 sub-pages, two minister pages, a meeting, the goal editor, a goal and a proposal.
+
+### WORLD AGENDA (`test_agenda.gd`)
+
+| Test | What it checks |
+|---|---|
+| templates_propose_moderate_goals | Every template produces finite targets in the right direction, classed conservative or moderate. |
+| plan_is_optional | A new game invites a plan without creating state; skipping is respected; excluded drafts are left out; one plan per term; promise flag kept; plans mix change and maintenance goals. |
+| increase_decrease_and_maintain_through_the_month_step | Increase, decrease and maintenance goals close at the deadline with a grade in 0..1; an easy ceiling is kept every month. |
+| promises_move_credibility_with_shocks_and_effort | Broken promises lower credibility, less with a recorded shock; kept ones raise it; ministerial goals do not count; applied once. |
+| approval_term_bounded_and_zero_without_agenda | Regression: no agenda → 0; bounded ±0,03. |
+| term_closing_starts_a_new_record | Closing a term grades plan goals and promises, starts term 2 without a plan; an empty term has no grade; earlier records are not rewritten. |
+| election_closes_the_term_in_the_real_loop | Integration with the real daily loop: an election closes term 1, a new term begins, goals are tracked monthly, approval stays finite. |
+
+Screenshots also open the agenda hub, plan creation with a template, and the 7 sections.

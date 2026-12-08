@@ -284,6 +284,8 @@ func _make_page(id: String) -> ShellPage:
 		return GoalPage.new().setup(id.substr(5))
 	if id.begins_with("goal_new:"):
 		return GoalEditorPage.new().setup(id.substr(9))
+	if id in AgendaPage.MODES:
+		return AgendaPage.new().setup_mode(id)
 	if id == "wcabinet" or id in CabinetPage.SUBPAGES:
 		return CabinetPage.new().setup_mode(id)
 	if id in ForecastPage.MODES:

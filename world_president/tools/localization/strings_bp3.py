@@ -1408,3 +1408,126 @@ cab.prio_s.1 | Baixa | Low | Baja
 cab.prio_s.2 | Média | Medium | Media
 cab.prio_s.3 | Alta | High | Alta
 """))
+
+# --- WORLD AGENDA (section 10) ---------------------------------------------------------------
+S.update(parse(r"""
+nav.agenda | Plano de governo | Government plan | Plan de gobierno
+navdesc.agenda | Metas do mandato, promessas e avaliação | Term goals, promises and evaluation | Metas del mandato, promesas y evaluación
+nav.agenda_new | Criar plano de governo | Create government plan | Crear plan de gobierno
+nav.agenda_plan | Plano de governo | Government plan | Plan de gobierno
+navdesc.agenda_plan | Metas do plano atual e avisos de incompatibilidade | Goals of the current plan and incompatibility warnings | Metas del plan actual y avisos de incompatibilidad
+nav.agenda_promises | Promessas eleitorais | Electoral promises | Promesas electorales
+navdesc.agenda_promises | Compromissos públicos e credibilidade | Public commitments and credibility | Compromisos públicos y credibilidad
+nav.agenda_economic | Metas econômicas | Economic goals | Metas económicas
+navdesc.agenda_economic | Economia, contas públicas, indústria, infraestrutura, tecnologia e diplomacia | Economy, public finances, industry, infrastructure, technology and diplomacy | Economía, cuentas públicas, industria, infraestructura, tecnología y diplomacia
+nav.agenda_social | Metas sociais | Social goals | Metas sociales
+navdesc.agenda_social | Pobreza, saúde, educação, desigualdade, segurança | Poverty, health, education, inequality, security | Pobreza, salud, educación, desigualdad, seguridad
+nav.agenda_ministerial | Metas ministeriais | Ministerial goals | Metas ministeriales
+navdesc.agenda_ministerial | Metas atribuídas a cada ministro | Goals assigned to each minister | Metas asignadas a cada ministro
+nav.agenda_history | Histórico | History | Historial
+navdesc.agenda_history | Metas encerradas, planos e revisões | Closed goals, plans and revisions | Metas cerradas, planes y revisiones
+nav.agenda_evaluation | Avaliação do mandato | Term evaluation | Evaluación del mandato
+navdesc.agenda_evaluation | Desempenho ponderado do plano e mandatos anteriores | Weighted plan performance and previous terms | Desempeño ponderado del plan y mandatos anteriores
+agenda.intro | Defina o que o governo pretende entregar neste mandato. O plano é opcional; metas difíceis são permitidas, com aviso. | Set what the government intends to deliver this term. The plan is optional; hard goals are allowed, with a warning. | Defina lo que el gobierno pretende entregar en este mandato. El plan es opcional; se permiten metas difíciles, con aviso.
+agenda.new_term_title | Novo mandato: deseja criar um plano de governo? | New term: create a government plan? | Nuevo mandato: ¿crear un plan de gobierno?
+agenda.new_term_text | Escolha um modelo e ajuste as metas, ou pule esta etapa. Você pode criar metas a qualquer momento. | Pick a template and adjust the goals, or skip this step. You can create goals at any time. | Elija un modelo y ajuste las metas, u omita este paso. Puede crear metas en cualquier momento.
+agenda.create_plan | Criar plano | Create plan | Crear plan
+agenda.skip | Pular | Skip | Omitir
+agenda.plan_score | Desempenho do plano | Plan performance | Desempeño del plan
+agenda.credibility | Credibilidade | Credibility | Credibilidad
+agenda.plan_goals | Metas do plano | Plan goals | Metas del plan
+agenda.achieved_of | cumpridas / total | met / total | cumplidas / total
+agenda.at_risk | Metas em risco | Goals at risk | Metas en riesgo
+agenda.risk_title | {n} meta(s) em risco ou atrasada(s) | {n} goal(s) at risk or behind | {n} meta(s) en riesgo o atrasada(s)
+agenda.note | O desempenho do plano é a média ponderada das metas, com cada categoria contando igualmente: muitas metas fáceis numa só área não elevam a nota. | Plan performance is the weighted average of the goals, with each category counting equally: many easy goals in one area do not raise the score. | El desempeño del plan es la media ponderada de las metas, con cada categoría contando igual: muchas metas fáciles en un área no elevan la nota.
+agenda.no_plan_text | Não há plano neste mandato. | There is no plan this term. | No hay plan en este mandato.
+agenda.plan_of | Modelo: {template} · criado em {date} | Template: {template} · created on {date} | Modelo: {template} · creado el {date}
+agenda.no_plan_goals | O plano não tem metas. | The plan has no goals. | El plan no tiene metas.
+agenda.other_goals | Outras metas da Presidência | Other presidential goals | Otras metas de la Presidencia
+agenda.no_goals | Nenhuma meta nesta seção. | No goals in this section. | Ninguna meta en esta sección.
+agenda.add_goal | Nova meta | New goal | Nueva meta
+agenda.promises_intro | Metas marcadas como promessa pública afetam a credibilidade quando terminam: cumprir aumenta, descumprir reduz — menos quando houve choque externo verificável ou o orçamento autorizado foi executado. | Goals marked as a public promise affect credibility when they end: keeping them raises it, breaking them lowers it — less when there was a verifiable external shock or the authorised budget was spent. | Las metas marcadas como promesa pública afectan la credibilidad al terminar: cumplirlas la eleva, incumplirlas la reduce — menos cuando hubo un choque externo verificable o se ejecutó el presupuesto autorizado.
+agenda.approval_effect | Efeito atual na aprovação: {value} | Current effect on approval: {value} | Efecto actual en la aprobación: {value}
+agenda.no_promises | Nenhuma promessa registrada. Marque "promessa pública" ao criar uma meta. | No promises recorded. Tick "public promise" when creating a goal. | Ninguna promesa registrada. Marque "promesa pública" al crear una meta.
+agenda.campaign_note | Promessas de campanha (tela Política) continuam a ser avaliadas pelo sistema eleitoral. | Campaign promises (Politics screen) are still assessed by the electoral system. | Las promesas de campaña (pantalla Política) siguen siendo evaluadas por el sistema electoral.
+agenda.group_intro.economic | Crescimento, inflação, emprego, contas públicas, indústria, infraestrutura, tecnologia e diplomacia. | Growth, inflation, jobs, public finances, industry, infrastructure, technology and diplomacy. | Crecimiento, inflación, empleo, cuentas públicas, industria, infraestructura, tecnología y diplomacia.
+agenda.group_intro.social | Pobreza, desigualdade, saúde, educação, moradia, segurança e aprovação. | Poverty, inequality, health, education, housing, security and approval. | Pobreza, desigualdad, salud, educación, vivienda, seguridad y aprobación.
+agenda.closed | Encerradas | Closed | Cerradas
+agenda.to_cabinet | Criar e acompanhar metas no Gabinete | Create and follow goals in the Cabinet | Crear y seguir metas en el Gabinete
+agenda.history_intro | Metas encerradas (com a meta original preservada), revisões e planos anteriores. | Closed goals (with the original goal kept), revisions and previous plans. | Metas cerradas (con la meta original preservada), revisiones y planes anteriores.
+agenda.no_history | Nenhuma meta encerrada ainda. | No closed goals yet. | Ninguna meta cerrada aún.
+agenda.revisions | Revisões | Revisions | Revisiones
+agenda.revision_line | {date} — {goal}: {from} → {to}. Motivo: {why} | {date} — {goal}: {from} → {to}. Reason: {why} | {date} — {goal}: {from} → {to}. Motivo: {why}
+agenda.no_reason | sem justificativa | no justification | sin justificación
+agenda.plans | Planos | Plans | Planes
+agenda.plan_line | Mandato {term}: {template}, {n} metas ({date}) | Term {term}: {template}, {n} goals ({date}) | Mandato {term}: {template}, {n} metas ({date})
+agenda.eval_intro | Avaliação ponderada das metas do mandato atual (10.10). | Weighted evaluation of the current term's goals (10.10). | Evaluación ponderada de las metas del mandato actual (10.10).
+agenda.by_category | Por categoria | By category | Por categoría
+agenda.eval_formula | desempenho = Σ(peso × desempenho) / Σpesos em cada categoria; depois média das categorias. Peso = prioridade × dificuldade. Metas abertas contam o progresso em relação ao tempo decorrido. | performance = Σ(weight × performance) / Σweights in each category; then the average of the categories. Weight = priority × difficulty. Open goals count progress relative to the time elapsed. | desempeño = Σ(peso × desempeño) / Σpesos en cada categoría; luego la media de las categorías. Peso = prioridad × dificultad. Las metas abiertas cuentan el progreso respecto al tiempo transcurrido.
+agenda.past_terms | Mandatos anteriores | Previous terms | Mandatos anteriores
+agenda.no_terms | Nenhum mandato encerrado nesta partida. | No term ended in this match yet. | Ningún mandato cerrado en esta partida.
+agenda.term_n | Mandato {n} ({from} – {to}) | Term {n} ({from} – {to}) | Mandato {n} ({from} – {to})
+agenda.term_score | Desempenho do plano: {score} · Encerramento: {reason} | Plan performance: {score} · End: {reason} | Desempeño del plan: {score} · Cierre: {reason}
+agenda.term_promises | Promessas: {kept} cumpridas, {partial} parciais, {broken} descumpridas | Promises: {kept} kept, {partial} partial, {broken} broken | Promesas: {kept} cumplidas, {partial} parciales, {broken} incumplidas
+agenda.term_cred | Credibilidade ao fim: {value} | Credibility at the end: {value} | Credibilidad al final: {value}
+agenda.reason.election_won | reeleição | re-election | reelección
+agenda.reason.election_lost | derrota eleitoral | electoral defeat | derrota electoral
+agenda.reason.term_limit | limite de mandatos | term limit | límite de mandatos
+agenda.reason.impeached | impeachment | impeachment | destitución
+agenda.reason.regime_collapse | queda do regime | regime collapse | caída del régimen
+agenda.reason.cycle | revisão quadrienal | four-year review | revisión cuatrienal
+agenda.err_has_plan | Já existe um plano neste mandato. | There is already a plan this term. | Ya existe un plan en este mandato.
+agenda.new_intro | Escolha um modelo. As metas propostas têm esforço moderado para os {months} meses restantes; ajuste ou remova qualquer uma. | Pick a template. The proposed goals have moderate effort for the remaining {months} months; adjust or remove any of them. | Elija un modelo. Las metas propuestas tienen esfuerzo moderado para los {months} meses restantes; ajuste o quite cualquiera.
+agenda.change_template | Trocar modelo | Change template | Cambiar modelo
+agenda.edit_hint | Ajuste o alvo de cada meta; a classificação de viabilidade é recalculada. Nada é bloqueado. | Adjust each goal's target; the feasibility class is recalculated. Nothing is blocked. | Ajuste el objetivo de cada meta; la clasificación de viabilidad se recalcula. Nada se bloquea.
+agenda.draft_line | Hoje {now} → meta {target} em {months} meses | Today {now} → target {target} in {months} months | Hoy {now} → meta {target} en {months} meses
+agenda.draft_line_maintain | Manter dentro de {bound} por {months} meses | Keep within {bound} for {months} months | Mantener dentro de {bound} durante {months} meses
+agenda.include | Incluir no plano | Include in the plan | Incluir en el plan
+agenda.confirm_plan | Confirmar plano | Confirm plan | Confirmar plan
+agenda.term_closed | Mandato encerrado. Desempenho do plano: {score}. | Term ended. Plan performance: {score}. | Mandato cerrado. Desempeño del plan: {score}.
+agenda.t.growth | Crescimento e emprego | Growth and jobs | Crecimiento y empleo
+agenda.t.growth.desc | Crescer, reduzir desemprego e atrair investimento, com inflação sob controle | Grow, cut unemployment and attract investment, with inflation under control | Crecer, reducir el desempleo y atraer inversión, con la inflación bajo control
+agenda.t.fiscal | Responsabilidade fiscal | Fiscal responsibility | Responsabilidad fiscal
+agenda.t.fiscal.desc | Melhorar o saldo primário, estabilizar a dívida e gastar melhor | Improve the primary balance, stabilise debt and spend better | Mejorar el saldo primario, estabilizar la deuda y gastar mejor
+agenda.t.social | Desenvolvimento social | Social development | Desarrollo social
+agenda.t.social.desc | Reduzir pobreza e desigualdade, ampliar saúde e educação | Cut poverty and inequality, expand health and education | Reducir pobreza y desigualdad, ampliar salud y educación
+agenda.t.infrastructure | Infraestrutura | Infrastructure | Infraestructura
+agenda.t.infrastructure.desc | Transporte, energia, saneamento e portos | Transport, energy, sanitation and ports | Transporte, energía, saneamiento y puertos
+agenda.t.industry | Indústria e comércio | Industry and trade | Industria y comercio
+agenda.t.industry.desc | Produção industrial, exportações, investimento estrangeiro e pesquisa | Industrial output, exports, foreign investment and research | Producción industrial, exportaciones, inversión extranjera e investigación
+agenda.t.sustainable | Desenvolvimento sustentável | Sustainable development | Desarrollo sostenible
+agenda.t.sustainable.desc | Menos emissões e dependência energética, com crescimento | Fewer emissions and less energy dependency, with growth | Menos emisiones y dependencia energética, con crecimiento
+agenda.t.balanced | Equilibrado | Balanced | Equilibrado
+agenda.t.balanced.desc | Um pouco de cada área | A bit of each area | Un poco de cada área
+goal.conflict_title | Metas que podem se contrariar | Goals that may pull against each other | Metas que pueden contradecirse
+factor.agenda | Plano de governo | Government plan | Plan de gobierno
+news.cab_promise_achieved | Governo cumpre promessa pública. | Government keeps a public promise. | El gobierno cumple una promesa pública.
+news.cab_promise_partial | Governo cumpre promessa em parte. | Government partly keeps a promise. | El gobierno cumple en parte una promesa.
+news.cab_promise_failed | Governo descumpre promessa pública. | Government breaks a public promise. | El gobierno incumple una promesa pública.
+news.cab_term_closed | Fim do ciclo de governo; plano avaliado em {score}. | End of the government cycle; plan rated {score}. | Fin del ciclo de gobierno; plan evaluado en {score}.
+cab.event.promise_achieved | Promessa cumprida | Promise kept | Promesa cumplida
+cab.event.promise_partial | Promessa cumprida em parte | Promise partly kept | Promesa cumplida en parte
+cab.event.promise_failed | Promessa descumprida | Promise broken | Promesa incumplida
+cab.event.term_closed | Ciclo de governo encerrado | Government cycle ended | Ciclo de gobierno cerrado
+advisor.agenda_no_plan | Novo mandato sem plano de governo | New term without a government plan | Nuevo mandato sin plan de gobierno
+advisor.agenda_no_plan.hint | Um plano é opcional, mas ajuda a acompanhar as entregas do mandato. | A plan is optional but helps follow what the term delivers. | Un plan es opcional, pero ayuda a seguir las entregas del mandato.
+advisor.agenda_no_plan.action | Abrir o plano de governo e escolher um modelo, ou pular. | Open the government plan and pick a template, or skip. | Abrir el plan de gobierno y elegir un modelo, u omitir.
+advisor.goal_at_risk | Meta em risco: {goal} (risco {value}) | Goal at risk: {goal} (risk {value}) | Meta en riesgo: {goal} (riesgo {value})
+advisor.goal_late | Meta atrasada: {goal} (risco {value}) | Goal behind schedule: {goal} (risk {value}) | Meta atrasada: {goal} (riesgo {value})
+advisor.promise_at_risk | Promessa pública em risco: {goal} (risco {value}) | Public promise at risk: {goal} (risk {value}) | Promesa pública en riesgo: {goal} (riesgo {value})
+advisor.goal_at_risk.consequence | Uma meta não cumprida reduz o desempenho do plano. | A missed goal lowers plan performance. | Una meta incumplida reduce el desempeño del plan.
+advisor.goal_late.consequence | Uma meta não cumprida reduz o desempenho do plano. | A missed goal lowers plan performance. | Una meta incumplida reduce el desempeño del plan.
+advisor.promise_at_risk.consequence | Descumprir uma promessa reduz a credibilidade e a aprovação. | Breaking a promise lowers credibility and approval. | Incumplir una promesa reduce la credibilidad y la aprobación.
+advisor.goal_at_risk.action | Rever recursos e políticas da área, ou revisar a meta com justificativa. | Review the area's resources and policies, or revise the goal with a justification. | Revisar recursos y políticas del área, o revisar la meta con justificación.
+advisor.goal_late.action | Rever recursos e políticas da área, ou revisar a meta com justificativa. | Review the area's resources and policies, or revise the goal with a justification. | Revisar recursos y políticas del área, o revisar la meta con justificación.
+advisor.promise_at_risk.action | Priorizar a área ou explicar publicamente uma revisão (revisões justificadas custam menos). | Prioritise the area or publicly explain a revision (justified revisions cost less). | Priorizar el área o explicar públicamente una revisión (las revisiones justificadas cuestan menos).
+advisor.cause.goal_progress | Progresso atual: {value} | Current progress: {value} | Progreso actual: {value}
+advisor.cause.goal_elapsed | Prazo decorrido: {value} | Time elapsed: {value} | Plazo transcurrido: {value}
+advisor.cause.goal_shock | Choque externo médio no período: {value} | Average external shock in the period: {value} | Choque externo medio en el período: {value}
+advisor.goal_revision_requested | {area} pede revisão da meta: {goal} | {area} asks to revise the goal: {goal} | {area} pide revisar la meta: {goal}
+advisor.goal_revision_requested.hint | A meta está atrasada há mais da metade do prazo. | The goal has been behind for over half of its period. | La meta lleva atrasada más de la mitad del plazo.
+advisor.goal_revision_requested.action | Revisar a meta (com justificativa) ou manter e reforçar recursos. | Revise the goal (with a justification) or keep it and add resources. | Revisar la meta (con justificación) o mantenerla y reforzar recursos.
+advisor.proposals_urgent | {value} proposta(s) ministerial(is) de alta prioridade aguardam decisão | {value} high-priority ministerial proposal(s) await a decision | {value} propuesta(s) ministerial(es) de alta prioridad esperan decisión
+advisor.proposals_urgent.hint | Os ministros identificaram problemas graves com evidências. | Ministers identified serious problems with evidence. | Los ministros identificaron problemas graves con evidencias.
+advisor.proposals_urgent.action | Abrir as propostas: aprovar, simular, revisar, adiar ou rejeitar. | Open the proposals: approve, simulate, revise, postpone or reject. | Abrir las propuestas: aprobar, simular, revisar, aplazar o rechazar.
+"""))

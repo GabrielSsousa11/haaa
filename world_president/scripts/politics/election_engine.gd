@@ -69,6 +69,8 @@ static func sector_factors(c: CountryState) -> Dictionary:
 	f["security"] = -0.2 * clampf(float(sec.get("crime", 0.0)) - float(sec.get("base_crime", sec.get("crime", 0.0))), -0.3, 0.3)
 	f["corruption"] = -0.1 * maxf(0.0, float(sec.get("corruption", 0.0)) - 0.3)
 	f["promises"] = promise_balance(c) * 0.015
+	# WORLD AGENDA 10.8: credibility and open promises (bounded ±0.03; 0 without an agenda).
+	f["agenda"] = AgendaEngine.approval_factor(c)
 	f["crises"] = -0.04 * float(c.sectors["energy"].get("shortage", 0.0)) * 10.0 - 0.05 * (1.0 - float(c.sectors["society"].get("food_security", 1.0)))
 	f["freedoms"] = 0.03 * (float(sec.get("trust", 0.5)) - 0.5)
 	return f

@@ -386,9 +386,18 @@ static func step_world(w: WorldState) -> Array:
 		var evs := step_country(c, w.globals, day, is_player)
 		if is_player:
 			evs.append_array(MinisterProposalEngine.step_month(c, w.globals, day))
-		for gev in GoalEngine.step_month(c, w.globals, day):
+		var gevs := GoalEngine.step_month(c, w.globals, day)
+		for gev in gevs:
 			gev["area"] = str(GoalEngine.goal(c, str(gev["id"])).get("owner", ""))
 			evs.append(gev)
+		if c.sectors.has("agenda"):
+			evs.append_array(AgendaEngine.step_month(w, c, gevs))
+			# Governments without elections review their plan every 4 years.
+			if not c.has_elections() and is_player:
+				var t := AgendaEngine.term(c, day)
+				if GoalEngine.month_index(day) - GoalEngine.month_index(int(t["start_day"])) >= AgendaEngine.term_months(c):
+					var rec := AgendaEngine.close_term(w, c, "cycle")
+					evs.append({"kind": "term_closed", "area": "", "cause": "cycle", "args": {"score": float(rec["score"])}})
 		if not is_player:
 			_ai_fill_interims(w, c)
 		for ev in evs:
@@ -421,8 +430,12 @@ static func news_for(c: CountryState, ev: Dictionary) -> Dictionary:
 	match kind:
 		"resigned", "support_lost", "goal_failed", "goal_at_risk":
 			sev = "bad" if kind in ["resigned", "goal_failed"] else "warn"
-		"goal_achieved":
+		"goal_achieved", "promise_achieved":
 			sev = "good"
+		"promise_failed":
+			sev = "bad"
+		"promise_partial", "term_closed":
+			sev = "info"
 		"goal_partial", "request_resources", "request_revision", "proposal_created", "proposal_revised", "evaluation":
 			sev = "info"
 		_:
@@ -432,5 +445,5 @@ static func news_for(c: CountryState, ev: Dictionary) -> Dictionary:
 		args[k] = ev["args"][k]
 	if ev.has("id"):
 		args["id"] = str(ev["id"])
-	var typ := "agenda" if kind.begins_with("goal_") else "cabinet"
+	var typ := "agenda" if kind.begins_with("goal_") or kind.begins_with("promise_") or kind == "term_closed" else "cabinet"
 	return SimulationRunner.note(typ, "news.cab_" + kind, c.id, sev, args)

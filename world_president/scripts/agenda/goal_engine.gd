@@ -306,8 +306,16 @@ static func performance(gl: Dictionary, month: int) -> float:
 ## category present counts equally, so many trivial goals in one category
 ## cannot lift the plan. Returns {score 0..100, categories, n}.
 static func plan_score(c: CountryState, month: int, owner: String = "") -> Dictionary:
+	return score_of(goals(c, owner), month)
+
+
+## Goals that have not started yet (no month elapsed, not closed) are left out:
+## they carry no information and would only pull the score towards zero.
+static func score_of(list: Array, month: int) -> Dictionary:
 	var by_cat := {}
-	for gl in goals(c, owner):
+	for gl in list:
+		if float(gl["final"]) < 0.0 and month <= int(gl["start_month"]):
+			continue
 		var cat := str(gl["cat"])
 		if not by_cat.has(cat):
 			by_cat[cat] = [0.0, 0.0]
@@ -321,7 +329,7 @@ static func plan_score(c: CountryState, month: int, owner: String = "") -> Dicti
 		var s := float(by_cat[cat][0]) / maxf(float(by_cat[cat][1]), 1e-9)
 		cats[cat] = s * 100.0
 		total += s
-	return {"score": total / float(by_cat.size()) * 100.0, "categories": cats, "n": goals(c, owner).size()}
+	return {"score": total / float(by_cat.size()) * 100.0, "categories": cats, "n": list.size()}
 
 
 # --- Compatibility (10.7) ------------------------------------------------------------------

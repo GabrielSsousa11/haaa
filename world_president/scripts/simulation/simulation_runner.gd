@@ -235,6 +235,9 @@ func _monthly(w: WorldState) -> Array:
 				var good := outcome in ["election_won", "campaign_started", "debate"]
 				out.append(note("politics", "politics." + outcome, cid, "good" if good else ("info" if outcome == "runoff" else "bad"),
 					_election_args(c)))
+				if outcome in ["election_won", "election_lost", "impeached", "regime_collapse", "term_limit"]:
+					var rec := AgendaEngine.close_term(w, c, outcome)
+					out.append(note("politics", "agenda.term_closed", cid, "info", {"score": AgendaEngine.score_text(float(rec["score"]))}))
 				if outcome == "election_won":
 					ReportService.mark_mandate_start(w)
 				if outcome in ["election_lost", "impeached", "regime_collapse", "term_limit"]:

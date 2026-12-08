@@ -27,6 +27,7 @@ static func analyse(w: WorldState, cid: String) -> Array:
 	_security(c, out)
 	_markets(w, c, out)
 	_politics(w, c, out)
+	_agenda(w, c, out)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["priority"]) > float(b["priority"]))
 	return out
 
@@ -236,3 +237,31 @@ static func _politics(w: WorldState, c: CountryState, out: Array) -> void:
 			causes.append(_cause("corruption", float(c.sectors["security"]["corruption"])))
 		var screen := "elections" if c.has_elections() and c.months_to_election <= 12 else "society"
 		out.append(_insight("approval_low", "bad" if c.approval < 0.3 else "warn", c.approval, causes, screen, 3.0 + (0.4 - c.approval) * 10.0))
+
+
+## WORLD AGENDA / CABINET alerts (section 14). Each carries the goal or
+## proposal as evidence ("args") and a shortcut to its own page.
+static func _agenda(w: WorldState, c: CountryState, out: Array) -> void:
+	var month := GoalEngine.month_index(w.day_index)
+	if AgendaEngine.needs_plan(c, w.day_index):
+		out.append(_insight("agenda_no_plan", "info", 0.0, [], "agenda", 0.5))
+	for gl in GoalEngine.goals(c, "", ["at_risk", "late"]):
+		var h: Array = gl["history"]
+		var v := float(h[-1][1]) if not h.is_empty() else float(gl["initial"])
+		var causes: Array = [_cause("goal_progress", GoalEngine.progress_shown(gl, v)), _cause("goal_elapsed", GoalEngine.elapsed(gl, month))]
+		if float(gl.get("shock", 0.0)) > 1.0:
+			causes.append(_cause("goal_shock", float(gl["shock"]) / maxf(float(month - int(gl["start_month"])), 1.0)))
+		var key := "promise_at_risk" if bool(gl["promise"]) else ("goal_late" if str(gl["status"]) == "late" else "goal_at_risk")
+		var i := _insight(key, "bad" if key != "goal_at_risk" else "warn", GoalEngine.risk(gl, month), causes, "goal:" + str(gl["id"]),
+			2.0 + float(gl["weight"]) + (1.5 if bool(gl["promise"]) else 0.0))
+		i["args"] = {"goal": str(gl.get("title", "")), "indicator": str(gl["indicator"])}
+		out.append(i)
+	for gl in GoalEngine.goals(c, "ministers", GoalEngine.OPEN):
+		if bool(gl["revision_requested"]):
+			var i2 := _insight("goal_revision_requested", "info", 0.0, [], "goal:" + str(gl["id"]), 1.0)
+			i2["args"] = {"goal": str(gl.get("title", "")), "indicator": str(gl["indicator"]), "area": str(gl["owner"])}
+			out.append(i2)
+	var high := MinisterProposalEngine.proposals(c, ["pending"]).filter(func(p: Dictionary) -> bool: return int(p["priority"]) == 3)
+	if not high.is_empty():
+		var i3 := _insight("proposals_urgent", "warn", float(high.size()), [], "cabinet_proposals", 2.5)
+		out.append(i3)

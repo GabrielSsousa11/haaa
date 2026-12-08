@@ -347,8 +347,16 @@ func _ready() -> void:
 	var props := MinisterProposalEngine.proposals(pc, ["pending"])
 	if not props.is_empty():
 		routes.append("cproposal:" + str(props[0]["id"]))
+	# WORLD AGENDA: plan creation (template chosen), then the plan pages.
+	AgendaPage.template_id = "balanced"
+	AgendaPage.drafts = AgendaEngine.template_drafts(pc, wq.globals, "balanced", wq.day_index)
+	AgendaPage.drafts[0]["promise"] = true
+	routes.append_array(["agenda", "agenda_new", "__make_plan"] + AgendaPage.SUBPAGES)
 	var n := 4
 	for r in routes:
+		if r == "__make_plan":
+			AgendaEngine.create_plan(pc, wq.globals, AgendaPage.template_id, AgendaPage.drafts, wq.day_index)
+			continue
 		dash.open_screen(r)
 		await _shot("%02d_%s" % [n, str(r).replace(":", "_")])
 		if r != "map":
