@@ -46,13 +46,21 @@ static func options(w: WorldState) -> Dictionary:
 	return w.globals["options"]
 
 
+## Unlimited terms: the "Lifetime President" mode, or the option offered at
+## the country selection for any other mode (elections still happen, the
+## incumbent is simply never barred from running again).
+static func has_unlimited_terms(w: WorldState) -> bool:
+	var m := mode(w)
+	return m == "vitalicio" or (m != "observador" and bool(options(w).get("unlimited_terms", false)))
+
+
 ## Rule switches read by the simulation.
 static func rules(w: WorldState) -> Dictionary:
 	var m := mode(w)
 	var o := options(w)
 	return {
 		"game_over_on_defeat": m in ["realista", "desafios"],
-		"unlimited_terms": m == "vitalicio",
+		"unlimited_terms": has_unlimited_terms(w),
 		"player_elections": m != "vitalicio" and not (m == "sandbox" and not bool(o.get("elections", true))),
 		"instant_construction": m == "sandbox" and bool(o.get("instant_construction", false)),
 		"random_events": not (m == "sandbox" and not bool(o.get("random_events", true))),
@@ -74,7 +82,7 @@ static func setup(w: WorldState, m: String, opts: Dictionary = {}, challenge: St
 		return
 	if m == "observador":
 		p.ai_controlled = true
-	if m == "vitalicio":
+	if has_unlimited_terms(w):
 		ElectionEngine.campaign(p)["term_limit"] = 0
 	if m == "sandbox" and float(o.get("extra_reserves_usd_bn", 0.0)) > 0.0:
 		p.reserves_usd += clampf(float(o["extra_reserves_usd_bn"]), 0.0, p.gdp_usd_bn())

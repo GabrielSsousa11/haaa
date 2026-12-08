@@ -3122,6 +3122,8 @@
  "select.govern": "Take office",
  "select.search": "Search country…",
  "select.title": "Choose your country",
+ "select.unlimited_terms": "Unlimited terms",
+ "select.unlimited_terms_desc": "You can run for re-election as many times as you like. Elections still happen: losing one still ends the government according to the mode.",
  "series.approval": "Approval",
  "series.debt": "Debt/GDP",
  "series.fx": "Exchange rate (index)",

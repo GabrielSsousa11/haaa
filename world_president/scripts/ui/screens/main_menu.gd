@@ -15,6 +15,7 @@ var _chosen := ""
 var _mode := "realista"
 var _challenge := "recession"
 var _options: Dictionary = {}
+var _unlimited_terms := false
 var _mode_extra: VBoxContainer
 var _search_text := ""
 
@@ -170,6 +171,10 @@ func _fill_mode_extra() -> void:
 		var res := UiKit.option(["0", "100", "500", "2000"].map(func(x: String) -> String: return Loc.t("sandbox.extra_reserves_usd_bn") + " " + Loc.usd_bn(float(x))), 0)
 		res.item_selected.connect(func(i: int) -> void: _options["extra_reserves_usd_bn"] = [0.0, 100.0, 500.0, 2000.0][i])
 		_mode_extra.add_child(res)
+	# Any mode that has elections can lift the term limit.
+	if not _mode in ["observador", "vitalicio"]:
+		_mode_extra.add_child(UiKit.check(Loc.t("select.unlimited_terms"), _unlimited_terms, func(on: bool) -> void: _unlimited_terms = on))
+		_mode_extra.add_child(UiKit.muted(Loc.t("select.unlimited_terms_desc"), 14))
 
 
 func _fill_list(filter: String) -> void:
@@ -262,7 +267,10 @@ func _difficulty(id: String) -> String:
 func _start() -> void:
 	if _chosen == "":
 		return
-	GameManager.new_game(_chosen, -1, _mode, _options if _mode == "sandbox" else {}, _challenge if _mode == "desafios" else "")
+	var opts: Dictionary = _options.duplicate() if _mode == "sandbox" else {}
+	if _unlimited_terms and not _mode in ["observador", "vitalicio"]:
+		opts["unlimited_terms"] = true
+	GameManager.new_game(_chosen, -1, _mode, opts, _challenge if _mode == "desafios" else "")
 	get_tree().change_scene_to_file("res://scenes/dashboard/dashboard.tscn")
 
 

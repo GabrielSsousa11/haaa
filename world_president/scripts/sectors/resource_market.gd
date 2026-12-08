@@ -15,6 +15,14 @@ const PRICE_FLOOR := 0.2
 const PRICE_CAP := 6.0
 const MAX_PRESSURE_RATIO := 5.0      # used when supply is zero or demand explodes
 const STATE_TAKE := {"oil": 0.35, "natural_gas": 0.3, "coal": 0.1}
+## Long-run substitution (F10 audit): when a non-renewable energy resource stays
+## expensive, the world slowly learns to use less of it (electrification,
+## efficiency, renewables). Without it a passive world ran out of oil around
+## year 45 and the price sat at the cap for decades (inflation of 5-10% with a
+## negative output gap). The stock only grows, so it also persists in saves.
+const SUBSTITUTION_THRESHOLD := 1.2      # relative price above which the world starts learning
+const SUBSTITUTION_RATE := 0.015         # per month, per unit of relative price above the threshold
+const SUBSTITUTION_MAX := 0.98           # at most 98% of the demand can be replaced (reserves can run out completely)
 const INCOME_ELASTICITY := {"energy": 0.6, "metal": 0.9, "mineral": 0.6, "forest": 0.5, "water": 0.4, "food": 0.3}
 
 
@@ -192,6 +200,7 @@ static func step_world(w: WorldState) -> void:
 			demand += float(r["demand_ind"]) + float(r["demand_final"])
 		var shock := float(m.get("shock", 0.0))
 		supply *= maxf(0.0, 1.0 - shock)
+		demand *= 1.0 - float(m.get("substitution", 0.0))
 		# Smoothed monthly growth of world demand: producers' investment trend.
 		var prev_d := float(m.get("demand", demand))
 		if prev_d > 0.0 and demand > 0.0:
@@ -205,6 +214,7 @@ static func step_world(w: WorldState) -> void:
 		m["price"] = next_price(float(m["price"]), ref, float(spec["elasticity"]), demand, supply)
 		m["ratio"] = clampf(supply / maxf(demand, 1e-9), 0.0, 1.0)
 		m["shock"] = shock * 0.9 if shock > 0.001 else 0.0
+		m["substitution"] = substitution_after(float(m.get("substitution", 0.0)), float(m["price"]) / ref, spec)
 		var hist: Array = m["history"]
 		hist.append(float(m["price"]) / ref)
 		while hist.size() > 120:
@@ -212,6 +222,13 @@ static func step_world(w: WorldState) -> void:
 	# The macro model reads oil through the world oil index.
 	var oil: Dictionary = g["market"]["oil"]
 	w.world["market_oil_index"] = float(oil["price"]) / float(oil["ref"])
+
+
+## Substitution stock after one month at the given relative price.
+static func substitution_after(current: float, rel_price: float, spec: Dictionary) -> float:
+	if bool(spec["renewable"]) or str(spec["group"]) != "energy":
+		return current
+	return minf(SUBSTITUTION_MAX, current + SUBSTITUTION_RATE * clampf(rel_price - SUBSTITUTION_THRESHOLD, 0.0, 2.0))
 
 
 ## preco_alvo = ref * exp(elasticidade * log(D/S)), with the log ratio capped

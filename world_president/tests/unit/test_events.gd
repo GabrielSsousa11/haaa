@@ -148,3 +148,18 @@ func test_modes_and_challenge() -> void:
 	GameModes.setup(w3, "sandbox", {"instant_construction": true})
 	check(GameModes.rules(w3)["instant_construction"] and not GameModes.rules(w3)["game_over_on_defeat"], "sandbox rules")
 	check(GameModes.rules(new_world())["game_over_on_defeat"], "realista default")
+
+
+func test_unlimited_terms_option_in_any_mode() -> void:
+	var w := new_world()
+	GameModes.setup(w, "realista", {"unlimited_terms": true})
+	check(GameModes.has_unlimited_terms(w), "option lifts the term limit in the realistic mode")
+	check(bool(GameModes.rules(w)["unlimited_terms"]), "rules expose it")
+	check(bool(GameModes.rules(w)["player_elections"]), "elections still happen (unlike lifetime president)")
+	check(int(ElectionEngine.campaign(w.player())["term_limit"]) == 0, "the player's term limit is removed")
+	var w2 := new_world()
+	GameModes.setup(w2, "realista")
+	check(not GameModes.has_unlimited_terms(w2), "off by default")
+	var w3 := new_world()
+	GameModes.setup(w3, "observador", {"unlimited_terms": true})
+	check(not GameModes.has_unlimited_terms(w3), "the observer never runs for office")

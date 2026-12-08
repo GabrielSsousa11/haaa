@@ -82,14 +82,22 @@ const RESERVE_CURRENCIES := ["USD", "EUR", "JPY", "GBP", "CHF"]
 ## is backstopped by its central bank). Countries that only USE a reserve
 ## currency (dollarised economies) have no printing press and no exemption
 ## from the insolvency rule.
-const RESERVE_ISSUERS := ["USA", "JPN", "GBR", "CHE", "LIE"]
+const RESERVE_ISSUERS := ["USA", "JPN", "GBR", "CHE"]
 
 
 ## Debt so large that the treasury defaults whatever the markets say (F10).
+## Issuers of a reserve currency are exempt; euro-area members (backstopped by
+## the ECB but without a printing press of their own) get twice the limit.
 static func is_insolvent(c: CountryState) -> bool:
-	if c.debt_ratio() <= ModelParams.get_p("insolvency_debt_ratio"):
-		return false
-	return not (c.currency == "EUR" or c.id in RESERVE_ISSUERS)
+	return c.debt_ratio() > insolvency_limit(c)
+
+
+## Debt/GDP above which the country defaults (INF for reserve issuers).
+static func insolvency_limit(c: CountryState) -> float:
+	if c.id in RESERVE_ISSUERS:
+		return INF
+	var limit := ModelParams.get_p("insolvency_debt_ratio")
+	return limit * 2.0 if c.currency == "EUR" else limit
 
 
 static func risk_premium_target(c: CountryState, world: Dictionary) -> float:
@@ -177,9 +185,14 @@ static func step_month(c: CountryState, world: Dictionary, fx_change: float) -> 
 	# the premium could never fall below 0.08, so low-debt defaulters stayed in
 	# default forever: 46 countries after 50 years).
 	if c.in_default and event == "" and c.risk_premium - 0.10 < 0.08 and c.primary_balance > 0.0 \
-			and c.debt_ratio() <= ModelParams.get_p("insolvency_debt_ratio"):
+			and not is_insolvent(c):
 		c.in_default = false
 		event = "default_cured"
+	# Creditors impose a restructuring when a defaulted debt keeps compounding
+	# far beyond payable (a passive player reached 89x GDP in a 100-year run).
+	if c.in_default and event == "" and c.debt_ratio() > 2.0 * minf(insolvency_limit(c), 10.0):
+		restructure_debt(c, 0.5)
+		event = "restructuring"
 	return event
 
 

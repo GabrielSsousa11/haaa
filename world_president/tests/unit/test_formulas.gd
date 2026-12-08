@@ -141,9 +141,22 @@ func test_insolvency_rule_exempts_only_reserve_issuers() -> void:
 	check(not FiscalEngine.is_insolvent(c), "the issuer of a reserve currency is exempt")
 	c.id = "DEU"
 	c.currency = "EUR"
-	check(not FiscalEngine.is_insolvent(c), "euro-area members are backstopped by the central bank")
+	check(not FiscalEngine.is_insolvent(c), "euro-area members get twice the limit (3x is fine)")
+	c.debt = c.nominal_gdp() * 5.5
+	check(FiscalEngine.is_insolvent(c), "...but not without bound")
+	c.debt = c.nominal_gdp() * 3.0
 	c.id = "BRA"
 	c.currency = "BRL"
 	check(FiscalEngine.is_insolvent(c), "other currencies default above the limit")
 	c.debt = c.nominal_gdp() * 2.0
 	check(not FiscalEngine.is_insolvent(c), "below the limit nothing changes")
+
+
+func test_creditors_force_restructuring_of_runaway_defaulted_debt() -> void:
+	var w := new_world()
+	var c := w.country("BRA")
+	c.in_default = true
+	c.debt = c.nominal_gdp() * 8.0
+	var ev := FiscalEngine.step_month(c, w.world, 0.0)
+	check(ev == "restructuring", "a defaulted debt above 5x GDP is restructured by the creditors, got '%s'" % ev)
+	check(c.debt_ratio() < 8.0 * 0.6, "the haircut cut the debt")

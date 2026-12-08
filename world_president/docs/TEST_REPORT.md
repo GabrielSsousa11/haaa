@@ -8,7 +8,7 @@ Last run: BEYOND POWER F10 + full code audit (12/2026). Godot 4.3, headless on L
 
 | Run | Result |
 |---|---|
-| Full suite (after the audit fixes) | 131 tests, 0 failed, 351 s |
+| Full suite (after the audit fixes) | 134 tests, 0 failed, 366 s |
 
 The runner fails on any `SCRIPT ERROR`, not only on failed checks (a script that did not compile used to abort silently).
 
@@ -46,21 +46,25 @@ Parallel sweeps share one autosave file and print file-read errors; run one shar
 
 ## 5. Long runs (`tests/long/long_run.gd`, passive player, sandbox mode, seed 7)
 
-Passive 100-year run from Brazil. `n_issues` = 0 and no `SimDiagnostics` error at every checkpoint.
+Passive 100-year run from Brazil, final code. `n_issues` = 0 and no `SimDiagnostics` error at every checkpoint.
 
 | Year | Defaults | Max inflation | Max debt/GDP | Companies active / created | Save (zstd) | Memory | Time per month |
 |---|---|---|---|---|---|---|---|
-| 1 | 0 | 168% VEN | 1.98 JPN | 569 / 569 | 3.0 MB | 150 MB | 0.65 s |
-| 5 | 0 | 89% SDN | 1.88 JPN | 569 / 569 | 5.0 MB | 190 MB | 0.65 s |
-| 10 | 0 | 166% SDN | 2.41 UKR | 568 / 569 | 5.4 MB | 193 MB | 0.81 s |
-| 25 | 1 | 208% SDN | 2.49 CHN | 562 / 591 | 6.0 MB | 199 MB | 0.74 s |
-| 50 | 1 | 226% SDN | 5.08 PLW (before the fix below) | 523 / 733 | 7.4 MB | 209 MB | 0.91 s |
-| 100 | 2 | 247% SDN | 9.21 BRA (passive player) | 399 / 1,660 | 12.3 MB | 288 MB | 1.21 s |
+| 1 | 0 | 168% VEN | 1.98 JPN | 569 / 569 | 3.0 MB | 150 MB | 0.86 s |
+| 5 | 0 | 89% SDN | 1.87 JPN | 569 / 569 | 5.0 MB | 190 MB | 0.81 s |
+| 10 | 0 | 170% SDN | 2.48 UKR | 568 / 569 | 5.4 MB | 193 MB | 0.82 s |
+| 25 | 1 | 214% SDN | 2.49 SGP | 562 / 594 | 6.0 MB | 199 MB | 0.77 s |
+| 50 | 2 | 229% SDN | 4.25 BRA (passive player) | 520 / 740 | 7.4 MB | 209 MB | 0.91 s |
+| 100 | 3 | 244% SDN | 10.1 LIE (before removing LIE from the reserve issuers) | 466 / 935 | 9.6 MB | 262 MB | 0.91 s |
 
-* After the year-50 run, the insolvency rule was corrected so that dollarised countries are no longer exempt (`FiscalEngine.is_insolvent`).
-* Up to year 50 the values are inside the acceptance limits. Between years 50 and 100 the macro model drifts into stagflation and nominal values explode (US GDP 15.9 million bn US$ at year 100): see `KNOWN_ISSUES.md` item 5b. This is a calibration limit of the pre-existing macro model, not a crash or a NaN, and it is documented rather than hidden.
-* `tests/long/trace.gd` prints growth, inflation, policy rate, output gap, debt and money financing of five large economies every 5 years (used to find the year-45 drift).
+Large economies at year 100 (US$ bn, inflation, debt/GDP): USA 123,573 / 3.8% / 1.4; Germany 51,634 / −1.1% / 4.7; Japan 35,283 / 0.4% / 2.2; Brazil (passive) 2,025 / 3.9% / 4.0.
+
+Before the audit fixes the same run gave, at year 100: USA 15.9 million bn US$ / 12.4% / 4.1; Brazil 9.2×; save 12.3 MB; 288 MB.
+
+Fixes found by these runs (all in `docs/ECONOMY_MODEL.md`): hyperinflation by monetisation, unbounded debt, permanent defaults, dollarised and euro-area insolvency limits, forced restructuring of runaway defaulted debt, and long-run substitution of expensive energy (oil ran out around year 45 and pushed inflation to 5–10%).
+
+`tests/long/trace.gd` prints growth, inflation, policy rate, output gap, debt and money financing of five large economies every 5 years (used to find the year-45 drift).
 
 ## 6. Final verification of this audit
 
-Suite 131/131, smoke pass, layout OK in nine runs, no `SCRIPT ERROR` anywhere.
+Suite 134/134, smoke pass, layout OK in nine runs, no `SCRIPT ERROR` anywhere.

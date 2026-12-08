@@ -3122,6 +3122,8 @@
  "select.govern": "Assumir o governo",
  "select.search": "Buscar país…",
  "select.title": "Escolha seu país",
+ "select.unlimited_terms": "Mandatos infinitos",
+ "select.unlimited_terms_desc": "Você pode se candidatar quantas vezes quiser. As eleições continuam acontecendo: perder uma delas ainda encerra o governo conforme o modo.",
  "series.approval": "Aprovação",
  "series.debt": "Dívida/PIB",
  "series.fx": "Câmbio (índice)",

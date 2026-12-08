@@ -190,3 +190,14 @@ func test_world_ai_runs_without_artificial_wars() -> void:
 	check(decisions > 20, "AI countries act (%d decisions)" % decisions)
 	check(int(w.player().sectors["ai"].get("decisions", 0)) == 0, "player country is not driven by the AI")
 	check(w.globals["conflicts"].is_empty(), "no conflicts without escalation")
+
+
+func test_long_run_substitution_of_expensive_energy() -> void:
+	var oil: Dictionary = SectorCatalog.RESOURCES["oil"]
+	check_near(ResourceMarket.substitution_after(0.0, 1.1, oil), 0.0, 1e-12, "a normal price teaches nothing")
+	var sub := 0.0
+	for i in 120:
+		sub = ResourceMarket.substitution_after(sub, 2.0, oil)
+	check(sub > 0.5 and sub <= ResourceMarket.SUBSTITUTION_MAX, "ten years at twice the price replace a large share of demand")
+	check_near(ResourceMarket.substitution_after(0.4, 0.8, oil), 0.4, 1e-12, "the stock never shrinks")
+	check_near(ResourceMarket.substitution_after(0.0, 3.0, SectorCatalog.RESOURCES["wheat"]), 0.0, 1e-12, "food and renewables are not substituted")

@@ -66,7 +66,7 @@ caused by a feedback loop. They are not a recalibration.
    forced to print never defaulted, so debt reached about 500× GDP in 25 years.
    They now default, like the others, when the operational deficit exceeds the
    seigniorage cap or debt/GDP exceeds 2.5 (`insolvency_debt_ratio`).
-   Reserve-currency issuers are excluded. The existing restructuring path (WORLD
+   Issuers of a reserve currency (USA, JPN, GBR, CHE) and euro-area members are excluded; dollarised economies that only use a reserve currency are not (`FiscalEngine.is_insolvent`). The existing restructuring path (WORLD
    AI, or the player's button) then applies.
 
 3. **No permanent default trap.**
@@ -87,3 +87,10 @@ threshold.
   results are not rewritten.
 - Share growth (`momentum`) and productivity growth use the compound monthly
   conversion.
+
+4. **Creditors force a restructuring of runaway defaulted debt.** A country in default whose debt is above twice the insolvency limit (5× GDP) is restructured with a 50% haircut (`FiscalEngine.step_month`, event `restructuring`). A passive player's country reached 89× GDP in a 100-year run because only the WORLD AI restructured.
+
+5. **Long-run substitution of expensive energy (`ResourceMarket.substitution_after`).**
+   - Cause found in the F10 audit: non-renewable resources deplete with production (capacity is limited to reserves/6), and nothing replaced them. Around year 45 of a passive run, oil reached 2.8× its reference price and kept rising to the 6× cap. The macro model passes oil to inflation (`0.03·(oil − 1)`), so rich economies sat at 5–10% inflation with a negative output gap, and nominal GDP exploded (US GDP 15.9 million bn US$ at year 100).
+   - Now each non-renewable energy resource (oil, gas, coal) accumulates a **substitution stock** `s` while its price is above 1.2× the reference: `s += 0.015 · clamp(price/ref − 1.2, 0, 2)` per month, capped at 0.98. World demand seen by the market is multiplied by `1 − s`. The stock never shrinks, so it is part of the saved `globals.market.<id>.substitution` (read with a default of 0, so old saves load).
+   - Result: oil settles at about 1.4–1.5× in years 45–50 instead of 2.8×, and US inflation at year 50 is 1.5% instead of 5.3%.

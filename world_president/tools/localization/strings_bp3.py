@@ -1658,4 +1658,6 @@ legacy.crises_months | {n} meses de crise | {n} months of crisis | {n} meses de 
 legacy.projects_list | Megaprojetos concluídos: {list} | Megaprojects completed: {list} | Megaproyectos concluidos: {list}
 legacy.term_closed | Mandato {index} encerrado: {score} — {band}. | Term {index} ended: {score} — {band}. | Mandato {index} cerrado: {score} — {band}.
 news.legacy_achievement | Conquista presidencial: {id}. | Presidential achievement: {id}. | Logro presidencial: {id}.
+select.unlimited_terms | Mandatos infinitos | Unlimited terms | Mandatos infinitos
+select.unlimited_terms_desc | Você pode se candidatar quantas vezes quiser. As eleições continuam acontecendo: perder uma delas ainda encerra o governo conforme o modo. | You can run for re-election as many times as you like. Elections still happen: losing one still ends the government according to the mode. | Puedes presentarte a la reelección cuantas veces quieras. Las elecciones siguen celebrándose: perder una aún pone fin al gobierno según el modo.
 """))

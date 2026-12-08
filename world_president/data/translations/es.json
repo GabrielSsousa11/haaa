@@ -3122,6 +3122,8 @@
  "select.govern": "Asumir el gobierno",
  "select.search": "Buscar país…",
  "select.title": "Elija su país",
+ "select.unlimited_terms": "Mandatos infinitos",
+ "select.unlimited_terms_desc": "Puedes presentarte a la reelección cuantas veces quieras. Las elecciones siguen celebrándose: perder una aún pone fin al gobierno según el modo.",
  "series.approval": "Aprobación",
  "series.debt": "Deuda/PIB",
  "series.fx": "Tipo de cambio (índice)",
