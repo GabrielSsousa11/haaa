@@ -431,9 +431,9 @@ for eid, langs in EVENTS.items():
 # Milestone 2 tables (sections 15-37). Existing keys keep their text.
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
-import strings_ui, strings_sectors, strings_game, strings_ux2  # noqa: E402
+import strings_ui, strings_sectors, strings_game, strings_ux2, strings_bp3  # noqa: E402
 
-for _mod in (strings_ui, strings_sectors, strings_game, strings_ux2):
+for _mod in (strings_ui, strings_sectors, strings_game, strings_ux2, strings_bp3):
     for _k, _v in _mod.S.items():
         if _k not in S:
             S[_k] = _v

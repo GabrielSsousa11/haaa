@@ -14,7 +14,7 @@ const TYPE_CATEGORY := {
 	"event_end": "society", "foreign_ai": "international", "foreign_event": "international",
 	"foreign_politics": "international", "infra": "economy", "politics": "politics", "program_end": "society",
 	"report": "economy", "resources": "markets", "tech": "technology", "world_event": "international",
-	"market": "markets", "action": "politics",
+	"market": "markets", "action": "politics", "business": "economy", "markets": "markets",
 }
 const EVENT_CATEGORY := {
 	"economic": "economy", "political": "politics", "social": "society", "health": "health", "climate": "environment",

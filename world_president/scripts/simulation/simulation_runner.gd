@@ -113,6 +113,10 @@ func advance_day(w: WorldState) -> Array:
 	if cycles["week"]:
 		for cid in w.country_order:
 			PoliticalEngine.step_week(w.country(cid))
+		# BP3: weekly share prices and indices (own RNG stream).
+		out.append_array(MarketEngine.step_week(w))
+	if int(SimCalendar.date_of(w.day_index)["day"]) == 15:
+		out.append_array(BusinessEngine.step_decisions(w))
 	if cycles["month"]:
 		var t0 := Time.get_ticks_usec()
 		out.append_array(_monthly(w))
@@ -252,6 +256,10 @@ func _monthly(w: WorldState) -> Array:
 			w.game_over_reason = ch
 	for cf in SectorRunner.step_world(w):
 		out.append(note("conflict", "news.ceasefire", cf["a"], "info", {"other": cf["b"]}))
+	# BP3: companies and market fundamentals after the macro month (micro view;
+	# feedback reaches the macro model next month through its own channels).
+	out.append_array(BusinessEngine.step_month(w))
+	out.append_array(MarketEngine.step_month(w))
 	_update_world_aggregates(w, true)
 	return out
 

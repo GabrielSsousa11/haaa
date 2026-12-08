@@ -174,3 +174,28 @@ It also checks that:
 - a scroll never opens one;
 - a horizontal drag moves a slider;
 - a tap focuses a text field.
+
+## WORLD PRESIDENT 3.0 — Beyond Power (WORLD BUSINESS and WORLD MARKET)
+
+The details are in `docs/expansions/BEYOND_POWER*.md`.
+
+**What was added**
+- 569 companies: 50 real ones, with estimated data and the source recorded, plus fictional companies in every country.
+- Simplified financial statements, with a balance sheet that always balances.
+- Utility AI for company decisions.
+- An investment attractiveness index from 0 to 100, weighted by sector.
+- FDI proposals with negotiation and a fiscal NPV that accounts for additionality.
+- Management of state companies, and distress and bankruptcy.
+- Simulated indices for 60 countries plus a global index.
+
+**Where to find it**
+- The "Empresas e investimentos" pages are in the Industry department.
+- The "Bolsa e mercado financeiro" page is in the Economy department.
+
+**Changes to existing formulas.** Both terms below default to 0 and have tests.
+- `FiscalEngine.revenue_ratio` gains the term `business_revenue_ratio`.
+- `EconomyEngine.step_confidence` gains the term `market_confidence_adj`.
+
+**Saves.** Old saves start the companies and the market when they are loaded. Their history is not changed.
+
+**Tests.** 73/73.

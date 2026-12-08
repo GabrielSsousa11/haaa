@@ -266,7 +266,25 @@ func _make_page(id: String) -> ShellPage:
 		return DepartmentPage.new().setup(id.substr(5))
 	if id.begins_with("metric:"):
 		return MetricPage.new().setup(id.substr(7))
+	if id.begins_with("company:"):
+		return CompanyPage.new().setup(id.substr(8))
+	if id.begins_with("proposal:"):
+		return ProposalPage.new().setup(id.substr(9))
 	match id:
+		"business":
+			return BusinessPage.new()
+		"business_companies":
+			return CompaniesPage.new()
+		"business_soe":
+			return CompaniesPage.new().setup_soe()
+		"business_proposals":
+			return ProposalsPage.new()
+		"business_sectors":
+			return BizSectorsPage.new()
+		"business_history":
+			return BizHistoryPage.new()
+		"market":
+			return MarketPage.new()
 		"home":
 			return HomePage.new()
 		"map":

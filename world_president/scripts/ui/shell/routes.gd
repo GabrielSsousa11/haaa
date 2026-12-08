@@ -9,16 +9,19 @@ extends RefCounted
 ##   metric:<id>                               indicator detail page
 ##   <panel id> (budget, laws, ...)            an existing GamePanel
 ##   history, achievements, store, themes, save, search
+##   business, business_*, market, company:<id>, proposal:<id>   (BP3)
 
 const TABS := ["home", "map", "news", "advisor", "more"]
 ## Screen ids used by services that open a page of another name.
 const ALIASES := {"elections": "politics", "monetary": "central_bank", "events": "cabinet"}
+## Business sub-pages reached from the business hub (department of industry).
+const BUSINESS_PAGES := ["business_companies", "business_proposals", "business_soe", "business_sectors", "business_history"]
 
 const DEPARTMENTS := {
-	"economy": {"icon": "economy", "items": ["economy", "budget", "central_bank", "metric:inflation", "metric:gdp", "metric:debt", "metric:balance", "reports"]},
+	"economy": {"icon": "economy", "items": ["economy", "budget", "central_bank", "market", "metric:inflation", "metric:gdp", "metric:debt", "metric:balance", "reports"]},
 	"government": {"icon": "government", "items": ["cabinet", "politics", "ministries", "laws", "metric:approval"]},
 	"society": {"icon": "society", "items": ["society", "social_editor", "health", "education", "metric:unemployment"]},
-	"industry": {"icon": "industry", "items": ["industry", "trade", "resources"]},
+	"industry": {"icon": "industry", "items": ["business", "industry", "trade", "resources"]},
 	"diplomacy": {"icon": "diplomacy", "items": ["diplomacy", "world", "rankings"]},
 	"defense": {"icon": "defense", "items": ["defense", "security", "intelligence"]},
 	"infra": {"icon": "infra", "items": ["infrastructure", "energy"]},
@@ -54,6 +57,8 @@ const PANELS := ["cabinet", "politics", "ministries", "laws", "economy", "budget
 
 
 static func department_of(route: String) -> String:
+	if route in BUSINESS_PAGES or route.begins_with("company:") or route.begins_with("proposal:"):
+		return "industry"
 	for d in DEPARTMENTS:
 		if route in DEPARTMENTS[d]["items"]:
 			return d
@@ -76,6 +81,10 @@ static func title(route: String) -> String:
 		return Loc.t("dept." + route.substr(5))
 	if route.begins_with("metric:"):
 		return Loc.t("metric." + route.substr(7))
+	if route.begins_with("company:"):
+		return str(BusinessEngine.company(GameManager.world, route.substr(8)).get("name", Loc.t("biz.company")))
+	if route.begins_with("proposal:"):
+		return Loc.t("biz.proposal_title")
 	match route:
 		"home":
 			return Loc.t("home.title")
@@ -120,7 +129,7 @@ static func search(query: String) -> Array:
 	for m in METRICS:
 		if not ("metric:" + m) in all:
 			all.append("metric:" + m)
-	for r in ["map", "news", "advisor"] + MORE:
+	for r in BUSINESS_PAGES + ["map", "news", "advisor"] + MORE:
 		if not r in all:
 			all.append(r)
 	if q == "":

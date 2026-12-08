@@ -136,6 +136,8 @@ var sectors: Dictionary = {}
 var lcu_per_usd: float = 1.0           # local currency per USD at the start (display / programs)
 var sector_spending_ratio: float = 0.0 # extra primary spending from sector actions (share of GDP)
 var sector_revenue_ratio: float = 0.0  # royalties, environmental taxes, SOE dividends (share of GDP)
+var business_revenue_ratio: float = 0.0  # BP3: FDI incentives (-), SOE payout policy (share of GDP)
+var market_confidence_adj: float = 0.0   # BP3: lagged stock-market effect on confidence (-0.05..0.05)
 var sector_potential_adj: float = 0.0  # change of potential growth from sectors (annual)
 var energy_shortage: float = 0.0       # unmet electricity demand (share)
 var commodity_balance_adj: float = 0.0 # USD bn/yr: change of net resource trade value vs the start
@@ -151,7 +153,7 @@ var history: Dictionary = {}         # indicator -> Array of monthly values (bou
 const MAX_HISTORY := 240
 
 const SCALAR_FIELDS: Array[String] = [
-	"lcu_per_usd", "sector_spending_ratio", "sector_revenue_ratio", "sector_potential_adj", "energy_shortage", "personality", "commodity_balance_adj", "lat", "lon",
+	"lcu_per_usd", "sector_spending_ratio", "sector_revenue_ratio", "business_revenue_ratio", "market_confidence_adj", "sector_potential_adj", "energy_shortage", "personality", "commodity_balance_adj", "lat", "lon",
 	"id", "gov_system", "legislature", "term_years", "monetary_regime", "currency", "income_group",
 	"region", "cb_independence", "ai_controlled", "population", "pop_growth", "share_young",
 	"share_old", "urbanization", "real_gdp", "potential_gdp", "potential_growth",

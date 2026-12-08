@@ -43,7 +43,7 @@ static func tax_revenue_ratio(c: CountryState, key: String) -> float:
 
 
 static func revenue_ratio(c: CountryState) -> float:
-	var total := c.nontax_revenue_share * clampf(1.0 + 0.5 * (c.export_volume - 1.0), 0.5, 1.5) + c.sector_revenue_ratio
+	var total := c.nontax_revenue_share * clampf(1.0 + 0.5 * (c.export_volume - 1.0), 0.5, 1.5) + c.sector_revenue_ratio + c.business_revenue_ratio
 	for key in c.tax_rates:
 		total += tax_revenue_ratio(c, key)
 	return total

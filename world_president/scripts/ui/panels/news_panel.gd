@@ -43,6 +43,8 @@ static func text_for(n: Dictionary) -> String:
 		return Loc.t("news.event_ended", {"event": Loc.t("event.%s.title" % key.substr(10))})
 	if key.begins_with("ai."):
 		return Loc.t("news.ai_action", {"country": args["country"], "action": Loc.t("ai.action." + key.substr(3))})
+	if type == "business" or type == "markets":
+		return BizUi.news_text(key, args)
 	return Loc.t(key, args)
 
 

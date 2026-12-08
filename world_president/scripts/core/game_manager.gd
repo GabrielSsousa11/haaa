@@ -62,6 +62,8 @@ func new_game(country_id: String, seed_value: int = -1, mode: String = "realista
 	SimulationRunner.initialize_world(world)
 	GameModes.setup(world, mode, options, challenge)
 	ReportService.mark_mandate_start(world)
+	# BP3: companies and market start with the 2026 state of the world.
+	BusinessEngine.ensure(world)
 	selected_country = country_id
 	speed_index = 0
 	_months_since_autosave = 0

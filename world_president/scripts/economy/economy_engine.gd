@@ -42,6 +42,9 @@ static func step_confidence(c: CountryState) -> void:
 	if c.in_default:
 		tb -= 0.2
 		tc -= 0.1
+	# BP3: lagged, bounded stock-market channel (0 when the market is flat).
+	tb += c.market_confidence_adj
+	tc += 0.3 * c.market_confidence_adj
 	c.confidence_business += (clampf(tb, 0.0, 1.0) - c.confidence_business) * 0.1
 	c.confidence_consumer += (clampf(tc, 0.0, 1.0) - c.confidence_consumer) * 0.1
 

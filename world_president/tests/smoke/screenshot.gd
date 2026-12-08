@@ -302,6 +302,13 @@ func _ready() -> void:
 	for r in Routes.MORE:
 		if not r in routes and r != "main_menu":
 			routes.append(r)
+	# BP3 pages: business hub and sub-pages, market, a company, a proposal.
+	routes.append_array(["business"] + Routes.BUSINESS_PAGES + ["market", "company:petrobras", "company:f_bra_banks"])
+	var rng := SimRng.new(3)
+	var prop := FdiService.build_proposal(GameManager.world, BusinessEngine.company(GameManager.world, "volkswagen"), "BRA", rng)
+	if not prop.is_empty():
+		BusinessEngine.ensure(GameManager.world)["proposals"].append(prop)
+		routes.append("proposal:" + str(prop["id"]))
 	var n := 4
 	for r in routes:
 		dash.open_screen(r)
